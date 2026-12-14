@@ -1,8 +1,9 @@
+import "@vaad/ui/globals.css"
+
+import { cn } from "@vaad/ui/lib/utils"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
-import "@vaad/ui/globals.css"
-import { cn } from "@vaad/ui/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 

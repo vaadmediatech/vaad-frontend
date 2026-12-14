@@ -1,4 +1,4 @@
 import { nextJsConfig } from "@vaad/eslint-config/next-js"
+import { config as shadcnConfig } from "@vaad/eslint-config/shadcn"
 
-/** @type {import("eslint").Linter.Config} */
-export default nextJsConfig
+export default [...nextJsConfig, ...shadcnConfig]

@@ -1,11 +1,8 @@
-import { createRequire } from "node:module"
-import babelParser from "@babel/eslint-parser"
 import js from "@eslint/js"
 import eslintConfigPrettier from "eslint-config-prettier"
-import onlyWarn from "eslint-plugin-only-warn"
+import simpleImportSort from "eslint-plugin-simple-import-sort"
 import turboPlugin from "eslint-plugin-turbo"
-
-const require = createRequire(import.meta.url)
+import tseslint from "typescript-eslint"
 
 /**
  * A shared ESLint configuration for the repository.
@@ -16,25 +13,24 @@ export const config = [
   js.configs.recommended,
   eslintConfigPrettier,
   {
-    languageOptions: {
-      parser: babelParser,
-      parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          presets: [require.resolve("@babel/preset-typescript")],
-        },
-      },
-    },
-    plugins: {
-      turbo: turboPlugin,
-    },
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { "@typescript-eslint": tseslint.plugin },
     rules: {
-      "turbo/no-undeclared-env-vars": "warn",
+      "no-undef": "off", // TypeScript checks unresolved names, including type names.
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "error",
     },
   },
   {
     plugins: {
-      onlyWarn,
+      turbo: turboPlugin,
+      "simple-import-sort": simpleImportSort,
+    },
+    rules: {
+      "turbo/no-undeclared-env-vars": "warn",
+      "simple-import-sort/imports": "error",
+      "simple-import-sort/exports": "error",
     },
   },
   {
