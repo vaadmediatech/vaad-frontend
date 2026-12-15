@@ -14,7 +14,7 @@ import type {
   ForgotPasswordInput,
 } from "../types/password-recovery"
 import { AuthFormHeader } from "./auth-form-header"
-import { PasswordResetEmailSent } from "./password-reset-email-sent"
+import { EmailConfirmation } from "./email-confirmation"
 
 export function ForgotPasswordForm({
   config,
@@ -30,7 +30,7 @@ export function ForgotPasswordForm({
 
   if (sentEmail) {
     return (
-      <PasswordResetEmailSent
+      <EmailConfirmation
         email={sentEmail}
         pending={request.isPending}
         onResend={(onSuccess) =>

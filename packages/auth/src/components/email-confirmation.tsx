@@ -8,14 +8,16 @@ import Image from "next/image"
 
 import { authImages } from "../assets/images"
 
-export function PasswordResetEmailSent({
+export function EmailConfirmation({
   email,
   pending,
   onResend,
+  purpose = "password-reset",
 }: {
   email: string
+  purpose?: "password-reset" | "verification"
   pending: boolean
-  onResend: (onSuccess: () => void) => void
+  onResend?: (onSuccess: () => void) => void
 }) {
   const { formattedTime, isComplete, restart } = useCountdown()
 
@@ -30,7 +32,9 @@ export function PasswordResetEmailSent({
         className="mx-auto mb-10 object-contain"
       />
       <p className="text-sm leading-relaxed" role="status">
-        A password reset link has been sent
+        {purpose === "verification"
+          ? "To continue, complete this verification step. We’ve sent a verification link"
+          : "A password reset link has been sent"}
         <br />
         to <strong className="font-semibold text-primary">{email}</strong>.
         Click the link to continue.
@@ -39,12 +43,12 @@ export function PasswordResetEmailSent({
         className="mt-8 h-12 w-full"
         pending={pending}
         loadingText="Sending link…"
-        disabled={!isComplete}
-        onClick={() => onResend(restart)}
+        disabled={!onResend || !isComplete}
+        onClick={() => onResend?.(restart)}
       >
         Resend link
       </LoadingButton>
-      <Countdown value={formattedTime} className="mt-3 block" />
+      {onResend && <Countdown value={formattedTime} className="mt-3 block" />}
     </div>
   )
 }
