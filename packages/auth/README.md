@@ -1,10 +1,55 @@
-# Shared authentication
+# Authentication core
 
-Structure only: client/server entrypoints, configuration, components, flows,
-schemas, and auth-specific `assets/images` and `assets/icons`. Session methods,
-backend routes, forms, redirects, and permissions are deliberately pending the
-backend contract. `@vaad/auth/server` is guarded with `server-only`.
+Auth.js manages an encrypted HttpOnly session cookie. The client session exposes
+an access token and minimal profile; the refresh token remains private. Browser
+API requests go directly to the backend using the access token. No localStorage
+persistence or request-forwarding layer is used.
 
-Apps own their route/action adapters. Pass an `AuthAppConfig` with an app ID,
-login path, validated post-login path, and signup policy. Never trust an arbitrary
-user-supplied redirect. Shared forms will use React Hook Form, Zod, and its resolver.
+## Structure
+
+- `types/`: shared contracts and Auth.js type extensions.
+- `schemas/`: flow-specific validation (`login.ts`) and backend responses.
+- `server/auth-api.ts`: calls the backend login and refresh endpoints.
+- `server/providers/credentials.ts`: Auth.js credentials integration.
+- `server/callbacks/`: token lifecycle and public session mapping.
+- `server/refresh.ts`: expiry and refresh-failure handling.
+- `server/refresh-coordinator.ts`: overlapping refresh requests.
+- `server/create-auth.ts`: assembles the Auth.js configuration.
+- `client/`: Auth.js client exports and authenticated API-client adapter.
+
+`createAuth` accepts the app configuration, backend audience (`users`, `admins`,
+`media-partners`), API URL, secret and deployment cookie/host settings. Cookies
+are isolated by app. JWT expiry is decoded with jose for scheduling, not signature
+verification; the backend validates its tokens.
+
+`createAuthenticatedApiClient` receives `getSession` and `refreshSession`
+callbacks. The app supplies its current session snapshot and Auth.js `update()`;
+features do not manage tokens. The adapter renews expired access and the Axios
+client coordinates a single retry for safe reads. Writes require explicit opt-in
+to replay after refresh.
+
+## Integration boundary
+
+This is core setup only. No app routes, login screens or providers are wired.
+The later UI integration will use shared shadcn components. Apps will mount the
+Auth.js handlers, provide validated environment settings and compose providers.
+Logout integration must clear user-specific query caches as well as the session.
+
+Refresh must run where a response can save the replacement cookie. Read-only
+Server Component session reads do not refresh; an expired session reports
+`RefreshUnavailable` until renewed through the Auth.js session endpoint or an
+update from a Server Action. Each protected server operation still checks auth.
+
+## Backend details still open
+
+- A replacement refresh token is returned; old-token invalidation is unconfirmed.
+- Refresh coordination currently covers one process and a five-second overlap
+  window. Multiple instances require backend rotation grace or shared coordination.
+- Logout clears our session; backend token revocation is not implemented.
+- No current-user endpoint is integrated. Profile comes from login/refresh.
+- Future admin roles/permissions are deferred; none are invented for other apps.
+- Direct browser requests require the backend to allow each app origin and the
+  Authorization header through CORS. Sharing this package does not provide SSO.
+
+Dependency versions live in the pnpm catalog. Auth.js uses pinned
+`next-auth@5.0.0-beta.32`; no auth request has been sent to the live backend.

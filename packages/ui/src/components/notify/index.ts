@@ -1,7 +1,7 @@
-export { Toast } from "./notify.js"
-export * from "./notify-provider.js"
-export type * from "./notify-types.js"
-export { toast } from "./notify-utils.js"
+export { Toast } from "./notify"
+export * from "./notify-provider"
+export type * from "./notify-types"
+export { toast } from "./notify-utils"
 export {
   progressBarVariants,
   statusStyles,
@@ -9,4 +9,4 @@ export {
   toastPositionVariants,
   toastTypeVariants,
   toastVariants,
-} from "./notify-variants.js"
+} from "./notify-variants"

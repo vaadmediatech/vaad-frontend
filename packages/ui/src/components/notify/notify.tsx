@@ -4,12 +4,12 @@ import { cn } from "cn"
 import { Loader, LoaderCircle, X } from "lucide-react"
 import * as React from "react"
 
-import { ToastClassNames, ToastParams } from "./notify-types.js"
+import { ToastClassNames, ToastParams } from "./notify-types"
 import {
   progressBarVariants,
   toastActionVariants,
   toastVariants,
-} from "./notify-variants.js"
+} from "./notify-variants"
 
 const ToastTitle = React.forwardRef<
   HTMLParagraphElement,

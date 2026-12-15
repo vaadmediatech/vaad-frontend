@@ -5,17 +5,17 @@ import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 
-import { Toast } from "./notify.js"
-import { getAnimationProps } from "./notify-animations.js"
-import { DEFAULT_CONFIG } from "./notify-config.js"
-import { useToastStateManager } from "./notify-state-manager.js"
+import { Toast } from "./notify"
+import { getAnimationProps } from "./notify-animations"
+import { DEFAULT_CONFIG } from "./notify-config"
+import { useToastStateManager } from "./notify-state-manager"
 import type {
   PromiseHandler,
   ToastPosition,
   ToastProviderProps,
-} from "./notify-types.js"
-import { toast } from "./notify-utils.js"
-import { toastPositionVariants } from "./notify-variants.js"
+} from "./notify-types"
+import { toast } from "./notify-utils"
+import { toastPositionVariants } from "./notify-variants"
 
 /**
  * Portal component that mounts toast notifications to the document body

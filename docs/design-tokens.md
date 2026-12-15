@@ -91,3 +91,16 @@ Radii: `rounded-none` = 0, `rounded-xs` = 4px, `rounded-sm` = 8px,
 `rounded-2xl` = 24px, and `rounded-full` = 999px. The shadcn `--radius`
 base is 8px. Screen/component implementation should select the appropriate
 radius rather than assuming every component has the same one.
+
+## Form control height
+
+Default buttons, inputs, select triggers, input groups, and combobox inputs use
+40px (`h-10`). Combobox chip containers use a 40px minimum and grow for wrapping.
+Large buttons use 48px (`size="lg"`). Textareas remain multiline; checkbox,
+radio, switch, menu items, and compact popup search fields retain their own sizes.
+
+Use `size="sm"` / `size="xs"` for compact buttons, `controlSize="sm"` for inputs,
+and `size="sm"` for select triggers or input groups. Native input `size` keeps its
+HTML meaning. Grouped inputs fill their parent; action buttons keep compact sizes.
+Default and `icon-lg` icon buttons are 40px square. Typography, padding, and radius
+are configured separately from control height.

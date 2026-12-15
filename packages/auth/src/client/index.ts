@@ -1,4 +1,10 @@
 "use client"
 
-// Shared auth UI/session hooks will be exported here after backend integration.
-export {}
+export { createAuthenticatedApiClient } from "./create-authenticated-api-client"
+export {
+  getSession,
+  SessionProvider,
+  signIn,
+  signOut,
+  useSession,
+} from "next-auth/react"

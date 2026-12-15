@@ -1,4 +1,7 @@
 import { Button } from "@vaad/ui/components/button"
+import { Input } from "@vaad/ui/components/input"
+import { Select } from "@vaad/ui/components/select"
+import { Tooltip } from "@vaad/ui/components/tooltip"
 
 export default function Page() {
   return (
@@ -8,6 +11,10 @@ export default function Page() {
           <h1 className="font-medium">Project ready!</h1>
           <p>You may now add components and start building.</p>
           <p>We&apos;ve already added the button component for you.</p>
+          <Input />
+          <Select />
+          <Tooltip />
+
           <Button className="mt-2">Create Button</Button>
         </div>
       </div>

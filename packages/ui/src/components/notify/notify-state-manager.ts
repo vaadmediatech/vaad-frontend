@@ -9,8 +9,8 @@ import type {
   ToastProviderProps,
   ToastState,
   ToastTimeoutRef,
-} from "./notify-types.js"
-import { generateId } from "./notify-utils.js"
+} from "./notify-types"
+import { generateId } from "./notify-utils"
 
 /**
  * Custom hook for managing toast state and notifications

@@ -1,6 +1,6 @@
 "use client"
 
-import type { AnimationType, ToastPosition } from "./notify-types.js"
+import type { AnimationType, ToastPosition } from "./notify-types"
 
 export function getAnimationProps(
   animationType: AnimationType,
