@@ -12,7 +12,8 @@
     "./server": "./src/server/index.ts",
     "./config": "./src/config.ts",
     "./assets/images/*": "./src/assets/images/*",
-    "./assets/icons/*": "./src/assets/icons/*"
+    "./assets/icons/*": "./src/assets/icons/*",
+    "./types": "./src/types/index.ts"
   },
   "devDependencies": {
     "typescript": "catalog:",
@@ -31,7 +32,10 @@
     "react-hook-form": "catalog:",
     "@hookform/resolvers": "catalog:",
     "zod": "catalog:",
-    "server-only": "catalog:"
+    "server-only": "catalog:",
+    "next-auth": "catalog:",
+    "jose": "catalog:",
+    "next": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",

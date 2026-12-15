@@ -1,6 +1,3 @@
-import axios, { type CreateAxiosDefaults } from "axios"
-
-// Call per server request when supplying user-specific headers or credentials.
-export function createApiClient(config: CreateAxiosDefaults = {}) {
-  return axios.create(config)
-}
+export { createApiClient } from "./create-api-client"
+export { ApiError } from "./errors/api-error"
+export type { ApiAuthentication } from "./types"

@@ -58,20 +58,17 @@ Each app keeps thin route/action adapters and supplies its copy, enabled flows,
 approved redirect destinations, and required audience/permissions. Reuse the
 flow without forcing admin registration and partner onboarding to be identical.
 
-Prefer server-managed sessions with backend tokens kept server-side and an
-opaque HttpOnly, Secure cookie in the browser. Cookie policy, CSRF protection,
-and backend integration must be finalized when implementing auth. Do not use
-localStorage as the session-token store. Shared providers/hooks expose session
-state to the UI; server-side checks protect data and mutations.
-
-Start with app-scoped sessions. Signing in once across all apps is a separate
-SSO decision, not something sharing a package provides automatically.
+Auth.js manages cookie-backed sessions. The refresh token stays private; the
+client session exposes the access token for direct Axios requests to the backend.
+The core is implemented without app routes, providers or UI integration. Future
+admin permissions remain deferred. See the [auth core](../packages/auth/README.md)
+for responsibilities and outstanding backend details.
 
 ## API client and providers
 
-`@vaad/api-client` owns the common request configuration and error handling,
-whether using Axios or fetch. Create authenticated server clients per request;
-never store a user's credentials in shared server globals.
+`@vaad/api-client` owns Axios configuration, bearer headers, errors and bounded
+refresh/retry through injected callbacks. It does not depend on Auth.js. Create
+server clients per request. See [API-client notes](../packages/api-client/README.md).
 
 `@vaad/providers` composes React Query, nuqs, TooltipProvider, and TopLoader,
 with Devtools enabled only in development. All apps are light-only; there is no
@@ -112,7 +109,7 @@ Add dependencies with `pnpm --filter <consumer> add <package>@catalog:` after
 adding its version to the catalog. To update a shared version, edit the catalog,
 run `pnpm install`, and commit the lockfile. Run `pnpm dev` for all apps, or
 `pnpm dev:web`, `pnpm dev:admin`, and `pnpm dev:partners` individually (ports
-3000, 3001, and 3002). Auth is a scaffold; the generic providers are wired in.
+3000, 3001, and 3002). The auth core is available; app integration is deferred.
 
 Keep shared backend types in `@vaad/types` (prefer generated contracts when the
 backend supplies a schema), runtime constants in `@vaad/constants`, and small
