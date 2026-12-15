@@ -7,3 +7,29 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+
+# One version policy shared by every consuming app/package.
+catalog:
+  "@hookform/resolvers": "7.0.16"
+  "@t3-oss/env-nextjs": "0.13.11"
+  "@tailwindcss/postcss": "^4"
+  "@tanstack/react-devtools": "0.10.15"
+  "@tanstack/react-pacer": "0.24.1"
+  "@tanstack/react-query": "5.108.7"
+  "@tanstack/react-query-devtools": "5.108.7"
+  "@tanstack/react-table": "9.3.1"
+  "@types/node": "^20"
+  "@types/react": "^19"
+  "@types/react-dom": "^19"
+  "axios": "1.22.0"
+  "eslint": "^10"
+  "lucide-react": "^1.90.0"
+  "next": "16.4.6"
+  "nuqs": "2.10.3"
+  "server-only": "0.0.1"
+  "react": "19.3.1"
+  "react-dom": "19.3.1"
+  "react-hook-form": "7.93.0"
+  "typescript": "^5"
+  "zod": "4.6.7"
+  "zustand": "5.1.0"

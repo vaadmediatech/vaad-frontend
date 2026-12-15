@@ -1,0 +1,4 @@
+export default {
+  "*.{js,jsx,mjs,cjs,ts,tsx}": ["pnpm exec eslint --fix", "prettier --write"],
+  "!(*.{js,jsx,mjs,cjs,ts,tsx})": "prettier --write --ignore-unknown",
+}

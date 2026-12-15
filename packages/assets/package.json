@@ -1,0 +1,28 @@
+{
+  "name": "@vaad/assets",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    "./images": "./src/images/index.ts",
+    "./images/*": "./src/images/*",
+    "./icons": "./src/icons/index.ts",
+    "./icons/*": "./src/icons/*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "eslint": "catalog:",
+    "@types/node": "catalog:",
+    "@vaad/eslint-config": "workspace:*",
+    "@vaad/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
+}

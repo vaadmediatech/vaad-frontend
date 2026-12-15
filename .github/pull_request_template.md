@@ -1,21 +1,36 @@
-<!-- Use a Conventional Commit title, e.g. feat(web): add dashboard.
-Feature PRs target dev. Target main only for a stable release or hotfix.
-Delete optional sections that do not apply. -->
+## Description
 
-## What changed and why
+<!-- Provide a brief description of the changes in this PR -->
 
-<!-- Describe the problem, the resulting behavior, and the reason for this approach. -->
+## Type of Change
 
-## Related issue
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Breaking change
+- [ ] Code refactoring
+- [ ] Performance improvement
 
-<!-- Closes #123, or explain the context if no issue exists. -->
+## Changes Made
 
-## Breaking changes and rollout
+<!-- List the key changes made in this PR -->
 
-<!-- Note affected consumers, migration steps, environment changes, and rollback considerations. Write "None" if not applicable. -->
+---
 
-## Review checklist
+## Commit Message Guidelines
 
-- [ ] The PR title follows `type(scope): description` using an allowed scope.
-- [ ] The target branch is correct (`dev` for features; `main` for stable releases/hotfixes).
-- [ ] Relevant documentation and checks are updated.
+This repository uses Conventional Commits. Please structure your commit messages accordingly. The pull request title will be used as the squash commit message.
+
+**Format:** `type(scope): subject`
+
+**Examples:**
+
+- `feat(web): add user login form`
+- `fix(admin): correct dashboard data fetching`
+- `docs(hooks): update documentation for use-file-upload`
+- `chore(repo): update issue templates`
+
+**Allowed Scopes:**
+
+The scope must be one of the following, or a directory name from the `apps` or `packages` folders:
+
+see [commitlint.config.mjs](../commitlint.config.mjs)

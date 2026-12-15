@@ -9,6 +9,16 @@ export default {
       "always",
       [
         "web",
+        "admin",
+        "partners",
+        "assets",
+        "auth",
+        "api-client",
+        "providers",
+        "constants",
+        "types",
+        "lib",
+
         "ui",
         "eslint",
         "typescript",

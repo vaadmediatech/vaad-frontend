@@ -125,6 +125,8 @@ Husky applies both tools to staged app/UI files before commits; CI checks the
 whole repository's formatting and all configured workspace lint targets.
 Commit the pnpm lockfile so contributors and CI resolve the same tool versions.
 
+Shared code direction: [Architecture](docs/architecture.md).
+
 ## Pull requests
 
 GitHub uses `.github/pull_request_template.md` for new PR descriptions. Describe
@@ -132,3 +134,15 @@ the problem and resulting behavior, link related issues, report validation,
 and include UI evidence or rollout details where relevant. Open feature PRs
 against `dev` with a scoped Conventional Commit title. Promote `dev` into `main`
 only when ready to publish a stable release.
+
+## Workspace apps and shared dependencies
+
+`pnpm dev` starts web, admin, and partners on ports 3000, 3001, and 3002.
+Use `pnpm dev:web`, `pnpm dev:admin`, or `pnpm dev:partners` to run one app.
+Shared external versions are managed through the default catalog in
+`pnpm-workspace.yaml`; consumers use `catalog:`, internal packages use
+`workspace:*`. Next, React, and React DOM retain their pinned versions.
+See [Architecture](docs/architecture.md) for package ownership and asset folders.
+
+New commit scopes: `admin`, `partners`, `assets`, `auth`, `api-client`,
+`providers`, `constants`, `types`, and `lib`.
