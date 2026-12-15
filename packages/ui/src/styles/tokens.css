@@ -3,6 +3,7 @@
  * See docs/design-tokens.md for semantic mappings and source discrepancies.
  */
 @theme {
+  --color-divider: #d9d9d9;
   --color-brand-50: #f0f7fb;
   --color-brand-100: #d9ebf2;
   --color-brand-200: #b0d5e5;

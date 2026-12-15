@@ -98,7 +98,7 @@
   --sidebar-primary-foreground: var(--color-surface-50);
   --sidebar-accent: var(--color-brand-50);
   --sidebar-accent-foreground: var(--color-brand-700);
-  --sidebar-border: var(--color-grey-200);
+  --sidebar-border: var(--color-divider);
   --sidebar-ring: var(--color-brand-500);
 }
 
@@ -108,5 +108,16 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-dashboard-shell]
+    :is(
+      [data-slot="sidebar-gap"],
+      [data-slot="sidebar-container"],
+      [data-slot="sidebar-menu-button"]
+    ) {
+    transition: none;
   }
 }

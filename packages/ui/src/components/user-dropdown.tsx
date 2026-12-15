@@ -1,0 +1,57 @@
+"use client"
+
+import { ChevronDownIcon } from "lucide-react"
+import type { ReactNode } from "react"
+
+import { getInitials } from "../lib/utils"
+import { Avatar, AvatarFallback, AvatarImage } from "./avatar"
+import { Button } from "./button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./dropdown-menu"
+
+export type UserDropdownProps = {
+  name: string
+  email?: string | null
+  image?: string | null
+  children: ReactNode
+}
+
+export function UserDropdown({
+  name,
+  email,
+  image,
+  children,
+}: UserDropdownProps) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Open user menu for ${name}`}
+        render={<Button variant="ghost" />}
+      >
+        <Avatar size="lg">
+          {image && <AvatarImage src={image} alt="" />}
+          <AvatarFallback>{getInitials(name)}</AvatarFallback>
+        </Avatar>
+        <ChevronDownIcon aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <span className="block truncate font-medium text-foreground">
+              {name}
+            </span>
+            {email && <span className="mt-1 block truncate">{email}</span>}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

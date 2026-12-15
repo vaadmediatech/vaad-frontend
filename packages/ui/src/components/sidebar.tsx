@@ -479,6 +479,8 @@ const sidebarMenuButtonVariants = cva(
     variants: {
       variant: {
         default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        dashboard:
+          "relative rounded-none before:hidden data-active:text-sidebar-primary data-active:before:absolute data-active:before:inset-y-0 data-active:before:left-0 data-active:before:w-0.75 data-active:before:bg-sidebar-primary md:data-active:before:block",
         outline:
           "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
@@ -665,11 +667,13 @@ function SidebarMenuSubItem({
 function SidebarMenuSubButton({
   render,
   size = "md",
+  variant = "default",
   isActive = false,
   className,
   ...props
 }: useRender.ComponentProps<"a"> &
   React.ComponentProps<"a"> & {
+    variant?: "default" | "dashboard"
     size?: "sm" | "md"
     isActive?: boolean
   }) {
@@ -679,6 +683,8 @@ function SidebarMenuSubButton({
       {
         className: cn(
           "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+          variant === "dashboard" &&
+            "rounded-none data-active:bg-transparent data-active:text-sidebar-primary",
           className
         ),
       },
