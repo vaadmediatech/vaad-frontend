@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { checkPassword } from "../lib/password"
+import { checkPassword } from "../lib/utils"
 
 export const passwordSchema = z.string().superRefine((value, context) => {
   for (const check of checkPassword(value)) {

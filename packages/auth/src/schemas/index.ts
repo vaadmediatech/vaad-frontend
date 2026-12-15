@@ -1,5 +1,4 @@
-export { checkPassword } from "../lib/password"
-export { checkPhoneNumber } from "../lib/phone-number"
+export { checkPassword, checkPhoneNumber } from "../lib/utils"
 export { forgotPasswordSchema } from "./forgot-password"
 export { type LoginCredentials, loginSchema } from "./login"
 export {

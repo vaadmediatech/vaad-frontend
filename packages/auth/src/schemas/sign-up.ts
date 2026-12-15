@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { checkPhoneNumber } from "../lib/phone-number"
+import { checkPhoneNumber } from "../lib/utils"
 import { passwordConfirmationSchema } from "./password"
 
 export const signUpSchema = passwordConfirmationSchema.safeExtend({
