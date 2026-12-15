@@ -119,3 +119,18 @@ backend supplies a schema), runtime constants in `@vaad/constants`, and small
 cross-feature helpers in `@vaad/lib`. Feature-specific code stays with its feature.
 
 Catalog reference: [pnpm catalogs](https://pnpm.io/catalogs).
+
+## Editor imports
+
+Workspace editor settings enable package auto-import scanning explicitly rather
+than relying on TypeScript's dependency-count heuristic. Use the workspace
+TypeScript SDK so editor suggestions match the installed compiler. Shared symbols
+should be suggested through package exports, such as
+`@vaad/ui/components/input`; do not add source-path aliases or a large barrel
+module just to make imports appear. Empty package entrypoints have no symbols
+to suggest until real exports are added.
+
+Tailwind IntelliSense explicitly maps `packages/ui/src/styles/globals.css` to
+app and package source files. The editor recognizes class strings in `cn`, `cva`,
+and the other configured class helpers, using the shared theme for suggestions.
+The Tailwind CSS IntelliSense extension is included in workspace recommendations.

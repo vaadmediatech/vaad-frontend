@@ -3,7 +3,7 @@
 import { VariantProps } from "class-variance-authority"
 import React from "react"
 
-import { toastPositionVariants } from "./notify-variants.js"
+import { toastPositionVariants } from "./notify-variants"
 
 /**
  * Available animation types for toast notifications

@@ -6,7 +6,7 @@ import type {
   ToastMethods,
   ToastParams,
   ToastPromiseOptions,
-} from "./notify-types.js"
+} from "./notify-types"
 
 /**
  * Simple ID generator for toast notifications
