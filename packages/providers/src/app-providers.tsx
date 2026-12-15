@@ -21,7 +21,12 @@ export function AppProviders({ children }: AppProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastProvider hideProgressBar preventDuplicates maxToast={2}>
+      <ToastProvider
+        hideProgressBar
+        position={"top-right"}
+        preventDuplicates
+        maxToast={2}
+      >
         <NuqsAdapter>
           <TooltipProvider>
             <TopLoader />

@@ -16,9 +16,13 @@ persistence or request-forwarding layer is used.
 - `server/refresh-coordinator.ts`: overlapping refresh requests.
 - `server/create-auth.ts`: assembles the Auth.js configuration.
 - `client/`: Auth.js client exports and authenticated API-client adapter.
+- `components/`: responsive auth layout and shared login form using shadcn Field.
+- `hooks/use-login.ts`: login mutation through Auth.js credentials sign-in.
+- `assets/images`, `assets/icons`: separate `authImages` and `authIcons` collections.
 
 `createAuth` accepts the app configuration, backend audience (`users`, `admins`,
-`media-partners`), API URL, secret and deployment cookie/host settings. Cookies
+`media-partners`), API URL and secure-cookie setting. Auth.js reads `AUTH_SECRET` and infers host
+trust from its environment; apps validate the secret. Cookies
 are isolated by app. JWT expiry is decoded with jose for scheduling, not signature
 verification; the backend validates its tokens.
 
@@ -30,10 +34,13 @@ to replay after refresh.
 
 ## Integration boundary
 
-This is core setup only. No app routes, login screens or providers are wired.
-The later UI integration will use shared shadcn components. Apps will mount the
-Auth.js handlers, provide validated environment settings and compose providers.
-Logout integration must clear user-specific query caches as well as the session.
+Admin mounts the Auth.js handlers and session provider and exposes the shared
+login form at `/login`. Google sign-in is rendered only when a handler is supplied;
+admin does not enable it or registration. The form uses React Hook Form and the
+login schema; the artwork is hidden below the desktop breakpoint.
+
+Forgot-password routing, protected routes and logout integration are subsequent
+steps. Logout must clear user-specific query caches as well as the session.
 
 Refresh must run where a response can save the replacement cookie. Read-only
 Server Component session reads do not refresh; an expired session reports

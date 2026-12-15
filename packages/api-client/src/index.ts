@@ -1,3 +1,7 @@
 export { createApiClient } from "./create-api-client"
 export { ApiError } from "./errors/api-error"
-export type { ApiAuthentication } from "./types"
+export type {
+  ApiAuthentication,
+  ApiClientConfig,
+  ApiErrorReporter,
+} from "./types"

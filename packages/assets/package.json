@@ -23,6 +23,7 @@
     "@types/react-dom": "catalog:"
   },
   "peerDependencies": {
-    "react": "catalog:"
+    "react": "catalog:",
+    "next": "catalog:"
   }
 }

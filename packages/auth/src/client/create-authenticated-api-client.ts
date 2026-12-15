@@ -1,6 +1,7 @@
 import { createApiClient } from "@vaad/api-client"
+import { toast } from "@vaad/ui/components/notify"
 
-import { SessionAccess } from "../types"
+import type { SessionAccess } from "../types"
 
 /**
  * Connects the Axios client to session access supplied by the consuming app.
@@ -21,7 +22,16 @@ export function createAuthenticatedApiClient(
   }
 
   return createApiClient(
-    { baseURL },
+    {
+      baseURL,
+      onError: (error) => {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "The request could not be completed."
+        )
+      },
+    },
     {
       async getAccessToken() {
         const session = await access.getSession()
