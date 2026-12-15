@@ -1,0 +1,47 @@
+{
+  "name": "partners",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "start": "next start --port 3002",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vaad/ui": "workspace:*",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "nuqs": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-pacer": "catalog:",
+    "zustand": "catalog:",
+    "@t3-oss/env-nextjs": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "zod": "catalog:",
+    "react-hook-form": "catalog:",
+    "@vaad/providers": "workspace:*",
+    "@vaad/api-client": "workspace:*",
+    "@vaad/assets": "workspace:*",
+    "@vaad/constants": "workspace:*",
+    "@vaad/types": "workspace:*",
+    "@vaad/lib": "workspace:*",
+    "@vaad/auth": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vaad/eslint-config": "workspace:^",
+    "@vaad/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

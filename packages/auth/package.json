@@ -1,0 +1,40 @@
+{
+  "name": "@vaad/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    "./client": "./src/client/index.ts",
+    "./server": "./src/server/index.ts",
+    "./config": "./src/config.ts",
+    "./assets/images/*": "./src/assets/images/*",
+    "./assets/icons/*": "./src/assets/icons/*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "eslint": "catalog:",
+    "@types/node": "catalog:",
+    "@vaad/eslint-config": "workspace:*",
+    "@vaad/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:"
+  },
+  "dependencies": {
+    "@vaad/ui": "workspace:*",
+    "@vaad/assets": "workspace:*",
+    "@vaad/types": "workspace:*",
+    "@vaad/api-client": "workspace:*",
+    "react-hook-form": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "zod": "catalog:",
+    "server-only": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}

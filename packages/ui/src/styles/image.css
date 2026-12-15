@@ -1,0 +1,33 @@
+.vaad-image-shimmer {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--background) 82%, var(--muted-foreground)) 0%,
+    color-mix(in oklab, var(--background) 90%, var(--muted-foreground)) 40%,
+    color-mix(in oklab, var(--background) 95%, var(--muted-foreground)) 60%,
+    color-mix(in oklab, var(--background) 82%, var(--muted-foreground)) 100%
+  );
+  background-size: 400% 400%;
+  backdrop-filter: blur(20px);
+  animation: vaad-image-shimmer-sweep 2.4s ease-in-out infinite;
+}
+
+[data-status="loaded"] > .vaad-image-shimmer,
+[data-status="error"] > .vaad-image-shimmer {
+  animation: none;
+}
+
+@keyframes vaad-image-shimmer-sweep {
+  0%,
+  100% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaad-image-shimmer {
+    animation: none;
+  }
+}

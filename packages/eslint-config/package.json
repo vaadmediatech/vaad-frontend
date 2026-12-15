@@ -13,7 +13,7 @@
     "@eslint/js": "^10",
     "@next/eslint-plugin-next": "^16.4.6",
     "@shadcn/lint": "^0.2.5",
-    "eslint": "^10",
+    "eslint": "catalog:",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-simple-import-sort": "^14.0.0",

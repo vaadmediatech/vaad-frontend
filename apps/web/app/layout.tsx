@@ -1,16 +1,8 @@
 import "@vaad/ui/globals.css"
 
+import { AppProviders } from "@vaad/providers"
+import { poppins } from "@vaad/providers/fonts"
 import { cn } from "@vaad/ui/lib/utils"
-import { Geist, Geist_Mono } from "next/font/google"
-
-import { ThemeProvider } from "@/components/theme-provider"
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
 
 export default function RootLayout({
   children,
@@ -20,16 +12,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        geist.variable
-      )}
+      className={cn("antialiased", "font-sans", poppins.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   )

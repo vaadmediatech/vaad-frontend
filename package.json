@@ -14,7 +14,10 @@
     "lint:staged": "lint-staged",
     "commitlint": "commitlint",
     "format:check": "prettier --check .",
-    "lint:fix": "turbo lint -- --fix"
+    "lint:fix": "turbo lint -- --fix",
+    "dev:web": "pnpm --filter web dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "dev:partners": "pnpm --filter partners dev"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -30,7 +33,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "semantic-release": "^26.0.2",
     "turbo": "^2.11.13",
-    "typescript": "^5"
+    "typescript": "catalog:"
   },
   "packageManager": "pnpm@11.25.0",
   "engines": {
