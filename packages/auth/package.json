@@ -42,7 +42,8 @@
     "next": "catalog:",
     "motion": "catalog:",
     "@tanstack/react-query": "catalog:",
-    "lucide-react": "catalog:"
+    "lucide-react": "catalog:",
+    "nuqs": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",

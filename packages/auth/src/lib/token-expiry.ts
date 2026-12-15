@@ -8,3 +8,12 @@ export function tokenExpiry(token: string): number {
   }
   return exp * 1000
 }
+
+/** Returns an expiry hint for JWTs; opaque tokens still require backend validation. */
+export function isTokenExpired(token: string, now = Date.now()): boolean {
+  try {
+    return tokenExpiry(token) <= now
+  } catch {
+    return false
+  }
+}

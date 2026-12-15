@@ -39,8 +39,18 @@ login form at `/login`. Google sign-in is rendered only when a handler is suppli
 admin does not enable it or registration. The form uses React Hook Form and the
 login schema; the artwork is hidden below the desktop breakpoint.
 
-Forgot-password routing, protected routes and logout integration are subsequent
-steps. Logout must clear user-specific query caches as well as the session.
+Admin also exposes `/forgot-password` and `/reset-password`. Recovery forms use
+shared mutations and validation. A successful email request opens the check-email
+screen with a 60-second resend cooldown. The reset screen reads `token` using nuqs;
+its query key is configurable. Missing, expired JWT or rejected reset tokens show
+the invalid/expired-link screen. JWT decoding is a UI hint, not verification.
+
+Reset requests send `{ password, token }` in the JSON body, using the token read
+from the reset URL. Countdown state and formatting live in the shared UI hook
+`useCountdown`; the `Countdown` component displays its value. Suspense fallbacks
+use the shared `Loading` component.
+Protected routes and logout remain subsequent steps; logout must clear user-specific
+query caches as well as the session.
 
 Refresh must run where a response can save the replacement cookie. Read-only
 Server Component session reads do not refresh; an expired session reports
