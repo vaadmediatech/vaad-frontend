@@ -17,7 +17,7 @@ import { Controller, FormProvider, useForm } from "react-hook-form"
 
 import type { SignUpConfig } from "../api/sign-up"
 import { useSignUp } from "../hooks/use-sign-up"
-import { signUpSchema, type SignUpValues } from "../schemas/sign-up"
+import { getSignUpSchema, type SignUpValues } from "../schemas/sign-up"
 import { AuthFormHeader } from "./auth-form-header"
 import { EmailConfirmation } from "./email-confirmation"
 import { GoogleSignIn } from "./google-sign-in"
@@ -40,7 +40,7 @@ export function SignUpForm({
   const signUp = useSignUp(config)
   const [sentEmail, setSentEmail] = useState<string>()
   const form = useForm<SignUpValues>({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(getSignUpSchema(config.audience)),
     defaultValues: {
       fullName: "",
       email: "",
@@ -109,39 +109,44 @@ export function SignUpForm({
                   autoComplete: "tel",
                 },
               ] as const
-            ).map(({ name, label, type, autoComplete }) => (
-              <Controller
-                key={name}
-                name={name}
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={`${id}-${name}`} tone="muted">
-                      {label}
-                    </FieldLabel>
-                    <Input
-                      {...field}
-                      id={`${id}-${name}`}
-                      type={type}
-                      autoComplete={autoComplete}
-                      placeholder={label}
-                      className="h-12"
-                      disabled={signUp.isPending}
-                      aria-invalid={fieldState.invalid}
-                      aria-describedby={
-                        fieldState.invalid ? `${id}-${name}-error` : undefined
-                      }
-                    />
-                    {fieldState.invalid && (
-                      <FieldError
-                        id={`${id}-${name}-error`}
-                        errors={[fieldState.error]}
+            )
+              .filter(
+                ({ name }) =>
+                  name !== "phoneNumber" || config.audience === "users"
+              )
+              .map(({ name, label, type, autoComplete }) => (
+                <Controller
+                  key={name}
+                  name={name}
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={`${id}-${name}`} tone="muted">
+                        {label}
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id={`${id}-${name}`}
+                        type={type}
+                        autoComplete={autoComplete}
+                        placeholder={label}
+                        className="h-12"
+                        disabled={signUp.isPending}
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={
+                          fieldState.invalid ? `${id}-${name}-error` : undefined
+                        }
                       />
-                    )}
-                  </Field>
-                )}
-              />
-            ))}
+                      {fieldState.invalid && (
+                        <FieldError
+                          id={`${id}-${name}-error`}
+                          errors={[fieldState.error]}
+                        />
+                      )}
+                    </Field>
+                  )}
+                />
+              ))}
             <PasswordConfirmationFields
               passwordLabel="Password"
               pending={signUp.isPending}

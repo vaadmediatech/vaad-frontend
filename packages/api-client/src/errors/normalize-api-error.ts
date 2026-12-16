@@ -11,12 +11,18 @@ export function normalizeApiError(error: unknown): unknown {
     typeof body === "object" && body !== null && "message" in body
       ? body.message
       : undefined
+  const messages = (Array.isArray(message) ? message : [message])
+    .filter(
+      (value): value is string =>
+        typeof value === "string" && value.trim().length > 0
+    )
+    .map((value) => value.trim())
+  if (!messages.length) messages.push("The request could not be completed.")
   return new ApiError(
-    typeof message === "string"
-      ? message
-      : "The request could not be completed.",
+    messages.join("\n"),
     error.response?.status,
-    error.code
+    error.code,
+    messages
   )
 }
 

@@ -1,6 +1,6 @@
 import { createApiClient } from "@vaad/api-client"
 
-import type { SignUpInput } from "../schemas/sign-up"
+import { getSignUpSchema, type SignUpInput } from "../schemas/sign-up"
 
 export type SignUpConfig = {
   apiURL: string
@@ -12,7 +12,24 @@ export function createSignUpApi({ apiURL, audience }: SignUpConfig) {
   const client = createApiClient({ baseURL: apiURL })
   return {
     async signUp(input: SignUpInput) {
-      const response = await client.post(`/auth/${audience}/sign-up`, input)
+      const values = getSignUpSchema(audience).parse({
+        ...input,
+        confirmPassword: input.password,
+      })
+      const common = {
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password,
+      }
+      const payload =
+        audience === "users"
+          ? {
+              ...common,
+              phoneNumber: values.phoneNumber,
+              termsAndCondition: values.termsAndCondition,
+            }
+          : { ...common, termsAndConditions: values.termsAndCondition }
+      const response = await client.post(`/auth/${audience}/sign-up`, payload)
       return response.data
     },
   }
