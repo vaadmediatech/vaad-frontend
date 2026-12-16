@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
 
 import { authKeys } from "../constants/query-keys"
+import { SignInFailure } from "../lib/sign-in-error"
 import type { LoginCredentials } from "../schemas/login"
 import { useAuthDestination } from "./use-auth-destination"
 
@@ -23,9 +24,7 @@ export function useLogin(redirectTo: Route) {
         redirectTo: destination,
       })
       if (!result || result.error) {
-        throw new Error(
-          "Unable to sign in. Check your email and password and try again."
-        )
+        throw new SignInFailure(result?.code)
       }
     },
     onError(error) {
