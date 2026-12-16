@@ -34,3 +34,28 @@ export function toBase64(value: string) {
 
 /** Backwards-compatible name: encodes text, it does not fetch an image URL. */
 export const imageUrlToBase64 = toBase64
+
+/** Builds an avatar fallback from the first two words of a display name. */
+export function getInitials(name: string, fallback = "VA") {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => Array.from(part)[0])
+      .join("")
+      .toUpperCase() || fallback
+  )
+}
+
+/** Matches a route exactly or by a complete child segment, keeping the root route exact. */
+export function isCurrentPath(
+  pathname: string,
+  { href, exact = false }: { href: string; exact?: boolean }
+) {
+  return (
+    pathname === href ||
+    (!exact && href !== "/" && pathname.startsWith(`${href}/`))
+  )
+}

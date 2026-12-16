@@ -1,2 +1,4 @@
-// Add named asset exports as real VAAD assets are introduced.
-export {}
+import type {} from "../static-assets"
+import emptyState from "./empty-state.svg"
+
+export const images = { emptyState } as const
