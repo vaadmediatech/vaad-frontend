@@ -1,5 +1,5 @@
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { Overview } from "@/features/overview/components/overview"
 
 export default function DashboardPage() {
-  return <DashboardPageHeader title="Dashboard" />
+  return <Overview />
 }

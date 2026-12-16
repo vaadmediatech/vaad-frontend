@@ -11,6 +11,16 @@
 @source "../**/*.{ts,tsx}";
 @source "../../../auth/src/**/*.{ts,tsx}";
 
+@theme {
+  --animate-timeline-spin: timeline-spin 3s linear infinite;
+
+  @keyframes timeline-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 @theme inline {
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
