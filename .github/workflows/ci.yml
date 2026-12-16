@@ -28,8 +28,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Build workspace
-        # CI checks only; deployed apps must supply their own persistent secret.
-        run: AUTH_SECRET="$(openssl rand -base64 32)" pnpm build
+        run: GEOAPIFY_API_KEY="ci-placeholder" AUTH_SECRET="$(openssl rand -base64 32)" pnpm build
 
   release:
     if: github.event_name == 'push'
