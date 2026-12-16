@@ -18,6 +18,7 @@ export default {
         "constants",
         "types",
         "lib",
+        "location",
 
         "ui",
         "eslint",

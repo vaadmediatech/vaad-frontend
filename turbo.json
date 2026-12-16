@@ -25,6 +25,7 @@
     "NODE_ENV",
     "AUTH_SECRET",
     "AUTH_TRUST_HOST",
+    "GEOAPIFY_API_KEY",
     "NEXT_PUBLIC_API_URL"
   ]
 }

@@ -10,13 +10,14 @@ import {
   type Table as TableInstance,
   useTable,
 } from "@tanstack/react-table"
+import { useDebouncedSearch } from "@vaad/ui/hooks/use-debounced-search"
 import { parseAsString, useQueryStates } from "nuqs"
 import { type ReactNode, useState } from "react"
 
 import { type PaginationOptions, usePagination } from "../hooks/use-pagination"
 import { EmptyState, type EmptyStateProps } from "./empty-state"
 import { PaginationControls } from "./pagination-controls"
-import { SearchInput, useDebouncedSearch } from "./search-input"
+import { SearchInput } from "./search-input"
 import {
   Select,
   SelectContent,

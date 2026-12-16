@@ -1,17 +1,10 @@
 "use client"
 
-import { useDebouncedValue } from "@tanstack/react-pacer"
 import { cn } from "cn"
 import { SearchIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group"
-
-/** Debounces a value for search requests while the input remains responsive. */
-export function useDebouncedSearch(value: string, wait = 300) {
-  const [debounced] = useDebouncedValue(value, { wait })
-  return debounced
-}
 
 export type SearchInputProps = Omit<
   ComponentProps<typeof InputGroupInput>,
