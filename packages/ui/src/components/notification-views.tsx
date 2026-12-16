@@ -166,6 +166,7 @@ export function NotificationPopover<
         />
         <NotificationCollection {...props} compact />
         <PopoverClose
+          nativeButton={false}
           render={<Link href={viewAllHref} />}
           className="self-center"
         >

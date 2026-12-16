@@ -6,6 +6,7 @@ import { DashboardNavigation } from "@vaad/ui/components/dashboard-navigation"
 import { DashboardShell } from "@vaad/ui/components/dashboard-shell"
 import { DashboardSidebar } from "@vaad/ui/components/dashboard-sidebar"
 import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
+import { NotificationProvider, useNotifications } from "@vaad/ui/components/notification-provider"
 import { NotificationPopover } from "@vaad/ui/components/notification-views"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
@@ -14,11 +15,9 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { adminNavigation } from "@/constants/navigation"
-import {
-  NotificationProvider,
-  useNotifications,
-} from "@/features/notifications/components/notification-provider"
-import { renderNotificationAction } from "@/features/notifications/components/notification-views"
+import { initialNotifications } from "@/constants/notification-preview"
+
+import { renderNotificationAction } from "./dashboard-notifications"
 
 export function AdminDashboard({
   children,
@@ -31,7 +30,7 @@ export function AdminDashboard({
   const name = session?.user?.name || "Account"
 
   return (
-    <NotificationProvider>
+    <NotificationProvider initialItems={initialNotifications}>
       <DashboardShell
         defaultOpen={defaultOpen}
         sidebar={

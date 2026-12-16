@@ -4,15 +4,6 @@ import { cn } from "cn"
 import type { ComponentProps, ReactNode } from "react"
 
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemHeader,
-  ItemMedia,
-  ItemTitle,
-} from "./item"
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -21,10 +12,7 @@ import {
 } from "./select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs"
 
-export type NotificationItemProps = Omit<
-  ComponentProps<"article">,
-  "title" | "ref"
-> & {
+export type NotificationItemProps = Omit<ComponentProps<"article">, "title"> & {
   title: ReactNode
   description?: ReactNode
   timestamp?: ReactNode
@@ -46,56 +34,48 @@ export function NotificationItem({
   ...props
 }: NotificationItemProps) {
   return (
-    <Item
-      render={<article />}
+    <article
       data-unread={unread || undefined}
-      className={cn("items-start data-[unread]:bg-primary/5", className)}
+      className={cn(
+        "flex gap-3 rounded-lg px-4 py-3 data-unread:bg-primary/5",
+        className
+      )}
       {...props}
     >
-      {icon && <ItemMedia>{icon}</ItemMedia>}
-      <ItemContent className="min-w-0">
-        <ItemHeader className="items-start">
-          <ItemTitle className="line-clamp-none min-w-0">
-            <h3>{title}</h3>
-          </ItemTitle>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            {unread &&
-              (onMarkRead ? (
-                <button
-                  type="button"
-                  aria-label="Mark notification as read"
-                  onClick={onMarkRead}
-                  className="flex size-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <span className="size-2 rounded-full bg-primary" />
-                </button>
-              ) : (
-                <span
-                  aria-label="Unread"
-                  className="mt-1.5 size-2 rounded-full bg-primary"
-                />
-              ))}
-          </div>
-        </ItemHeader>
-        {description && (
-          <ItemDescription className="line-clamp-none">
-            {description}
-          </ItemDescription>
-        )}
-        {(actions || timestamp) && (
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            {actions && (
-              <ItemActions className="flex-wrap">{actions}</ItemActions>
-            )}
-            {timestamp && (
-              <span className="ml-auto text-xs text-muted-foreground">
-                {timestamp}
-              </span>
-            )}
-          </div>
-        )}
-      </ItemContent>
-    </Item>
+      {icon && <div className="shrink-0">{icon}</div>}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          {unread &&
+            (onMarkRead ? (
+              <button
+                type="button"
+                aria-label="Mark notification as read"
+                onClick={onMarkRead}
+                className="flex size-5 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <span className="size-2 rounded-full bg-primary" />
+              </button>
+            ) : (
+              <span
+                aria-label="Unread"
+                className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
+              />
+            ))}
+        </div>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          {description && (
+            <div className="min-w-0 text-sm text-muted-foreground">
+              {description}
+            </div>
+          )}
+          {timestamp && (
+            <span className="text-xs text-muted-foreground">{timestamp}</span>
+          )}
+        </div>
+        {actions && <div className="mt-2 flex flex-wrap gap-2">{actions}</div>}
+      </div>
+    </article>
   )
 }
 
@@ -141,6 +121,15 @@ export function NotificationHeader({
 
 export type NotificationTab = { value: string; label: string; count?: number }
 
+export type NotificationTabsProps = {
+  value: string
+  onValueChange: (value: string) => void
+  tabs: NotificationTab[]
+  variant?: "line" | "default"
+  toolbar?: ReactNode
+  children?: ReactNode
+}
+
 export function NotificationTabs({
   value,
   onValueChange,
@@ -148,14 +137,7 @@ export function NotificationTabs({
   variant = "line",
   toolbar,
   children,
-}: {
-  toolbar?: ReactNode
-  children?: ReactNode
-  value: string
-  onValueChange: (value: string) => void
-  tabs: NotificationTab[]
-  variant?: "line" | "default"
-}) {
+}: NotificationTabsProps) {
   return (
     <Tabs value={value} onValueChange={(next) => onValueChange(String(next))}>
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,4 +1,4 @@
-import { NotificationsPage } from "@/features/notifications/components/notification-views"
+import { NotificationsPage } from "@/components/dashboard/dashboard-notifications"
 
 export default function Page() {
   return <NotificationsPage />

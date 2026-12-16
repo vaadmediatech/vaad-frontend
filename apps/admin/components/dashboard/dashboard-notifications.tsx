@@ -1,13 +1,9 @@
 "use client"
 
 import { buttonVariants } from "@vaad/ui/components/button"
-import { NotificationPage } from "@vaad/ui/components/notification-views"
+import { useNotifications } from "@vaad/ui/components/notification-provider"
+import { type NotificationData,NotificationPage } from "@vaad/ui/components/notification-views"
 import Link from "next/link"
-
-import {
-  type AdminNotification,
-  useNotifications,
-} from "./notification-provider"
 
 export const notificationFilters = [
   { value: "booking", label: "Bookings" },
@@ -17,12 +13,12 @@ export const notificationFilters = [
 ]
 
 export function renderNotificationAction(
-  item: AdminNotification,
+  item: NotificationData,
   markRead: () => void
 ) {
   return (
     <Link
-      href={item.href}
+      href={item.category === "payment" ? "/transactions/revenue" : item.category === "board" ? "/boards" : "/bookings"}
       onClick={markRead}
       className={buttonVariants({ size: "sm" })}
     >
