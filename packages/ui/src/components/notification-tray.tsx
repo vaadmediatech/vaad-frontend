@@ -3,7 +3,7 @@
 import { BellIcon } from "lucide-react"
 import type { Route } from "next"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 
 import { Button, buttonVariants } from "./button"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
@@ -20,6 +20,7 @@ export function NotificationTray<T extends string>({
   children,
   hasUnread = false,
 }: NotificationTrayProps<T>) {
+  const [open, setOpen] = useState(false)
   const label = hasUnread ? "Notifications, unread updates" : "Notifications"
   const icon = (
     <span className="relative inline-flex">
@@ -45,14 +46,26 @@ export function NotificationTray<T extends string>({
     )
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={label}
         render={<Button variant="ghost" size="icon" />}
       >
         {icon}
       </PopoverTrigger>
-      <PopoverContent align="end" aria-label="Notifications">
+      <PopoverContent
+        align="end"
+        aria-label="Notifications"
+        className="w-[min(34rem,calc(100vw-2rem))] gap-0 p-0"
+        onClick={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest("a[href]")
+          ) {
+            setOpen(false)
+          }
+        }}
+      >
         {children}
       </PopoverContent>
     </Popover>

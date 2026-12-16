@@ -18,6 +18,7 @@ import { PlusIcon } from "lucide-react"
 import Link from "next/link"
 
 import { ActivityHistory } from "./activity-history"
+import { ConfirmDialogPreview } from "./confirm-dialog-preview"
 import { DeploymentPreview } from "./deployment-preview"
 import { GalleryPreview } from "./gallery-preview"
 import { PaymentPreview } from "./payment-preview"
@@ -121,6 +122,7 @@ export function Overview() {
         </DashboardSection>
       </div>
       <ActivityHistory />
+      <ConfirmDialogPreview />
       <GalleryPreview />
       <PaymentPreview />
       <DeploymentPreview />

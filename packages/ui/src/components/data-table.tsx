@@ -1,6 +1,5 @@
 "use client"
 
-import { useDebouncedValue } from "@tanstack/react-pacer"
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -11,14 +10,13 @@ import {
   type Table as TableInstance,
   useTable,
 } from "@tanstack/react-table"
-import { SearchIcon } from "lucide-react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { type ReactNode, useState } from "react"
 
 import { type PaginationOptions, usePagination } from "../hooks/use-pagination"
 import { EmptyState, type EmptyStateProps } from "./empty-state"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group"
 import { PaginationControls } from "./pagination-controls"
+import { SearchInput, useDebouncedSearch } from "./search-input"
 import {
   Select,
   SelectContent,
@@ -75,9 +73,7 @@ export function useDataTable<TData extends RowData>({
   const [sorting, setSorting] = useState<SortingState>([])
   const values = mode === "query" ? query : local
   const searchValue = values[searchKey] ?? ""
-  const [debouncedSearch] = useDebouncedValue(searchValue, {
-    wait: search?.debounceMs ?? 300,
-  })
+  const debouncedSearch = useDebouncedSearch(searchValue, search?.debounceMs)
   // Server consumers use values for query keys and requests. The input stays immediate.
   const requestValues = server
     ? { ...values, [searchKey]: debouncedSearch || null }
@@ -146,19 +142,11 @@ export function DataTableToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {search && (
-        <InputGroup className="w-full sm:w-72">
-          <InputGroupAddon>
-            <SearchIcon aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label={search.placeholder ?? "Search"}
-            placeholder={search.placeholder ?? "Search"}
-            value={searchValue}
-            onChange={(event) =>
-              update(search.key ?? "search", event.target.value)
-            }
-          />
-        </InputGroup>
+        <SearchInput
+          placeholder={search.placeholder}
+          value={searchValue}
+          onValueChange={(value) => update(search.key ?? "search", value)}
+        />
       )}
       {filters.map((filter) => (
         <Select
