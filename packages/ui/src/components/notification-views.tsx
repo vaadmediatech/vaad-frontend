@@ -1,5 +1,6 @@
 "use client"
 
+import { useDebouncedSearch } from "@vaad/ui/hooks/use-debounced-search"
 import type { Route } from "next"
 import Link from "next/link"
 import { type ReactNode, useState } from "react"
@@ -22,7 +23,7 @@ import {
 import { NotificationTray } from "./notification-tray"
 import { PopoverClose } from "./popover"
 import { ScrollArea } from "./scroll-area"
-import { SearchInput, useDebouncedSearch } from "./search-input"
+import { SearchInput } from "./search-input"
 
 export type NotificationData = {
   id: string

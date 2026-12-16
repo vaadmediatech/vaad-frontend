@@ -10,6 +10,7 @@
 @source "../../../features/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 @source "../../../auth/src/**/*.{ts,tsx}";
+@source "../../../location/src/**/*.{ts,tsx}";
 
 @theme {
   --animate-timeline-spin: timeline-spin 3s linear infinite;

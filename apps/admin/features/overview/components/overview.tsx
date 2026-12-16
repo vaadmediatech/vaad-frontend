@@ -21,6 +21,7 @@ import { ActivityHistory } from "./activity-history"
 import { ConfirmDialogPreview } from "./confirm-dialog-preview"
 import { DeploymentPreview } from "./deployment-preview"
 import { GalleryPreview } from "./gallery-preview"
+import { LocationPreview } from "./location-preview"
 import { PaymentPreview } from "./payment-preview"
 
 const metrics = [
@@ -122,6 +123,7 @@ export function Overview() {
         </DashboardSection>
       </div>
       <ActivityHistory />
+      <LocationPreview />
       <ConfirmDialogPreview />
       <GalleryPreview />
       <PaymentPreview />
