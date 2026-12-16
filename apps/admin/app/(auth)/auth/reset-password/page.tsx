@@ -12,8 +12,8 @@ export default function ResetPasswordPage() {
     <Suspense fallback={<Loading variant="shimmer" />}>
       <ResetPasswordForm
         config={{ apiURL: env.NEXT_PUBLIC_API_URL, audience: "admins" }}
-        loginHref="/login"
-        requestLinkHref="/forgot-password"
+        loginHref="/auth/login"
+        requestLinkHref="/auth/forgot-password"
       />
     </Suspense>
   )

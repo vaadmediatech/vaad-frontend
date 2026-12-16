@@ -4,6 +4,7 @@ import { toast } from "@vaad/ui/components/notify"
 import { useRouter } from "next/navigation"
 import { parseAsString, useQueryState } from "nuqs"
 
+import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useResetPassword } from "../hooks/use-reset-password"
 import { isTokenExpired } from "../lib/token-expiry"
 import type { ResetPasswordFormProps } from "../types/password-recovery"
@@ -16,21 +17,22 @@ export function ResetPasswordForm({
   requestLinkHref,
   tokenQueryKey = "token",
 }: ResetPasswordFormProps) {
+  const { authHref } = useAuthDestination()
   const router = useRouter()
   const [token] = useQueryState(tokenQueryKey, parseAsString)
   const reset = useResetPassword(config)
   if (!token || isTokenExpired(token) || reset.tokenRejected) {
     return (
       <ResetLinkExpired
-        requestLinkHref={requestLinkHref}
-        loginHref={loginHref}
+        requestLinkHref={authHref(requestLinkHref)}
+        loginHref={authHref(loginHref)}
         missingToken={!token}
       />
     )
   }
   return (
     <NewPasswordForm
-      backHref={loginHref}
+      backHref={authHref(loginHref)}
       pending={reset.isPending}
       submitLabel="Reset Password"
       loadingText="Resetting password…"
@@ -42,7 +44,7 @@ export function ResetPasswordForm({
               toast.success(
                 "Your password has been reset. Sign in with your new password."
               )
-              router.replace(loginHref)
+              router.replace(authHref(loginHref))
             },
           }
         )

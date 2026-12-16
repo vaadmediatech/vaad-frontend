@@ -16,6 +16,7 @@ import { type ReactNode, useId, useState } from "react"
 import { Controller, FormProvider, useForm } from "react-hook-form"
 
 import type { SignUpConfig } from "../api/sign-up"
+import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useSignUp } from "../hooks/use-sign-up"
 import { getSignUpSchema, type SignUpValues } from "../schemas/sign-up"
 import { AuthFormHeader } from "./auth-form-header"
@@ -36,6 +37,7 @@ export function SignUpForm({
   terms,
   onGoogleSignIn,
 }: SignUpFormProps) {
+  const { authHref } = useAuthDestination()
   const id = useId()
   const signUp = useSignUp(config)
   const [sentEmail, setSentEmail] = useState<string>()
@@ -201,7 +203,7 @@ export function SignUpForm({
       <p className="mt-8 text-center text-sm">
         Already have an account?{" "}
         <Link
-          href={loginHref}
+          href={authHref(loginHref)}
           className="font-medium text-primary hover:underline"
         >
           Log in

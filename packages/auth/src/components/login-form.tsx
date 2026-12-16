@@ -14,6 +14,7 @@ import Link from "next/link"
 import { useId } from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useLogin } from "../hooks/use-login"
 import { type LoginCredentials, loginSchema } from "../schemas/login"
 import type { LoginFormProps } from "../types/login"
@@ -25,6 +26,7 @@ export function LoginForm({
   signUpHref,
   onGoogleSignIn,
 }: LoginFormProps) {
+  const { authHref } = useAuthDestination(redirectTo)
   const id = useId()
   const login = useLogin(redirectTo)
   const form = useForm<LoginCredentials>({
@@ -109,7 +111,7 @@ export function LoginForm({
         </FieldGroup>
         {forgotPasswordHref && (
           <Link
-            href={forgotPasswordHref}
+            href={authHref(forgotPasswordHref)}
             className="mt-4 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
             Forgot Password?
@@ -131,7 +133,7 @@ export function LoginForm({
         <p className="mt-8 text-center text-sm">
           Don&apos;t have an account?{" "}
           <Link
-            href={signUpHref}
+            href={authHref(signUpHref)}
             className="font-medium text-primary hover:underline"
           >
             Sign up

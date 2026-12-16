@@ -6,7 +6,7 @@ import { env } from "./env"
 const adminAuth = createAuth({
   app: {
     appId: "admin",
-    loginPath: "/login",
+    loginPath: "/auth/login",
     afterSignInPath: "/",
     allowSignUp: false,
   },
