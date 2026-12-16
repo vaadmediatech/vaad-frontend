@@ -52,7 +52,8 @@ export function ConfirmDialogPreview() {
             confirmLabel="Deactivate account"
             reason={{
               label: "Reason for deactivation",
-            customPlaceholder: "Explain why this account should be deactivated",
+              customPlaceholder:
+                "Explain why this account should be deactivated",
               options: [
                 {
                   value: "Team member left organization",

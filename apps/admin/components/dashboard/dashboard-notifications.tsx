@@ -2,7 +2,10 @@
 
 import { buttonVariants } from "@vaad/ui/components/button"
 import { useNotifications } from "@vaad/ui/components/notification-provider"
-import { type NotificationData,NotificationPage } from "@vaad/ui/components/notification-views"
+import {
+  type NotificationData,
+  NotificationPage,
+} from "@vaad/ui/components/notification-views"
 import Link from "next/link"
 
 export const notificationFilters = [
@@ -18,7 +21,13 @@ export function renderNotificationAction(
 ) {
   return (
     <Link
-      href={item.category === "payment" ? "/transactions/revenue" : item.category === "board" ? "/boards" : "/bookings"}
+      href={
+        item.category === "payment"
+          ? "/transactions/revenue"
+          : item.category === "board"
+            ? "/boards"
+            : "/bookings"
+      }
       onClick={markRead}
       className={buttonVariants({ size: "sm" })}
     >

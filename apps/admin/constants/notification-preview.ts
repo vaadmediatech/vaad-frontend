@@ -3,7 +3,9 @@ import type { NotificationData } from "@vaad/ui/components/notification-views"
 export type NotificationCategory = "booking" | "payment" | "campaign" | "board"
 
 // Preview data until the notification API contract is available.
-export const initialNotifications: (NotificationData & { category: NotificationCategory })[] = [
+export const initialNotifications: (NotificationData & {
+  category: NotificationCategory
+})[] = [
   {
     id: "1",
     title: "New booking request",
@@ -54,4 +56,3 @@ export const initialNotifications: (NotificationData & { category: NotificationC
     unread: false,
   },
 ]
-

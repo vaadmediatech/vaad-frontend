@@ -42,28 +42,38 @@ export function NotificationProvider(props: NotificationProviderProps) {
   const items = props.items ?? localItems
   const { onMarkRead, onMarkAllRead } = props
 
-  const markRead = useCallback((id: string) => {
-    if (!controlled) {
-      setLocalItems((previous) =>
-        previous.map((item) => item.id === id ? { ...item, unread: false } : item)
-      )
-    }
-    onMarkRead?.(id)
-  }, [controlled, onMarkRead])
+  const markRead = useCallback(
+    (id: string) => {
+      if (!controlled) {
+        setLocalItems((previous) =>
+          previous.map((item) =>
+            item.id === id ? { ...item, unread: false } : item
+          )
+        )
+      }
+      onMarkRead?.(id)
+    },
+    [controlled, onMarkRead]
+  )
 
   const markAllRead = useCallback(() => {
     if (!controlled) {
-      setLocalItems((previous) => previous.map((item) => ({ ...item, unread: false })))
+      setLocalItems((previous) =>
+        previous.map((item) => ({ ...item, unread: false }))
+      )
     }
     onMarkAllRead?.()
   }, [controlled, onMarkAllRead])
 
-  const value = useMemo(() => ({
-    items,
-    unreadCount: items.filter((item) => item.unread).length,
-    markRead,
-    markAllRead,
-  }), [items, markRead, markAllRead])
+  const value = useMemo(
+    () => ({
+      items,
+      unreadCount: items.filter((item) => item.unread).length,
+      markRead,
+      markAllRead,
+    }),
+    [items, markRead, markAllRead]
+  )
 
   return (
     <NotificationContext.Provider value={value}>

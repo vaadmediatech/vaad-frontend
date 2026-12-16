@@ -6,7 +6,10 @@ import { DashboardNavigation } from "@vaad/ui/components/dashboard-navigation"
 import { DashboardShell } from "@vaad/ui/components/dashboard-shell"
 import { DashboardSidebar } from "@vaad/ui/components/dashboard-sidebar"
 import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
-import { NotificationProvider, useNotifications } from "@vaad/ui/components/notification-provider"
+import {
+  NotificationProvider,
+  useNotifications,
+} from "@vaad/ui/components/notification-provider"
 import { NotificationPopover } from "@vaad/ui/components/notification-views"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
