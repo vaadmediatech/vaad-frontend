@@ -13,7 +13,11 @@
     "./config": "./src/config.ts",
     "./assets/images/*": "./src/assets/images/*",
     "./assets/icons/*": "./src/assets/icons/*",
-    "./types": "./src/types/index.ts"
+    "./types": "./src/types/index.ts",
+    "./assets/images": "./src/assets/images/index.ts",
+    "./assets/icons": "./src/assets/icons/index.ts",
+    "./layout": "./src/components/auth-layout.tsx",
+    "./schemas": "./src/schemas/index.ts"
   },
   "devDependencies": {
     "typescript": "catalog:",
@@ -35,7 +39,11 @@
     "server-only": "catalog:",
     "next-auth": "catalog:",
     "jose": "catalog:",
-    "next": "catalog:"
+    "next": "catalog:",
+    "motion": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "lucide-react": "catalog:",
+    "nuqs": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",

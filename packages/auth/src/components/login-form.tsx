@@ -1,0 +1,143 @@
+"use client"
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@vaad/ui/components/field"
+import { Input } from "@vaad/ui/components/input"
+import { LoadingButton } from "@vaad/ui/components/loading-button"
+import { PasswordInput } from "@vaad/ui/components/password-input"
+import Link from "next/link"
+import { useId } from "react"
+import { Controller, useForm } from "react-hook-form"
+
+import { useLogin } from "../hooks/use-login"
+import { type LoginCredentials, loginSchema } from "../schemas/login"
+import type { LoginFormProps } from "../types/login"
+import { GoogleSignIn } from "./google-sign-in"
+
+export function LoginForm({
+  redirectTo,
+  forgotPasswordHref,
+  signUpHref,
+  onGoogleSignIn,
+}: LoginFormProps) {
+  const id = useId()
+  const login = useLogin(redirectTo)
+  const form = useForm<LoginCredentials>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  })
+
+  return (
+    <div className="w-full max-w-md">
+      <header className="mb-10 text-center">
+        <h1 className="text-heading-3 font-semibold tracking-tight">
+          Welcome back
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Helping brands reach audiences in powerful locations.
+        </p>
+      </header>
+      <form
+        noValidate
+        onSubmit={form.handleSubmit((values) => login.mutate(values))}
+      >
+        <FieldGroup>
+          <Controller
+            name="email"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={`${id}-email`} tone="muted">
+                  Email address
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id={`${id}-email`}
+                  type="email"
+                  placeholder="Email address"
+                  autoComplete="username"
+                  className="h-12"
+                  disabled={login.isPending}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={
+                    fieldState.invalid ? `${id}-email-error` : undefined
+                  }
+                />
+                {fieldState.invalid && (
+                  <FieldError
+                    id={`${id}-email-error`}
+                    errors={[fieldState.error]}
+                  />
+                )}
+              </Field>
+            )}
+          />
+          <Controller
+            name="password"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={`${id}-password`} tone="muted">
+                  Password
+                </FieldLabel>
+                <PasswordInput
+                  {...field}
+                  id={`${id}-password`}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  className="h-12"
+                  disabled={login.isPending}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={
+                    fieldState.invalid ? `${id}-password-error` : undefined
+                  }
+                />
+                {fieldState.invalid && (
+                  <FieldError
+                    id={`${id}-password-error`}
+                    errors={[fieldState.error]}
+                  />
+                )}
+              </Field>
+            )}
+          />
+        </FieldGroup>
+        {forgotPasswordHref && (
+          <Link
+            href={forgotPasswordHref}
+            className="mt-4 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            Forgot Password?
+          </Link>
+        )}
+        <LoadingButton
+          type="submit"
+          pending={login.isPending}
+          loadingText="Logging in…"
+          className="mt-8 h-12 w-full"
+        >
+          Login
+        </LoadingButton>
+      </form>
+      {onGoogleSignIn && (
+        <GoogleSignIn onSignIn={onGoogleSignIn} pending={login.isPending} />
+      )}
+      {signUpHref && (
+        <p className="mt-8 text-center text-sm">
+          Don&apos;t have an account?{" "}
+          <Link
+            href={signUpHref}
+            className="font-medium text-primary hover:underline"
+          >
+            Sign up
+          </Link>
+        </p>
+      )}
+    </div>
+  )
+}

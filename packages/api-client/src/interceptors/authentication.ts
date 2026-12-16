@@ -1,8 +1,12 @@
 import { AxiosError, type AxiosInstance } from "axios"
 
 import { ApiError } from "../errors/api-error"
-import { normalizeApiError } from "../errors/normalize-api-error"
-import type { ApiAuthentication, AuthenticatedRequest } from "../types"
+import { rejectApiError } from "../errors/normalize-api-error"
+import type {
+  ApiAuthentication,
+  ApiErrorReporter,
+  AuthenticatedRequest,
+} from "../types"
 
 /**
  * Attaches bearer tokens and coordinates renewal after a 401.
@@ -10,7 +14,8 @@ import type { ApiAuthentication, AuthenticatedRequest } from "../types"
  */
 export function attachAuthentication(
   client: AxiosInstance,
-  authentication: ApiAuthentication
+  authentication: ApiAuthentication,
+  onError?: ApiErrorReporter
 ) {
   let refreshing: Promise<string | null> | undefined
 
@@ -47,7 +52,9 @@ export function attachAuthentication(
           refreshing ??= authentication.refreshAccessToken().finally(() => {
             refreshing = undefined
           })
-          const token = await refreshing
+          const token = await refreshing.catch((error) =>
+            rejectApiError(error, onError)
+          )
           const safeToReplay = ["get", "head", "options"].includes(
             request.method ?? "get"
           )
@@ -58,7 +65,7 @@ export function attachAuthentication(
           }
         }
       }
-      throw normalizeApiError(error)
+      return rejectApiError(error, onError)
     }
   )
 }

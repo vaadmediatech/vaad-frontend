@@ -16,8 +16,6 @@ export function createAuth(options: CreateAuthOptions): NextAuthResult {
   const authApi = createAuthApi(options.apiURL, options.audience)
 
   return NextAuth((request) => ({
-    secret: options.secret,
-    trustHost: options.trustHost,
     useSecureCookies: options.secureCookies,
     session: { strategy: "jwt" },
     pages: { signIn: options.app.loginPath },

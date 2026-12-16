@@ -1,5 +1,6 @@
 import axios from "axios"
 
+import type { ApiErrorReporter } from "../types"
 import { ApiError } from "./api-error"
 
 /** Converts Axios failures to ApiError without exposing request config; preserves cancellations. */
@@ -17,4 +18,13 @@ export function normalizeApiError(error: unknown): unknown {
     error.response?.status,
     error.code
   )
+}
+
+export function rejectApiError(
+  error: unknown,
+  report?: ApiErrorReporter
+): never {
+  const normalized = normalizeApiError(error)
+  if (!axios.isCancel(error)) report?.(normalized)
+  throw normalized
 }
