@@ -33,7 +33,7 @@ export function EmailConfirmation({
       />
       <p className="text-sm leading-relaxed" role="status">
         {purpose === "verification"
-          ? "To continue, complete this verification step. We’ve sent a verification link"
+          ? "If this account needs verification, we’ve sent a verification link"
           : "A password reset link has been sent"}
         <br />
         to <strong className="font-semibold text-primary">{email}</strong>.

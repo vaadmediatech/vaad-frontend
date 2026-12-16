@@ -1,5 +1,9 @@
 "use client"
 
+export {
+  EmailVerification,
+  type EmailVerificationProps,
+} from "../components/email-verification"
 export { ForgotPasswordForm } from "../components/forgot-password-form"
 export { LoginForm } from "../components/login-form"
 export {

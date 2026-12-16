@@ -16,15 +16,18 @@ import { Controller, useForm } from "react-hook-form"
 
 import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useLogin } from "../hooks/use-login"
+import { SignInFailure } from "../lib/sign-in-error"
 import { type LoginCredentials, loginSchema } from "../schemas/login"
 import type { LoginFormProps } from "../types/login"
 import { GoogleSignIn } from "./google-sign-in"
+import { ResendVerificationForm } from "./resend-verification-form"
 
 export function LoginForm({
   redirectTo,
   forgotPasswordHref,
   signUpHref,
   onGoogleSignIn,
+  verificationConfig,
 }: LoginFormProps) {
   const { authHref } = useAuthDestination(redirectTo)
   const id = useId()
@@ -126,6 +129,11 @@ export function LoginForm({
           Login
         </LoadingButton>
       </form>
+      {verificationConfig &&
+        login.error instanceof SignInFailure &&
+        login.error.code === "verification_required" && (
+          <ResendVerificationForm config={verificationConfig} />
+        )}
       {onGoogleSignIn && (
         <GoogleSignIn onSignIn={onGoogleSignIn} pending={login.isPending} />
       )}

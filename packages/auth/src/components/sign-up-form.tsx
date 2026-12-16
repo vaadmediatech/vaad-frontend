@@ -17,6 +17,7 @@ import { Controller, FormProvider, useForm } from "react-hook-form"
 
 import type { SignUpConfig } from "../api/sign-up"
 import { useAuthDestination } from "../hooks/use-auth-destination"
+import { useResendVerification } from "../hooks/use-resend-verification"
 import { useSignUp } from "../hooks/use-sign-up"
 import { getSignUpSchema, type SignUpValues } from "../schemas/sign-up"
 import { AuthFormHeader } from "./auth-form-header"
@@ -40,6 +41,7 @@ export function SignUpForm({
   const { authHref } = useAuthDestination()
   const id = useId()
   const signUp = useSignUp(config)
+  const resend = useResendVerification(config)
   const [sentEmail, setSentEmail] = useState<string>()
   const form = useForm<SignUpValues>({
     resolver: zodResolver(getSignUpSchema(config.audience)),
@@ -58,7 +60,10 @@ export function SignUpForm({
       <EmailConfirmation
         email={sentEmail}
         purpose="verification"
-        pending={false}
+        pending={resend.isPending}
+        onResend={(onSuccess) =>
+          resend.mutate({ email: sentEmail }, { onSuccess })
+        }
       />
     )
 

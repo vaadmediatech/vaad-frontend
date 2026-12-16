@@ -27,7 +27,17 @@ export function parseBackendSession(value: unknown): BackendSession {
 export function createAuthApi(baseURL: string, audience: AuthAudience) {
   const client = createApiClient({ baseURL, timeout: 15_000 })
   const coordinateRefresh = createRefreshCoordinator()
+  const coordinateVerification = createRefreshCoordinator()
   return {
+    async verifyEmail(input: { token: string }) {
+      return coordinateVerification(input.token, async () => {
+        const response = await client.post(
+          `/auth/${audience}/generate-tokens`,
+          input
+        )
+        return parseBackendSession(response.data)
+      })
+    },
     async login(credentials: LoginCredentials) {
       const response = await client.post(`/auth/${audience}/login`, credentials)
       return parseBackendSession(response.data)
