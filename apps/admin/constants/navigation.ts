@@ -17,8 +17,9 @@ import type { Route } from "next"
 /** Planned destinations remain explicit while their feature pages are implemented. */
 export const adminRoutes = {
   board: "/board" as Route,
-  boards: "/boards" as Route,
-  boardDiscounts: "/boards/discounts" as Route,
+  boards: "/board" as Route,
+  createBoard: "/board/create" as Route,
+  boardDiscounts: "/board/discounts" as Route,
   bookings: "/bookings" as Route,
   revenue: "/transactions/revenue" as Route,
   expenses: "/transactions/expenses" as Route,

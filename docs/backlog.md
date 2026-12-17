@@ -37,4 +37,7 @@ Check 320, 375, 390 and 430px phones, short landscape screens, tablet and deskto
 
 ## Feature destinations
 
-- [ ] Implement the planned feature pages, including `/bookings`, `/boards` and `/board`. The placeholder catch-all was removed at the user's request; these destinations currently return 404.
+Sidebar routes now render page shells. Their feature integrations remain pending.
+
+- [ ] Implement boards and board creation at `/board` and `/board/create`.
+- [ ] Connect discounts, bookings, revenue, expenses, media partners, customers, watch billboard, subscriptions, referrals and settings as their features are built.
