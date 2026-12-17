@@ -19,3 +19,9 @@ for an operation known to be safe. `skipAuth: true` supports public requests.
 React Query owns caching and request state; auth owns session persistence.
 Shared endpoint functions can live here when needed; feature-specific endpoints
 stay with their feature. No backend routes or forwarding endpoints are wired.
+
+Backend `message` may be a string or a string array. `ApiError.message` is a
+readable newline-separated message; `ApiError.messages` preserves the individual
+nonempty strings. Invalid/empty payloads use a generic fallback. HTTP status and
+Axios transport code are retained; cancellations bypass normalization/reporting.
+No field names or business error codes are inferred from validation text.

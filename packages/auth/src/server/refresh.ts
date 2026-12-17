@@ -41,7 +41,7 @@ export async function resolveToken(
   // Server Components cannot persist a replacement cookie. Refresh through Auth.js
   // session GET/POST (or update in a Server Action), where Set-Cookie reaches the browser.
   if (!options.canRefresh)
-    return { ...token, accessToken: undefined, error: "RefreshUnavailable" }
+    return { ...token, accessToken: undefined, error: "RefreshRequired" }
   try {
     const next = await refresh(token.refreshToken)
     if (

@@ -9,7 +9,8 @@ export type { NextAuthResult } from "next-auth"
 import type {} from "./next-auth"
 
 export type AuthAudience = "users" | "admins" | "media-partners"
-export type AuthSessionError = "SessionExpired" | "RefreshUnavailable"
+export type AuthSessionError =
+  "SessionExpired" | "RefreshUnavailable" | "RefreshRequired"
 
 export type AuthProfile = {
   id: BackendSessionResponse["data"]["profile"]["_id"]
@@ -35,6 +36,7 @@ export type CreateAuthOptions = {
 export type AuthCallbacks = NonNullable<NextAuthConfig["callbacks"]>
 
 export type SessionAccess = {
+  onSessionExpired?: () => void
   getSession: () => Promise<Session | null>
   refreshSession: () => Promise<Session | null>
 }

@@ -7,6 +7,7 @@ import { createAuthApi } from "./auth-api"
 import { createAuthCallbacks } from "./callbacks/create-callbacks"
 import { createAuthCookies } from "./cookies"
 import { createCredentialsProvider } from "./providers/credentials"
+import { createVerificationProvider } from "./providers/email-verification"
 
 /**
  * Configures Auth.js for one app, including its credentials provider and session cookies.
@@ -20,7 +21,12 @@ export function createAuth(options: CreateAuthOptions): NextAuthResult {
     session: { strategy: "jwt" },
     pages: { signIn: options.app.loginPath },
     cookies: createAuthCookies(options.app.appId, options.secureCookies),
-    providers: [createCredentialsProvider(authApi, options.audience)],
+    providers: [
+      createCredentialsProvider(authApi, options.audience),
+      ...(options.audience === "admins"
+        ? []
+        : [createVerificationProvider(authApi, options.audience)]),
+    ],
     callbacks: createAuthCallbacks(
       authApi,
       options.audience,

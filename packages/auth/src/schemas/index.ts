@@ -6,4 +6,9 @@ export {
   passwordConfirmationSchema,
   passwordSchema,
 } from "./password"
-export { type SignUpInput, signUpSchema, type SignUpValues } from "./sign-up"
+export {
+  getSignUpSchema,
+  type SignUpInput,
+  signUpSchema,
+  type SignUpValues,
+} from "./sign-up"

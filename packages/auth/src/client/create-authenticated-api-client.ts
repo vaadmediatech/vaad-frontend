@@ -1,4 +1,4 @@
-import { createApiClient } from "@vaad/api-client"
+import { ApiError, createApiClient } from "@vaad/api-client"
 import { toast } from "@vaad/ui/components/notify"
 
 import type { SessionAccess } from "../types"
@@ -18,6 +18,17 @@ export function createAuthenticatedApiClient(
       renewal = undefined
     })
     const session = await renewal
+    if (!session || session.error === "SessionExpired")
+      access.onSessionExpired?.()
+    if (
+      session?.error === "RefreshUnavailable" ||
+      session?.error === "RefreshRequired"
+    )
+      throw new ApiError(
+        "Your session could not be renewed. Please try again.",
+        undefined,
+        "SESSION_UNAVAILABLE"
+      )
     return session?.error ? null : (session?.accessToken ?? null)
   }
 
@@ -35,7 +46,10 @@ export function createAuthenticatedApiClient(
     {
       async getAccessToken() {
         const session = await access.getSession()
-        if (session?.error === "SessionExpired") return null
+        if (!session || session.error === "SessionExpired") {
+          access.onSessionExpired?.()
+          return null
+        }
         if (
           session?.accessToken &&
           (session.accessTokenExpires ?? 0) > Date.now() + 30_000

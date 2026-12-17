@@ -28,11 +28,11 @@ export function ResetLinkExpired({
       <h1 className="text-body-lg font-semibold">
         {missingToken
           ? "This reset link is invalid"
-          : "Sorry, this link has expired"}
+          : "This reset link is no longer valid"}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Verification links only work for a limited time, and this one is no
-        longer valid. Request a new link and we’ll send it straight to your
+        Password reset links only work once for a limited time, and this one is
+        no longer valid. Request a new link and we’ll send it straight to your
         inbox.
       </p>
       <Link

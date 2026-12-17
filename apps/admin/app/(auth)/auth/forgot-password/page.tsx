@@ -6,7 +6,7 @@ export default function ForgotPasswordPage() {
   return (
     <ForgotPasswordForm
       config={{ apiURL: env.NEXT_PUBLIC_API_URL, audience: "admins" }}
-      loginHref="/login"
+      loginHref="/auth/login"
     />
   )
 }

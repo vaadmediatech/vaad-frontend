@@ -37,6 +37,8 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !apps/admin/.env.example
+!apps/web/.env.example
+!apps/partners/.env.example
 
 # vercel
 .vercel

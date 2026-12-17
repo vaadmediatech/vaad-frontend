@@ -6,7 +6,7 @@ export const backendSessionSchema = z.object({
     profile: z.object({
       _id: z.string().min(1),
       email: z.email(),
-      fullName: z.string(),
+      fullName: z.string().nullish(),
     }),
     tokens: z.object({
       accessToken: z.string().min(1),

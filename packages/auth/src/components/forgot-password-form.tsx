@@ -7,6 +7,7 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { useId, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useForgotPassword } from "../hooks/use-forgot-password"
 import { forgotPasswordSchema } from "../schemas/forgot-password"
 import type {
@@ -20,6 +21,7 @@ export function ForgotPasswordForm({
   config,
   loginHref,
 }: ForgotPasswordFormProps) {
+  const { authHref } = useAuthDestination()
   const id = useId()
   const [sentEmail, setSentEmail] = useState<string | null>(null)
   const request = useForgotPassword(config)
@@ -45,7 +47,7 @@ export function ForgotPasswordForm({
       <AuthFormHeader
         title="Forgot Password?"
         description="Don’t worry, We’ve got you! Input your email below to reset your password."
-        backHref={loginHref}
+        backHref={authHref(loginHref)}
       />
       <form
         noValidate

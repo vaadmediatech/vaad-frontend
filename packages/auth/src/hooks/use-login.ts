@@ -7,10 +7,13 @@ import { useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
 
 import { authKeys } from "../constants/query-keys"
+import { SignInFailure } from "../lib/sign-in-error"
 import type { LoginCredentials } from "../schemas/login"
+import { useAuthDestination } from "./use-auth-destination"
 
 export function useLogin(redirectTo: Route) {
   const router = useRouter()
+  const { destination } = useAuthDestination(redirectTo)
   return useMutation({
     mutationKey: authKeys.login,
     retry: false,
@@ -18,19 +21,17 @@ export function useLogin(redirectTo: Route) {
       const result = await signIn("credentials", {
         ...credentials,
         redirect: false,
-        redirectTo,
+        redirectTo: "/",
       })
       if (!result || result.error) {
-        throw new Error(
-          "Unable to sign in. Check your email and password and try again."
-        )
+        throw new SignInFailure(result?.code)
       }
     },
     onError(error) {
       toast.error(error.message)
     },
     onSuccess() {
-      router.replace(redirectTo)
+      router.replace(destination)
       router.refresh()
     },
   })
