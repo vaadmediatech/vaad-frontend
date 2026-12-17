@@ -8,6 +8,8 @@ import {
 } from "@vaad/ui/components/notification-views"
 import Link from "next/link"
 
+import { adminRoutes } from "@/constants/navigation"
+
 export const notificationFilters = [
   { value: "booking", label: "Bookings" },
   { value: "payment", label: "Payments" },
@@ -23,10 +25,10 @@ export function renderNotificationAction(
     <Link
       href={
         item.category === "payment"
-          ? "/transactions/revenue"
+          ? adminRoutes.revenue
           : item.category === "board"
-            ? "/boards"
-            : "/bookings"
+            ? adminRoutes.boards
+            : adminRoutes.bookings
       }
       onClick={markRead}
       className={buttonVariants({ size: "sm" })}

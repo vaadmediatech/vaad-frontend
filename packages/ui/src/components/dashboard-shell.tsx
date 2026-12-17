@@ -27,7 +27,9 @@ export function DashboardShell({
         Skip to content
       </a>
       {sidebar}
-      <SidebarInset className="min-w-0 bg-surface-400">{children}</SidebarInset>
+      <SidebarInset className="max-w-full min-w-0 bg-surface-400">
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   )
 }

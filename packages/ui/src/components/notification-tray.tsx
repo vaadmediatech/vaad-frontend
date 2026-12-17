@@ -7,6 +7,7 @@ import { type ReactNode, useState } from "react"
 
 import { Button, buttonVariants } from "./button"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
+import { StatusIndicator } from "./status-indicator"
 
 export type NotificationTrayProps<T extends string = string> = {
   hasUnread?: boolean
@@ -26,9 +27,9 @@ export function NotificationTray<T extends string>({
     <span className="relative inline-flex">
       <BellIcon className="size-5" aria-hidden="true" />
       {hasUnread && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive ring-2 ring-background"
+        <StatusIndicator
+          variant="destructive"
+          className="absolute -top-0.5 -right-0.5 ring-2 ring-background"
         />
       )}
     </span>

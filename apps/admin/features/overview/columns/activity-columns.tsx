@@ -1,23 +1,47 @@
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { createTableColumns } from "@vaad/ui/components/table-features"
 
-export type Activity = {
-  id: string
-  category: "bookings" | "payment" | "boards" | "other"
-  activity: string
-  description: string
-  date: string
-  status: string
-}
+import { ActivityDetails } from "../components/activity-details"
+import type { Activity } from "../types"
 
 const column = createTableColumns<Activity>()
 
 export const activityColumns = column.columns([
-  column.accessor("activity", { header: "Activity" }),
-  column.accessor("description", { header: "Description" }),
-  column.accessor("date", { header: "Date" }),
+  column.accessor("title", { header: "Activity" }),
+  column.accessor("description", {
+    header: "Description",
+    cell: ({ row }) => (
+      <div className="max-w-sm whitespace-normal">
+        <p>{row.original.description}</p>
+        {row.original.subDescription && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {row.original.subDescription}
+          </p>
+        )}
+      </div>
+    ),
+  }),
+  column.accessor("createdAt", {
+    header: "Date",
+    cell: ({ getValue }) => (
+      <time dateTime={getValue()}>
+        {new Date(getValue()).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </time>
+    ),
+  }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ getValue }) => <StatusBadge status={getValue()} />,
+    cell: ({ getValue }) => (
+      <StatusBadge size="sm" status={getValue().toLowerCase()} />
+    ),
+  }),
+  column.display({
+    id: "action",
+    header: "Action",
+    cell: ({ row }) => <ActivityDetails activity={row.original} />,
   }),
 ])

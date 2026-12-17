@@ -141,7 +141,7 @@ export function DataTableToolbar({
   "search" | "searchValue" | "filters" | "values" | "update"
 >) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       {search && (
         <SearchInput
           placeholder={search.placeholder}
