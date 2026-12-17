@@ -20,7 +20,7 @@ export function Overview() {
           <IconButton
             icon={<PlusIcon />}
             nativeButton={false}
-            render={<Link href={adminRoutes.board} />}
+            render={<Link href={adminRoutes.createBoard} />}
           >
             Add board
           </IconButton>
