@@ -25,11 +25,24 @@ After making changes, run `pnpm lint` and `pnpm typecheck` and fix errors.
 - Confirm undocumented API contracts instead of inventing endpoints, payloads or successful behavior. Keep unresolved integrations separate from working UI. Never send real emails or change accounts merely to test a screen.
 - Implement only the requested scope. Do not wire unrelated app flows, add unnecessary files or introduce tests that simply mirror trivial implementation details. Run `pnpm lint` and `pnpm typecheck`, fixing errors before delivery.
 
+## Feature organization and API ownership
+
+- Keep app-owned functionality in `apps/<app>/features/<feature>`. An overview/dashboard is a feature even when it summarizes several domains. Backend Swagger tags do not determine frontend ownership.
+- Follow the organization established in `apps/admin/features/overview`: `components`, `columns`, `services/api.ts`, `services/actions`, `hooks/queries`, `hooks/mutations`, `constants/queries.ts`, `types.ts`, and supporting `lib`/`utils` where needed. This is a reference, not mandatory scaffolding: create only the files and folders the feature actually uses. Add a store only for concrete client UI state that existing state mechanisms do not already cover.
+- Define and export feature endpoint paths from its endpoint index for reuse by API functions or Server Actions. Keep request implementations in `services`, React Query behavior in the owning hooks, and reusable query/mutation keys in `constants/queries.ts`. Avoid scattering endpoint strings or putting feature requests in a general app-level API/hooks folder.
+- Keep `packages/api-client` focused on HTTP transport, authentication callbacks and error normalization. Endpoint-specific requests belong to their feature; app authentication, environment configuration and audience-specific integration remain in the consuming app.
+- Put shared backend contracts such as metric comparisons, pagination parameters and `PaginatedResponse<T>` in `packages/types` for consumption across apps and features. Keep this package type-only; runtime validation stays in the owning schemas. Reuse generated contracts where accurate. Keep feature-specific filters and responses with their owner, and do not redeclare contracts already exported by a shared package.
+- Use React Query for server data and nuqs for URL state such as page, limit, search, tabs and filters. Do not mirror API results into a store. Independent dashboard sections should own their queries and loading/error/empty states so one failed section does not block the entire overview; avoid a large dashboard hook managing unrelated requests.
+
 ## Shared feature packages and composition
 
+- Build the concrete app feature first, then extract the genuinely shared implementation when overlap between consumers is understood. Do not create empty packages for every menu item or prebuild a universal feature framework. Reuse existing packages immediately where they already fit.
 - Put substantial shared features with their own domain contracts, provider integrations and UI in a focused workspace package, such as `packages/location`. Keep `packages/ui` for reusable UI primitives. Feature packages may consume `@vaad/ui`; do not make the UI package depend on a feature package.
 - Shared features must work across admin, media partners and other consumers without app-specific dependencies. Keep app configuration, authentication and integration adapters in the consuming app, and keep route files thin.
+- The same feature name does not imply the same backend contract or workflow. Share common forms, validation, table pieces and behavior; keep app-specific endpoints, permissions, routes and actions in thin app feature adapters. A few small adapters are preferable to coupling admin and partner workflows together.
 - Prefer small components with clear responsibilities and composable children or focused component parts. Do not treat a large component with many options, mode flags or duplicated markup as composable merely because its provider is injectable. Extract only boundaries that make the current implementation easier to read and reuse; avoid speculative factories and provider frameworks.
+- Reuse `@vaad/ui` DataTable primitives. A shared domain table is appropriate when row contracts, columns and behavior genuinely match; apps can supply action components or additional columns. Identical row data alone does not require identical presentation, and a trivial wrapper does not need extracting.
+- Prefer a hook for reusable behavior and focused components receiving its state/actions for reusable UI, as with `useLogout`, `LogoutButton` and `LogoutProgress`. Reuse existing providers; do not add a provider or context solely to connect these pieces when props and composition suffice.
 - Keep external provider details behind a small, typed boundary. Normalize results once so consumers do not depend on vendor response shapes. Keep lookup and map rendering independently replaceable, while preserving provider attribution and applicable data-use restrictions.
 
 ## React, server boundaries and configuration
@@ -40,3 +53,12 @@ After making changes, run `pnpm lint` and `pnpm typecheck` and fix errors.
 - Server Actions can be imported into Client Components and called through React Query. Do not require a Route Handler solely because a request originates in a Client Component. Choose the transport for concrete requirements; authenticate and validate server entry points regardless of transport.
 - Keep private provider API keys on the server. For location lookup, call the provider through a server-only implementation and return normalized location data to the client; never pass the private key as a client prop or expose it through a `NEXT_PUBLIC_` variable.
 - Use the existing `@t3-oss/env-nextjs` environment schema for configuration validation. Do not duplicate missing-key checks, fallback configuration branches or manual environment errors throughout factories, hooks and UI. Keep credential validation separate from validation of user input and external API responses.
+- Preserve mounted page/form state during temporary request or session failures where possible. Do not introduce navigation or unmount an edited form merely to show a loading/recovery state. Restoring a URL does not restore unsaved form values.
+
+## Debugging and delivery
+
+- Use `feat/` as the branch prefix for new work unless the user explicitly requests another prefix.
+
+- Trace failures across the actual request and response boundaries before changing contracts. Distinguish backend errors from frontend schema/token parsing errors; passing mocked checks alone does not confirm live integration. If source and runtime behavior disagree, check the running dev server and compiled output before adding another workaround.
+- Keep diagnostics minimal and sanitized: never log passwords, access/refresh tokens, raw auth responses or request configuration. Remove temporary debugging logs once the actual issue is confirmed resolved.
+- When asked to create a PR, use `.github/pull_request_template.md`. Begin the Description section with "This PR", describe the final behavior, and report relevant validation and genuinely unresolved integrations.

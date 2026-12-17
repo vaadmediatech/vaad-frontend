@@ -29,6 +29,7 @@ export type StatusBadgeProps = Omit<
   ComponentProps<typeof Badge>,
   "children" | "variant"
 > & {
+  size?: "default" | "sm"
   appearance?: "pill" | "text"
   status: string
   definitions?: Record<string, StatusDefinition>
@@ -36,6 +37,7 @@ export type StatusBadgeProps = Omit<
 
 export function StatusBadge({
   status,
+  size = "default",
   appearance = "pill",
   definitions = statusMap,
   className,
@@ -62,7 +64,8 @@ export function StatusBadge({
     <Badge
       variant="outline"
       className={cn(
-        "h-auto rounded-full border-transparent px-3 py-1 text-sm",
+        "h-auto rounded-full border-transparent",
+        size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm",
         statusTones[definition.tone],
         className
       )}

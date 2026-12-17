@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./select"
+import { StatusIndicator } from "./status-indicator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs"
 
 export type NotificationItemProps = Omit<ComponentProps<"article">, "title"> & {
@@ -54,13 +55,10 @@ export function NotificationItem({
                 onClick={onMarkRead}
                 className="flex size-5 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <span className="size-2 rounded-full bg-primary" />
+                <StatusIndicator />
               </button>
             ) : (
-              <span
-                aria-label="Unread"
-                className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
-              />
+              <StatusIndicator aria-label="Unread" className="mt-1.5" />
             ))}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
