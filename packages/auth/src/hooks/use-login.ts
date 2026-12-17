@@ -21,7 +21,7 @@ export function useLogin(redirectTo: Route) {
       const result = await signIn("credentials", {
         ...credentials,
         redirect: false,
-        redirectTo: destination,
+        redirectTo: "/",
       })
       if (!result || result.error) {
         throw new SignInFailure(result?.code)

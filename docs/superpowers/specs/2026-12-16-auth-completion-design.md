@@ -1,6 +1,8 @@
 # Auth package completion
 
-Status: proposed design for review. Product implementation has not started.
+Status: approved by the user. Product implementation has not started.
+
+Use the existing nuqs setup to read client-side token and next query parameters. Reuse NuqsAdapter from AppProviders and place Suspense boundaries where required. Proxy reads the request URL directly; server entry points independently validate input and redirect destinations.
 
 ## Intent and scope
 

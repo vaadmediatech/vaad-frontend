@@ -13,6 +13,7 @@ export function createSignUpApi({ apiURL, audience }: SignUpConfig) {
   return {
     async signUp(input: SignUpInput) {
       const values = getSignUpSchema(audience).parse({
+        phoneNumber: "",
         ...input,
         confirmPassword: input.password,
       })

@@ -12,7 +12,7 @@ export function parseBackendSession(value: unknown): BackendSession {
     profile: {
       id: data.profile._id,
       email: data.profile.email,
-      name: data.profile.fullName,
+      name: data.profile.fullName ?? null,
     },
     ...data.tokens,
     accessTokenExpires: tokenExpiry(data.tokens.accessToken),

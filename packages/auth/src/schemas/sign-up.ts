@@ -32,4 +32,8 @@ export function getSignUpSchema(audience: "users" | "media-partners") {
 }
 
 export type SignUpValues = z.infer<typeof signUpSchema>
-export type SignUpInput = Omit<SignUpValues, "confirmPassword">
+export type SignUpInput = Omit<
+  SignUpValues,
+  "confirmPassword" | "phoneNumber"
+> &
+  Partial<Pick<SignUpValues, "phoneNumber">>

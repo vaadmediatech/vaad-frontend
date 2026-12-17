@@ -6,6 +6,7 @@ import { parseAsString, useQueryState } from "nuqs"
 
 import { useAuthDestination } from "../hooks/use-auth-destination"
 import { useResetPassword } from "../hooks/use-reset-password"
+import { authTokenSchema } from "../lib/auth-link"
 import { isTokenExpired } from "../lib/token-expiry"
 import type { ResetPasswordFormProps } from "../types/password-recovery"
 import { NewPasswordForm } from "./new-password-form"
@@ -19,7 +20,9 @@ export function ResetPasswordForm({
 }: ResetPasswordFormProps) {
   const { authHref } = useAuthDestination()
   const router = useRouter()
-  const [token] = useQueryState(tokenQueryKey, parseAsString)
+  const [value] = useQueryState(tokenQueryKey, parseAsString)
+  const parsedToken = authTokenSchema.safeParse(value)
+  const token = parsedToken.success ? parsedToken.data : null
   const reset = useResetPassword(config)
   if (!token || isTokenExpired(token) || reset.tokenRejected) {
     return (

@@ -17,3 +17,5 @@ const adminAuth = createAuth({
 
 export const auth: NextAuthResult["auth"] = adminAuth.auth
 export const handlers: NextAuthResult["handlers"] = adminAuth.handlers
+
+export const renewSession = () => adminAuth.unstable_update({})

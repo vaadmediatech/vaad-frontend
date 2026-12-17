@@ -9,7 +9,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <div className="relative hidden h-[calc(100svh-3rem)] min-w-0 overflow-hidden lg:block">
         <Image
           src={authImages.login}
-          alt="Welcome to the VAAD Admin Dashboard. Manage billboard inventory, bookings, campaigns and transactions from one place."
+          alt=""
           fill
           preload
           placeholder="blur"

@@ -1,72 +1,79 @@
-# Authentication core
+# Authentication
 
-Auth.js manages an encrypted HttpOnly session cookie. The client session exposes
-an access token and minimal profile; the refresh token remains private. Browser
-API requests go directly to the backend using the access token. No localStorage
-persistence or request-forwarding layer is used.
+Auth.js owns an encrypted HttpOnly session cookie per app. Access tokens and a
+minimal profile are exposed to clients; refresh tokens stay private. Backend
+calls use Bearer authentication without enabling credentialed cross-origin cookies.
 
-## Structure
+## Shared flows
 
-- `types/`: shared contracts and Auth.js type extensions.
-- `schemas/`: flow-specific validation (`login.ts`) and backend responses.
-- `server/auth-api.ts`: calls the backend login and refresh endpoints.
-- `server/providers/credentials.ts`: Auth.js credentials integration.
-- `server/callbacks/`: token lifecycle and public session mapping.
-- `server/refresh.ts`: expiry and refresh-failure handling.
-- `server/refresh-coordinator.ts`: overlapping refresh requests.
-- `server/create-auth.ts`: assembles the Auth.js configuration.
-- `client/`: Auth.js client exports and authenticated API-client adapter.
-- `components/`: responsive auth layout and shared login form using shadcn Field.
-- `hooks/use-login.ts`: login mutation through Auth.js credentials sign-in.
-- `assets/images`, `assets/icons`: separate `authImages` and `authIcons` collections.
+- Login uses controlled Auth.js credentials error codes for invalid credentials,
+  verification required, unavailable accounts and temporary service failures.
+- Signup maps customer `termsAndCondition`/`phoneNumber` separately from partner
+  `termsAndConditions`; partners do not need a phone number at account creation.
+- Forgot/reset password use shared React Query mutations and password criteria.
+  Active reset links use `/auth/reset-password?token=...` and send only
+  `{ token, password }`. A rejected current password does not discard the token.
+- Public email verification uses `/auth/verify-email?token=...`. A separate
+  credentials provider exchanges `{ token }` server-side, validates the backend
+  response, and establishes the Auth.js session. Browser-supplied profile/token
+  pairs are never accepted as credentials. The token-only contract follows the
+  frontend/backend agreement; published Swagger may still describe email/Base64.
+- Verification automatically shows progress, confirmed success, then navigation.
+  React Query deduplicates overlapping mounts; retries are explicit. The server
+  also shares successful exchanges for five seconds in one process. Cross-instance
+  exactly-once exchange still requires backend idempotency or rotation grace.
+- Resend verification is available for customers and partners using an email form
+  and the existing cooldown. No admin resend endpoint is assumed.
+- The legacy Base64 decoder is available in `src/lib/auth-link.ts`, but not used by
+  active flows. `nuqs` reads client query parameters through AppProviders' adapter.
 
-`createAuth` accepts the app configuration, backend audience (`users`, `admins`,
-`media-partners`), API URL and secure-cookie setting. Auth.js reads `AUTH_SECRET` and infers host
-trust from its environment; apps validate the secret. Cookies
-are isolated by app. JWT expiry is decoded with jose for scheduling, not signature
-verification; the backend validates its tokens.
+## Session boundaries and routing
 
-`createAuthenticatedApiClient` receives `getSession` and `refreshSession`
-callbacks. The app supplies its current session snapshot and Auth.js `update()`;
-features do not manage tokens. The adapter renews expired access and the Axios
-client coordinates a single retry for safe reads. Writes require explicit opt-in
-to replay after refresh.
+`createAuthProxy` supplies shared navigation policy; each app wraps it with its own
+Auth.js instance and public/protected route rules. The installed lazy Auth.js
+wrapper resolves asynchronously, so each app exports an actual async Proxy function.
 
-## Integration boundary
+`next` preserves internal pathname/query destinations through login and recovery.
+It is validated again before navigation; external URLs and auth loops fall back to
+the configured app destination. Proxy cannot read URL fragments. An email opened
+elsewhere only preserves `next` if the backend includes it; no email-link change is
+assumed here.
 
-Admin mounts the Auth.js handlers and session provider and exposes the shared
-login form at `/login`. Google sign-in is rendered only when a handler is supplied;
-admin does not enable it or registration. The form uses React Hook Form and the
-login schema; the artwork is hidden below the desktop breakpoint.
+Proxy does not refresh backend tokens. Renewable sessions visit `/auth/renew`,
+where shared recovery explicitly reads the cookie-writing Auth.js session endpoint
+and synchronizes SessionProvider, including on client navigation. An
+unavailable refresh is recoverable; rejected or expired refresh tokens require
+login. `SessionGate` covers terminal client session changes. Protected server
+operations use `requireAuthSession`, optionally with a cookie-writing server-action
+renewal adapter. Backend endpoints still enforce permissions independently.
 
-Admin also exposes `/forgot-password` and `/reset-password`. Recovery forms use
-shared mutations and validation. A successful email request opens the check-email
-screen with a 60-second resend cooldown. The reset screen reads `token` using nuqs;
-its query key is configurable. Missing, expired JWT or rejected reset tokens show
-the invalid/expired-link screen. JWT decoding is a UI hint, not verification.
+`createAuthenticatedApiClient` receives session read/update callbacks and an
+optional `onSessionExpired` callback for the consuming app to route terminal expiry.
+It coordinates refresh, retries safe reads once, and requires explicit opt-in to
+replay writes. Create user-specific server clients per request.
 
-Reset requests send `{ password, token }` in the JSON body, using the token read
-from the reset URL. Countdown state and formatting live in the shared UI hook
-`useCountdown`; the `Countdown` component displays its value. Suspense fallbacks
-use the shared `Loading` component.
-Protected routes and logout remain subsequent steps; logout must clear user-specific
-query caches as well as the session.
+`useLogout` cancels active requests, clears the isolated app query cache, ends the
+session and replaces navigation without `next`. Apps compose the shared
+`LogoutButton` and `LogoutProgress` components with this hook; keep pending progress
+above SessionGate so intentional logout cannot race the gate's expiry redirect.
+No backend token revocation endpoint is integrated.
 
-Refresh must run where a response can save the replacement cookie. Read-only
-Server Component session reads do not refresh; an expired session reports
-`RefreshUnavailable` until renewed through the Auth.js session endpoint or an
-update from a Server Action. Each protected server operation still checks auth.
+## App adapters and pending work
 
-## Backend details still open
+Admin mounts login/recovery, route protection, server guards and logout. Web and
+partners mount their own auth providers, handlers, pages and cookie names. Their
+`AUTH_SECRET` and `NEXT_PUBLIC_API_URL` must be configured using the env schema;
+see each app's `.env.example`. Business onboarding is outside this package.
 
-- A replacement refresh token is returned; old-token invalidation is unconfirmed.
-- Refresh coordination currently covers one process and a five-second overlap
-  window. Multiple instances require backend rotation grace or shared coordination.
-- Logout clears our session; backend token revocation is not implemented.
-- No current-user endpoint is integrated. Profile comes from login/refresh.
-- Future admin roles/permissions are deferred; none are invented for other apps.
-- Direct browser requests require the backend to allow each app origin and the
-  Authorization header through CORS. Sharing this package does not provide SSO.
+Admin invitation delivery, recipient password creation and automatic session entry
+after admin verification remain unresolved. `/auth/verify-email` explains that
+pending integration. The app-specific TeamInviteForm and shared NewPasswordForm
+remain available for connection after the contract is confirmed. Google auth stays
+optional; no Google provider is configured by default.
 
-Dependency versions live in the pnpm catalog. Auth.js uses pinned
-`next-auth@5.0.0-beta.32`; no auth request has been sent to the live backend.
+Admin login was confirmed working by the user after accepting missing profile
+display names. Other backend flows have not been verified with real accounts or
+emails.
+Temporary tests and a local synthetic backend are used for validation and removed
+before delivery, as requested. Refresh coordination is process-local; backend
+refresh rotation grace remains an integration consideration.

@@ -1,8 +1,9 @@
 import "@vaad/ui/globals.css"
 
-import { AppProviders } from "@vaad/providers"
 import { poppins } from "@vaad/providers/fonts"
 import { cn } from "@vaad/ui/lib/utils"
+
+import { Providers } from "./providers"
 
 export default function RootLayout({
   children,
@@ -15,7 +16,7 @@ export default function RootLayout({
       className={cn("antialiased", "font-sans", poppins.variable)}
     >
       <body>
-        <AppProviders>{children}</AppProviders>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )

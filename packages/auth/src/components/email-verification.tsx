@@ -26,7 +26,7 @@ export function EmailVerification({
   loginHref,
 }: EmailVerificationProps) {
   const { destination, authHref } = useAuthDestination(redirectTo)
-  const verification = useEmailVerification(destination)
+  const verification = useEmailVerification()
   const opening = useVerificationRedirect(verification.isSuccess, destination)
   const rejected =
     verification.invalidToken ||
