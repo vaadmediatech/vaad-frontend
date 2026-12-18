@@ -23,7 +23,7 @@ import { SettingsIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { adminNavigation } from "@/constants/navigation"
+import { adminNavigation, adminRoutes } from "@/constants/navigation"
 import { initialNotifications } from "@/constants/notification-preview"
 
 import { renderNotificationAction } from "./dashboard-notifications"
@@ -83,7 +83,9 @@ export function AdminDashboard({
                   email={session?.user?.email}
                   image={session?.user?.image}
                 >
-                  <DropdownMenuItem render={<Link href="/settings" />}>
+                  <DropdownMenuItem
+                    render={<Link href={adminRoutes.settings} />}
+                  >
                     <SettingsIcon aria-hidden="true" />
                     Settings
                   </DropdownMenuItem>
@@ -104,7 +106,7 @@ export function AdminDashboard({
           <div
             id="dashboard-content"
             tabIndex={-1}
-            className="flex min-w-0 flex-1 flex-col gap-6 p-4 outline-none md:p-6"
+            className="flex w-full max-w-full min-w-0 flex-1 flex-col gap-6 p-4 outline-none md:p-6"
           >
             {children}
           </div>

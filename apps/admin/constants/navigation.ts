@@ -12,6 +12,24 @@ import {
   UsersRoundIcon,
   WalletIcon,
 } from "lucide-react"
+import type { Route } from "next"
+
+/** Planned destinations remain explicit while their feature pages are implemented. */
+export const adminRoutes = {
+  board: "/board" as Route,
+  boards: "/board" as Route,
+  createBoard: "/board/create" as Route,
+  boardDiscounts: "/board/discounts" as Route,
+  bookings: "/bookings" as Route,
+  revenue: "/transactions/revenue" as Route,
+  expenses: "/transactions/expenses" as Route,
+  mediaPartners: "/media-partners" as Route,
+  customers: "/customers" as Route,
+  watchBillboard: "/watch-billboard" as Route,
+  subscriptions: "/subscriptions" as Route,
+  referrals: "/referrals" as Route,
+  settings: "/settings" as Route,
+} as const
 
 export const adminNavigation = {
   main: [
@@ -20,28 +38,44 @@ export const adminNavigation = {
       title: "Boards",
       icon: ClipboardIcon,
       children: [
-        { title: "Boards", href: "/boards", exact: true },
-        { title: "Discounts", href: "/boards/discounts" },
+        { title: "Boards", href: adminRoutes.boards, exact: true },
+        { title: "Discounts", href: adminRoutes.boardDiscounts },
       ],
     },
-    { title: "Bookings & Orders", href: "/bookings", icon: CreditCardIcon },
+    {
+      title: "Bookings & Orders",
+      href: adminRoutes.bookings,
+      icon: CreditCardIcon,
+    },
     {
       title: "Transactions",
       icon: WalletIcon,
       children: [
-        { title: "Revenue", href: "/transactions/revenue" },
-        { title: "Expenses", href: "/transactions/expenses" },
+        { title: "Revenue", href: adminRoutes.revenue },
+        { title: "Expenses", href: adminRoutes.expenses },
       ],
     },
-    { title: "Media Partners", href: "/media-partners", icon: UsersRoundIcon },
-    { title: "Customers", href: "/customers", icon: UserRoundCogIcon },
-    { title: "Watch Billboard", href: "/watch-billboard", icon: ScanEyeIcon },
-    { title: "Subscriptions", href: "/subscriptions", icon: Repeat2Icon },
-    { title: "Referrals", href: "/referrals", icon: HandshakeIcon },
+    {
+      title: "Media Partners",
+      href: adminRoutes.mediaPartners,
+      icon: UsersRoundIcon,
+    },
+    { title: "Customers", href: adminRoutes.customers, icon: UserRoundCogIcon },
+    {
+      title: "Watch Billboard",
+      href: adminRoutes.watchBillboard,
+      icon: ScanEyeIcon,
+    },
+    {
+      title: "Subscriptions",
+      href: adminRoutes.subscriptions,
+      icon: Repeat2Icon,
+    },
+    { title: "Referrals", href: adminRoutes.referrals, icon: HandshakeIcon },
   ],
   footer: [
     { title: "Notifications", href: "/notifications", icon: BellDotIcon },
-    { title: "Settings", href: "/settings", icon: SettingsIcon },
+    { title: "Settings", href: adminRoutes.settings, icon: SettingsIcon },
   ],
 } as const satisfies Record<
   "main" | "footer",

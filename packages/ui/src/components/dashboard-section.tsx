@@ -16,7 +16,7 @@ export function DashboardSection({
   return (
     <Card
       className={cn(
-        "gap-5 rounded-2xl ring-0 [--card-spacing:--spacing(6)]",
+        "max-w-full min-w-0 gap-5 rounded-2xl ring-0 [--card-spacing:--spacing(6)]",
         variant === "outlined" && "rounded-lg ring-1 ring-border",
         className
       )}
@@ -42,10 +42,15 @@ export function DashboardSectionHeader({
 }: DashboardSectionHeaderProps) {
   return (
     <CardHeader
-      className={cn("items-center gap-x-4 gap-y-2", className)}
+      className={cn(
+        "grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2",
+        className
+      )}
       {...props}
     >
-      <h2 className="min-w-0 text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="min-w-0 text-lg font-semibold tracking-tight wrap-anywhere">
+        {title}
+      </h2>
       {action != null && (
         <CardAction className="row-span-1 self-center">{action}</CardAction>
       )}
