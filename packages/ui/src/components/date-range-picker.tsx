@@ -17,6 +17,7 @@ export type DateRangePickerProps = {
   value?: DateRange
   onValueChange: (date: DateRange | undefined) => void
   placeholder?: string
+  iconPosition?: "start" | "end"
 }
 
 /** A controlled date range picker composed from the shared calendar and popover. */
@@ -25,6 +26,7 @@ export function DateRangePicker({
   value,
   onValueChange,
   placeholder = "Pick a date range",
+  iconPosition = "start",
 }: DateRangePickerProps) {
   const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
@@ -48,7 +50,7 @@ export function DateRangePicker({
           />
         }
       >
-        <CalendarIcon aria-hidden="true" />
+        {iconPosition === "start" && <CalendarIcon aria-hidden="true" />}
         <span className="min-w-0 truncate">
           {value?.from
             ? value.to
@@ -56,6 +58,9 @@ export function DateRangePicker({
               : format(value.from, "LLL dd, y")
             : placeholder}
         </span>
+        {iconPosition === "end" && (
+          <CalendarIcon aria-hidden="true" className="ml-auto shrink-0" />
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="start"

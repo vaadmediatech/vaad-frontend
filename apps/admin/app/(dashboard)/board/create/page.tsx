@@ -1,12 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
-import { adminRoutes } from "@/constants/navigation"
+import { CreateBoardForm } from "@/features/boards/components/board/create-board-form"
 
 export default function CreateBoardPage() {
-  return (
-    <FeaturePage
-      title="Add board"
-      description="Create a new billboard."
-      backHref={adminRoutes.boards}
-    />
-  )
+  return <CreateBoardForm />
 }

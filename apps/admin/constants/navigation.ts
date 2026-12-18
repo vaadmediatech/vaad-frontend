@@ -38,7 +38,7 @@ export const adminNavigation = {
       title: "Boards",
       icon: ClipboardIcon,
       children: [
-        { title: "Boards", href: adminRoutes.boards, exact: true },
+        { title: "Boards", href: adminRoutes.boards },
         { title: "Discounts", href: adminRoutes.boardDiscounts },
       ],
     },

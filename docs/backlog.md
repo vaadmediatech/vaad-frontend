@@ -41,3 +41,9 @@ Sidebar routes now render page shells. Their feature integrations remain pending
 
 - [ ] Implement boards and board creation at `/board` and `/board/create`.
 - [ ] Connect discounts, bookings, revenue, expenses, media partners, customers, watch billboard, subscriptions, referrals and settings as their features are built.
+
+## Board creation: backend questions
+
+- The partner options response supplies `_id`. The documented `GET /media-partners/admins/{id}` response includes `partnerId` (e.g. VAAD-MP-0049); board creation resolves it before submitting. Live authenticated submission remains unverified.
+- [ ] Confirm that a discount created with `appliesToAllBoards: false` and no `targets` can be attached via the new board's `discountId`. Swagger describes targets as optional for a discount created from a board form.
+- [ ] Confirm whether external image URLs are accepted in board `photos`. The upload endpoint returns bucket URLs; the create DTO only specifies an array of strings.

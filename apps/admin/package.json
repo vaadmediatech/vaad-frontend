@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@vaad/ui": "workspace:*",
+    "@vaad/hooks": "workspace:*",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
@@ -34,6 +35,7 @@
     "@vaad/lib": "workspace:*",
     "@vaad/auth": "workspace:*",
     "@vaad/location": "workspace:*",
+    "motion": "catalog:",
     "date-fns": "^4.4.0"
   },
   "devDependencies": {

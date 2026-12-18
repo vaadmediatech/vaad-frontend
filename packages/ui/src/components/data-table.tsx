@@ -136,22 +136,28 @@ export function DataTableToolbar({
   filters,
   values,
   update,
+  total,
 }: Pick<
   ReturnType<typeof useDataTable>,
-  "search" | "searchValue" | "filters" | "values" | "update"
+  "search" | "searchValue" | "filters" | "values" | "update" | "total"
 >) {
+  // Keep active controls available so users can clear a search or filter.
+  const disabled =
+    total === 0 && !searchValue && !filters.some((filter) => values[filter.id])
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       {search && (
         <SearchInput
           placeholder={search.placeholder}
           value={searchValue}
+          disabled={disabled}
           onValueChange={(value) => update(search.key ?? "search", value)}
         />
       )}
       {filters.map((filter) => (
         <Select
           key={filter.id}
+          disabled={disabled}
           value={values[filter.id] || "all"}
           onValueChange={(value) =>
             update(filter.id, value === "all" ? "" : (value ?? ""))

@@ -1,0 +1,28 @@
+{
+  "name": "@vaad/hooks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./upload-provider": "./src/upload-provider.tsx",
+    "./use-auto-reset": "./src/use-auto-reset.ts",
+    "./use-file-preview-urls": "./src/use-file-preview-urls.ts",
+    "./use-multiple-file-upload": "./src/use-multiple-file-upload.ts",
+    "./use-multi-step-form": "./src/use-multi-step-form.ts"
+  },
+  "dependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@vaad/eslint-config": "workspace:*",
+    "@vaad/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}
