@@ -17,11 +17,14 @@ export function UploadProvider({
   upload: UploadFileRequest
   children: ReactNode
 }) {
-  return <UploadContext.Provider value={upload}>{children}</UploadContext.Provider>
+  return (
+    <UploadContext.Provider value={upload}>{children}</UploadContext.Provider>
+  )
 }
 
 export function useUploadTransport() {
   const upload = useContext(UploadContext)
-  if (!upload) throw new Error("useMultipleFileUpload requires an UploadProvider.")
+  if (!upload)
+    throw new Error("useMultipleFileUpload requires an UploadProvider.")
   return upload
 }
