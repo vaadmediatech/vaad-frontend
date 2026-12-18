@@ -1,26 +1,5 @@
 import { Skeleton } from "@vaad/ui/components/skeleton"
-import { Stat } from "@vaad/ui/components/stat"
 
-export function MetricsSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading dashboard metrics"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-    >
-      {Array.from({ length: 4 }, (_, index) => (
-        <Stat key={index} aria-hidden="true">
-          <Skeleton className="h-4 w-28" />
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-8 w-20" />
-            <Skeleton className="h-3 w-10" />
-          </div>
-          <Skeleton className="h-3 w-32" />
-        </Stat>
-      ))}
-    </div>
-  )
-}
 export function BookingSkeleton() {
   return (
     <div

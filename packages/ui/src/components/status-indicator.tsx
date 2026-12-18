@@ -12,7 +12,7 @@ const indicatorVariants = cva("inline-block shrink-0", {
       info: "bg-info",
       neutral: "bg-muted-foreground",
     },
-    shape: { round: "rounded-full", square: "rounded-xs" },
+    shape: { round: "rounded-full", square: "rounded-none" },
     size: { xs: "size-1.5", sm: "size-2", default: "size-2.5", lg: "size-3" },
   },
   defaultVariants: { variant: "primary", shape: "round", size: "sm" },

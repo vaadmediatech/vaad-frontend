@@ -47,7 +47,7 @@ export function BookingOverviewDialog() {
         </DialogHeader>
         <Separator />
         <div className="grid min-w-0 gap-3 sm:flex sm:items-center sm:justify-end">
-          <div className="min-w-0 sm:flex-1">
+          <div className="min-w-0">
             <DateRangePicker
               value={dateRange}
               onValueChange={setDateRange}

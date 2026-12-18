@@ -5,19 +5,14 @@ import {
   DashboardSection,
   DashboardSectionContent,
 } from "@vaad/ui/components/dashboard-section"
-import { SectionError } from "@vaad/ui/components/section-error"
 import {
-  Stat,
-  StatChange,
-  StatDescription,
-  StatLabel,
-  StatValue,
-} from "@vaad/ui/components/stat"
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
+  MetricCard,
+  MetricCardsSkeleton,
+} from "@vaad/ui/components/metric-card"
+import { SectionError } from "@vaad/ui/components/section-error"
 
 import { useOverviewSummary } from "../hooks/queries/use-overview-summary"
 import type { OverviewSummary } from "../types"
-import { MetricsSkeleton } from "./overview-skeletons"
 
 const metrics = [
   { key: "totalBillboards", label: "Total billboards" },
@@ -32,55 +27,26 @@ export function OverviewMetrics() {
     <DashboardSection variant="outlined">
       <DashboardSectionContent>
         {query.isPending ? (
-          <MetricsSkeleton />
+          <MetricCardsSkeleton />
         ) : query.isError ? (
           <SectionError onRetry={() => void query.refetch()} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {metrics.map(({ key, label }) => {
-              const metric = query.data[key]
-              const change = metric.changePercent
-              const tone =
-                change === null || change === 0
-                  ? "neutral"
-                  : change > 0
-                    ? "positive"
-                    : "negative"
-              const Arrow =
-                change !== null && change < 0 ? ArrowDownIcon : ArrowUpIcon
-              return (
-                <Stat key={key}>
-                  <StatLabel>{label}</StatLabel>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatValue>
-                      {key === "revenue"
-                        ? formatCurrency(metric.value, {
-                            notation: "compact",
-                            maximumFractionDigits: 1,
-                          })
-                        : formatNumber(metric.value)}
-                    </StatValue>
-                    {change !== null && (
-                      <StatChange tone={tone}>
-                        {change > 0 ? "+" : ""}
-                        {formatNumber(change)}%
-                      </StatChange>
-                    )}
-                    {change !== null && change !== 0 && (
-                      <Arrow
-                        aria-hidden="true"
-                        className={`ml-auto size-4 ${change > 0 ? "text-success" : "text-destructive"}`}
-                      />
-                    )}
-                  </div>
-                  <StatDescription>
-                    {change === null
-                      ? "No comparison available"
-                      : "Compared to last week"}
-                  </StatDescription>
-                </Stat>
-              )
-            })}
+            {metrics.map(({ key, label }) => (
+              <MetricCard
+                key={key}
+                label={label}
+                changePercent={query.data[key].changePercent}
+                value={
+                  key === "revenue"
+                    ? formatCurrency(query.data[key].value, {
+                        notation: "compact",
+                        maximumFractionDigits: 1,
+                      })
+                    : formatNumber(query.data[key].value)
+                }
+              />
+            ))}
           </div>
         )}
       </DashboardSectionContent>
