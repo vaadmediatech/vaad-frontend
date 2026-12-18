@@ -158,11 +158,11 @@ export function LocationSearch({
           </div>
         </ComboboxContent>
       </Combobox>
-      <p id={helperId} className="text-xs text-muted-foreground">
-        {value
-          ? "Location selected."
-          : "Type at least 3 characters, then select a location."}
-      </p>
+      {!value && (
+        <p id={helperId} className="text-xs text-muted-foreground">
+          {value ? null : "Type at least 3 characters, then select a location."}
+        </p>
+      )}
     </div>
   )
 }

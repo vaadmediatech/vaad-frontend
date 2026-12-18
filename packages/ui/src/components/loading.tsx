@@ -4,12 +4,12 @@ import type { ComponentProps, ReactNode } from "react"
 import { Spinner } from "./spinner"
 
 export type LoadingProps = ComponentProps<"div"> & {
-  variant?: "spinner" | "shimmer"
+  variant?: "spinner" | "shimmer" | "default"
   label?: ReactNode
 }
 
 export function Loading({
-  variant = "spinner",
+  variant = "default",
   label = "Loading…",
   className,
   ...props
@@ -24,10 +24,18 @@ export function Loading({
       )}
       {...props}
     >
+      {variant === "default" && (
+        <>
+          <Spinner aria-hidden="true" />
+          <span className={"shimmer"}>{label}</span>
+        </>
+      )}
       {variant === "spinner" && <Spinner aria-hidden="true" />}
-      <span className={variant === "shimmer" ? "shimmer" : undefined}>
-        {label}
-      </span>
+      {variant !== "default" && (
+        <span className={variant === "shimmer" ? "shimmer" : undefined}>
+          {label}
+        </span>
+      )}
     </div>
   )
 }

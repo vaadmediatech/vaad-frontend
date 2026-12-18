@@ -42,17 +42,26 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  variant = "default",
   ...props
 }: DialogPrimitive.Popup.Props & {
+  variant?: "default" | "form"
   showCloseButton?: boolean
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay
+        className={
+          variant === "form"
+            ? "bg-black/20 supports-backdrop-filter:backdrop-blur-none"
+            : undefined
+        }
+      />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          variant === "form" && "gap-5 p-6 sm:max-w-md",
           className
         )}
         {...props}
@@ -64,7 +73,11 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-1 right-1 size-11 sm:top-2 sm:right-2 sm:size-7"
+                className={cn(
+                  "absolute top-1 right-1 size-11 sm:top-2 sm:right-2 sm:size-7",
+                  variant === "form" &&
+                    "top-4 right-4 size-7 sm:top-4 sm:right-4"
+                )}
                 size="icon-sm"
               />
             }

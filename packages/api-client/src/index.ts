@@ -5,3 +5,4 @@ export type {
   ApiClientConfig,
   ApiErrorReporter,
 } from "./types"
+export { createFileUploader } from "./upload-file"

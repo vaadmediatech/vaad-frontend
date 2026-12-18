@@ -49,13 +49,55 @@ export function getInitials(name: string, fallback = "VA") {
   )
 }
 
-/** Matches a route exactly or by a complete child segment, keeping the root route exact. */
+/** Matches complete route segments, including Next.js dynamic route patterns. */
 export function isCurrentPath(
   pathname: string,
   { href, exact = false }: { href: string; exact?: boolean }
 ) {
-  return (
-    pathname === href ||
-    (!exact && href !== "/" && pathname.startsWith(`${href}/`))
-  )
+  const segments = (path: string) =>
+    (path.split(/[?#]/, 1)[0] ?? "").split("/").filter(Boolean)
+  const current = segments(pathname)
+  const target = segments(href)
+  if (!target.length) return !current.length
+
+  let index = 0
+  for (const segment of target) {
+    if (/^\[\[\.\.\..+\]\]$/.test(segment)) return true
+    if (/^\[\.\.\..+\]$/.test(segment)) return index < current.length
+    if (index >= current.length) return false
+    if (!/^\[[^\]]+\]$/.test(segment) && segment !== current[index])
+      return false
+    index++
+  }
+  return !exact || index === current.length
+}
+
+/** Selects the most specific matching sidebar link within a group. */
+export function getActivePathLink<T extends { href: string; exact?: boolean }>(
+  pathname: string,
+  links: readonly T[]
+) {
+  const segments = (href: string) =>
+    (href.split(/[?#]/, 1)[0] ?? "").split("/").filter(Boolean)
+  const rank = (segment = "") =>
+    segment.startsWith("[[...")
+      ? 0
+      : segment.startsWith("[...")
+        ? 1
+        : segment.startsWith("[")
+          ? 2
+          : 3
+  const moreSpecific = (a: string, b: string) => {
+    const left = segments(a)
+    const right = segments(b)
+    for (let i = 0; i < Math.min(left.length, right.length); i++) {
+      const difference = rank(left[i]) - rank(right[i])
+      if (difference) return difference > 0
+    }
+    return left.length > right.length
+  }
+  return links.reduce<T | undefined>((best, link) => {
+    if (!isCurrentPath(pathname, link)) return best
+    return !best || moreSpecific(link.href, best.href) ? link : best
+  }, undefined)
 }

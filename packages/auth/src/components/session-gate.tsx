@@ -1,6 +1,5 @@
 "use client"
 
-import { Loading } from "@vaad/ui/components/loading"
 import type { Route } from "next"
 import { usePathname, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
@@ -36,7 +35,6 @@ export function SessionGate({
       createLoginHref(state === "expired" ? loginHref : renewHref, destination)
     )
   }, [status, state, pathname, loginHref, renewHref, router])
-  if (status === "loading" || state !== "authenticated")
-    return <Loading variant="shimmer" label="Checking your session…" />
+  if (status === "loading" || state !== "authenticated") return null
   return children
 }

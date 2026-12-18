@@ -7,7 +7,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 
-import { isCurrentPath } from "../lib/utils"
+import { getActivePathLink, isCurrentPath } from "../lib/utils"
 import {
   Collapsible,
   CollapsibleContent,
@@ -87,8 +87,13 @@ function NavigationGroup<T extends string>({
 }) {
   const pathname = usePathname()
   const { state, isMobile, setOpenMobile } = useSidebar()
-  const active = item.children.some((link) => isCurrentPath(pathname, link))
-  const [expanded, setExpanded] = useState<boolean>()
+  const activeLink = getActivePathLink(pathname, item.children)
+  const active = !!activeLink
+  const [expansion, setExpansion] = useState<{
+    pathname: string
+    open: boolean
+  }>()
+  const expanded = expansion?.pathname === pathname ? expansion.open : active
   const collapsed = state === "collapsed" && !isMobile
 
   if (!item.children.length) return null
@@ -115,9 +120,7 @@ function NavigationGroup<T extends string>({
               render={
                 <Link
                   href={link.href}
-                  aria-current={
-                    isCurrentPath(pathname, link) ? "page" : undefined
-                  }
+                  aria-current={activeLink === link ? "page" : undefined}
                 />
               }
             >
@@ -129,7 +132,10 @@ function NavigationGroup<T extends string>({
     )
 
   return (
-    <Collapsible open={expanded ?? active} onOpenChange={setExpanded}>
+    <Collapsible
+      open={expanded}
+      onOpenChange={(open) => setExpansion({ pathname, open })}
+    >
       <CollapsibleTrigger
         render={
           <SidebarMenuButton variant="dashboard" size="lg" isActive={active} />
@@ -138,7 +144,7 @@ function NavigationGroup<T extends string>({
         <NavigationLabel title={item.title} icon={item.icon} />
         <ChevronDownIcon
           aria-hidden="true"
-          className={`transition-transform duration-150 motion-reduce:transition-none ${(expanded ?? active) ? "rotate-180" : ""}`}
+          className={`transition-transform duration-150 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -147,13 +153,11 @@ function NavigationGroup<T extends string>({
             <SidebarMenuSubItem key={link.href}>
               <SidebarMenuSubButton
                 variant="dashboard"
-                isActive={isCurrentPath(pathname, link)}
+                isActive={activeLink === link}
                 render={
                   <Link
                     href={link.href}
-                    aria-current={
-                      isCurrentPath(pathname, link) ? "page" : undefined
-                    }
+                    aria-current={activeLink === link ? "page" : undefined}
                     onClick={() => setOpenMobile(false)}
                   />
                 }
