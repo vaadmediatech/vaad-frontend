@@ -21,6 +21,7 @@ import {
 import { useState } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 
+import { MediaUploadFields } from "@/components/media-upload-fields"
 import { useEditBoard } from "@/features/boards/hooks/mutations/use-edit-board"
 import {
   createBoardSchema,
@@ -37,7 +38,6 @@ import { locationSearchProvider } from "@/features/location/provider"
 import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
 
 import { BoardDetailsStep } from "../board-details-step"
-import { BoardMediaStep } from "../board-media-step"
 
 export function BoardEditDialog({
   board,
@@ -192,7 +192,7 @@ function BoardEditForm({
             </TabsContent>
             <TabsContent value="assets" keepMounted>
               <ScrollIndicator label="Board assets" className="max-h-[70dvh]">
-                <BoardMediaStep
+                <MediaUploadFields
                   onBlockedChange={setMediaBlocked}
                   preserveAssetsOnSwitch
                 />

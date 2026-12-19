@@ -15,6 +15,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs"
 import { useEffect, useState } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 
+import { MediaUploadFields } from "@/components/media-upload-fields"
 import { adminRoutes } from "@/constants/navigation"
 import { useCreateBoard } from "@/features/boards/hooks/mutations/use-create-board"
 import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
@@ -34,7 +35,6 @@ import { BoardDetailsStep } from "./board-details-step"
 import { BoardDraftAction } from "./board-draft-action"
 import { BoardFormActions } from "./board-form-actions"
 import { BoardFormLoading } from "./board-form-loading"
-import { BoardMediaStep } from "./board-media-step"
 
 const steps = ["details", "media"] as const
 
@@ -185,7 +185,7 @@ function BoardForm({ userId }: { userId: string }) {
                       locationProvider={locationSearchProvider}
                     />
                   ) : (
-                    <BoardMediaStep onBlockedChange={setMediaBlocked} />
+                    <MediaUploadFields onBlockedChange={setMediaBlocked} />
                   )}
                 </StepTransition>
                 {!detailsUnavailable && (

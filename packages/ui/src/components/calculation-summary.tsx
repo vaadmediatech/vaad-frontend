@@ -44,11 +44,17 @@ export function CalculationRow({
   )
 }
 
-export function CalculationTotal({ className, ...props }: CalculationRowProps) {
+export function CalculationTotal({
+  className,
+  tone = "strong",
+  ...props
+}: CalculationRowProps & { tone?: "strong" | "subtle" }) {
   return (
     <CalculationRow
       className={cn(
-        "border-t pt-3 [&_dd]:font-semibold [&_dt]:font-semibold [&_dt]:text-foreground",
+        "border-t pt-3",
+        tone === "strong" &&
+          "[&_dd]:font-semibold [&_dt]:font-semibold [&_dt]:text-foreground",
         className
       )}
       {...props}
