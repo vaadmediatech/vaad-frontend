@@ -1,6 +1,5 @@
 "use client"
 
-import { Button } from "@vaad/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -10,7 +9,7 @@ import {
   DialogTrigger,
 } from "@vaad/ui/components/dialog"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
-import { EyeIcon } from "lucide-react"
+import { ViewButton } from "@vaad/ui/components/view-button"
 
 import type { Activity } from "../types"
 import { activityDateLabel, activityStatus } from "../utils/activity-display"
@@ -22,9 +21,7 @@ export function ActivityDetails({ activity }: ActivityDetailsProps) {
     <Dialog>
       <DialogTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <ViewButton
             aria-label={
               activity.title?.trim()
                 ? `View ${activity.title}`
@@ -32,9 +29,7 @@ export function ActivityDetails({ activity }: ActivityDetailsProps) {
             }
           />
         }
-      >
-        <EyeIcon aria-hidden="true" />
-      </DialogTrigger>
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{activity.title || "Activity details"}</DialogTitle>

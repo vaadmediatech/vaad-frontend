@@ -11,6 +11,7 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import { useDebouncedSearch } from "@vaad/ui/hooks/use-debounced-search"
+import { cn } from "cn"
 import { parseAsString, useQueryStates } from "nuqs"
 import { type ReactNode, useState } from "react"
 
@@ -138,15 +139,17 @@ export function DataTableToolbar({
   values,
   update,
   total,
+  className,
+  children,
 }: Pick<
   ReturnType<typeof useDataTable>,
   "search" | "searchValue" | "filters" | "values" | "update" | "total"
->) {
+> & { className?: string; children?: ReactNode }) {
   // Keep active controls available so users can clear a search or filter.
   const disabled =
     total === 0 && !searchValue && !filters.some((filter) => values[filter.id])
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}>
       {search && (
         <SearchInput
           placeholder={search.placeholder}
@@ -185,6 +188,7 @@ export function DataTableToolbar({
           </Select>
         )
       })}
+      {children}
     </div>
   )
 }

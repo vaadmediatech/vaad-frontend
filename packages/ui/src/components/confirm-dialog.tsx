@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { cn } from "cn"
 import { ArrowLeftIcon } from "lucide-react"
 import { type ReactNode, useId, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -28,15 +29,21 @@ export type ConfirmReasonOptions = {
   required?: boolean
   customLabel?: string
   customPlaceholder?: string
+  customReasonValue?: string
 }
 
-export type ConfirmDialogResult = { reason?: string }
+export type ConfirmDialogResult = {
+  reason?: string
+  reasonValue?: string
+  note?: string
+}
 
 export type ConfirmDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: ReactNode
   description: ReactNode
+  descriptionClassName?: string
   icon?: ReactNode
   confirmLabel?: string
   cancelLabel?: string
@@ -51,6 +58,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
+  descriptionClassName,
   icon,
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
@@ -65,6 +73,7 @@ export function ConfirmDialog({
         <ConfirmDialogForm
           title={title}
           description={description}
+          descriptionClassName={descriptionClassName}
           icon={icon}
           confirmLabel={confirmLabel}
           cancelLabel={cancelLabel}
@@ -98,6 +107,7 @@ type ConfirmDialogFormProps = Omit<
 function ConfirmDialogForm({
   title,
   description,
+  descriptionClassName,
   icon,
   confirmLabel,
   cancelLabel,
@@ -146,6 +156,15 @@ function ConfirmDialogForm({
             ? values.customText.trim()
             : values.selected || undefined
           : undefined,
+        reasonValue: reason
+          ? values.selected === customValue
+            ? reason.customReasonValue
+            : values.selected || undefined
+          : undefined,
+        note:
+          reason && values.selected === customValue
+            ? values.customText.trim()
+            : undefined,
       })
     } catch {
       form.setError("root", {
@@ -168,7 +187,12 @@ function ConfirmDialogForm({
               {icon}
             </div>
           )}
-          <DialogDescription className="mx-auto max-w-[22rem] text-foreground">
+          <DialogDescription
+            className={cn(
+              "mx-auto max-w-[22rem] text-foreground",
+              descriptionClassName
+            )}
+          >
             {description}
           </DialogDescription>
         </div>

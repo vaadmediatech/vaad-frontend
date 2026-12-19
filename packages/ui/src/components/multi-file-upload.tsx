@@ -4,7 +4,6 @@ import { useFilePreviewUrls } from "@vaad/hooks/use-file-preview-urls"
 import type { UploadFile } from "@vaad/hooks/use-multiple-file-upload"
 import {
   BanIcon,
-  EyeIcon,
   FileIcon,
   FilesIcon,
   RotateCcwIcon,
@@ -30,6 +29,7 @@ import {
   useImageGallery,
 } from "./image-gallery"
 import { Progress } from "./progress"
+import { ViewButton } from "./view-button"
 
 const FullscreenPdfViewer = lazy(() =>
   import("./pdf-viewers/fullscreen-viewer").then((module) => ({
@@ -244,15 +244,12 @@ function FilePreviewAction({
 }) {
   const { openImage } = useImageGallery()
   return (
-    <AttachmentAction
+    <ViewButton
+      data-slot="attachment-action"
       type="button"
-      variant="ghost"
-      size="icon-sm"
       aria-label="Preview file"
       onClick={() => (imageIndex >= 0 ? openImage(imageIndex) : onPdf())}
-    >
-      <EyeIcon />
-    </AttachmentAction>
+    />
   )
 }
 

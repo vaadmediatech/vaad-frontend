@@ -1,10 +1,9 @@
 "use client"
 
 import { formatNumber } from "@vaad/lib"
-import { Button } from "@vaad/ui/components/button"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { createTableColumns } from "@vaad/ui/components/table-features"
-import { EyeIcon } from "lucide-react"
+import { ViewButton } from "@vaad/ui/components/view-button"
 import Link from "next/link"
 
 import { adminRoutes } from "@/constants/navigation"
@@ -33,15 +32,11 @@ export const discountColumns = column.columns([
     id: "action",
     header: "Action",
     cell: ({ row }) => (
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      <ViewButton
         nativeButton={false}
         render={<Link href={adminRoutes.discountDetails(row.original._id)} />}
         aria-label={`View ${row.original.name}`}
-      >
-        <EyeIcon />
-      </Button>
+      />
     ),
   }),
 ])

@@ -29,12 +29,15 @@ export const adminRoutes = {
     `/bookings/${encodeURIComponent(id)}` as Route,
   bookingCampaignReport: (id: string) =>
     `/bookings/${encodeURIComponent(id)}/campaign-report` as Route,
-  revenue: "/transactions/revenue" as Route,
+  paymentDetails: (id: string) => `/payment/${encodeURIComponent(id)}` as Route,
+  revenue: "/transaction" as Route,
   expenses: "/transactions/expenses" as Route,
   mediaPartners: "/media-partners" as Route,
   mediaPartnerDetails: (id: string) =>
     `/media-partners/${encodeURIComponent(id)}` as Route,
   customers: "/customers" as Route,
+  customerDetails: (id: string) =>
+    `/customers/${encodeURIComponent(id)}` as Route,
   watchBillboard: "/watch-billboard" as Route,
   subscriptions: "/subscriptions" as Route,
   referrals: "/referrals" as Route,
