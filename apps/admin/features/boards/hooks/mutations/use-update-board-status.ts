@@ -4,13 +4,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { PaginatedResponse } from "@vaad/types"
 
 import { boardsKeys } from "../../constants/queries"
-import { updateBoardStatus } from "../../services/api"
-import type { Board, BoardStatus } from "../../types"
+import {
+  type BoardStatusUpdate,
+  updateBoardStatus,
+} from "../../services/api/board"
+import type { Board } from "../../types"
 
 export function useUpdateBoardStatus(id: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (status: BoardStatus) => updateBoardStatus(id, status),
+    mutationFn: (update: BoardStatusUpdate) => updateBoardStatus(id, update),
     onSuccess: (board) => {
       client.setQueryData(boardsKeys.detail(id), board)
       client.setQueriesData<PaginatedResponse<Board>>(

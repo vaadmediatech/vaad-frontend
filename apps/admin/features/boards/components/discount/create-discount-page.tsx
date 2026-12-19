@@ -1,11 +1,11 @@
 "use client"
 
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import { useRouter } from "next/navigation"
 
 import { adminRoutes } from "@/constants/navigation"

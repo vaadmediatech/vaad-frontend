@@ -1,19 +1,19 @@
 "use client"
 
 import { Button } from "@vaad/ui/components/button"
-import { Calendar } from "@vaad/ui/components/calendar"
 import { FormField } from "@vaad/ui/components/form-field"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@vaad/ui/components/popover"
-import { addDays, format, startOfDay } from "date-fns"
+import { format } from "date-fns"
 import { CalendarIcon, ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 
 import type { CreateBoardValues } from "../../schemas/create-board"
+import { BoardAvailableDateCalendar } from "./board-available-date-picker"
 
 export function BoardAvailabilityField() {
   const {
@@ -83,12 +83,9 @@ export function BoardAvailabilityField() {
                 >
                   Back to availability
                 </Button>
-                <Calendar
-                  mode="single"
-                  defaultMonth={date}
-                  selected={date}
-                  disabled={{ before: addDays(startOfDay(new Date()), 1) }}
-                  onSelect={selectDate}
+                <BoardAvailableDateCalendar
+                  value={date}
+                  onChange={selectDate}
                 />
               </div>
             ) : (

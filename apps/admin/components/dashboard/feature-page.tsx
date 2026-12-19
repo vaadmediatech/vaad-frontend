@@ -1,8 +1,8 @@
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import {
   DashboardSection,
   DashboardSectionContent,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import { EmptyState } from "@vaad/ui/components/empty-state"
 import type { Route } from "next"
 import type { ReactNode } from "react"

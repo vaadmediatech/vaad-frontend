@@ -9,17 +9,16 @@ export function createFileUploader(client: AxiosInstance) {
   ): Promise<string> => {
     const data = new FormData()
     data.append("files", file)
-    const response = await client.post<{ fileUrls: string[] }>(
-      "/files/uploads/many",
-      data,
-      {
-        signal,
-        onUploadProgress: (event) => {
-          if (event.total)
-            onProgress(Math.round((event.loaded * 100) / event.total))
-        },
-      }
-    )
+    const response = await client.post<{
+      fileUrls: string[]
+      previewUrls: string[]
+    }>("/files/uploads/many", data, {
+      signal,
+      onUploadProgress: (event) => {
+        if (event.total)
+          onProgress(Math.round((event.loaded * 100) / event.total))
+      },
+    })
     const url = response.data.fileUrls?.[0]
     if (!url) throw new Error("The upload response did not contain a file URL.")
     return url

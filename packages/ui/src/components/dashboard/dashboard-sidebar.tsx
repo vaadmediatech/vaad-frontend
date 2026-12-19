@@ -3,7 +3,7 @@
 import type { Route } from "next"
 import type { ReactNode } from "react"
 
-import { Logo } from "./logo"
+import { Logo } from "../logo"
 import {
   Sidebar,
   SidebarContent,
@@ -11,7 +11,7 @@ import {
   SidebarHeader,
   SidebarTrigger,
   useSidebar,
-} from "./sidebar"
+} from "../sidebar"
 
 export type DashboardSidebarProps = {
   homeHref: Route

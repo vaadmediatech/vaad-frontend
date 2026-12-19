@@ -7,16 +7,19 @@ import {
   useLogout,
   useSession,
 } from "@vaad/auth/client"
-import { DashboardHeader } from "@vaad/ui/components/dashboard-header"
-import { DashboardNavigation } from "@vaad/ui/components/dashboard-navigation"
-import { DashboardShell } from "@vaad/ui/components/dashboard-shell"
-import { DashboardSidebar } from "@vaad/ui/components/dashboard-sidebar"
+import {
+  DashboardContent,
+  DashboardHeader,
+  DashboardNavigation,
+  DashboardShell,
+  DashboardSidebar,
+} from "@vaad/ui/components/dashboard"
 import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
 import {
   NotificationProvider,
   useNotifications,
-} from "@vaad/ui/components/notification-provider"
-import { NotificationPopover } from "@vaad/ui/components/notification-views"
+} from "@vaad/ui/components/notification"
+import { NotificationPopover } from "@vaad/ui/components/notification"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
 import { SettingsIcon } from "lucide-react"
@@ -39,12 +42,7 @@ export function AdminDashboard({
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
   const name = session?.user?.name || "Account"
 
-  if (isPending)
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <LogoutProgress />
-      </div>
-    )
+  if (isPending) return <LogoutProgress />
 
   return (
     <SessionGate
@@ -90,6 +88,7 @@ export function AdminDashboard({
                     Settings
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    nativeButton
                     render={
                       <LogoutButton
                         variant="ghost"
@@ -103,13 +102,7 @@ export function AdminDashboard({
               </>
             }
           />
-          <div
-            id="dashboard-content"
-            tabIndex={-1}
-            className="flex w-full max-w-full min-w-0 flex-1 flex-col gap-6 p-4 outline-none md:p-6"
-          >
-            {children}
-          </div>
+          <DashboardContent>{children}</DashboardContent>
         </DashboardShell>
       </NotificationProvider>
     </SessionGate>

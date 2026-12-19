@@ -2,7 +2,7 @@ import { cn } from "cn"
 import type { Route } from "next"
 import type { ComponentProps, ReactNode } from "react"
 
-import { BackLink } from "./back-link"
+import { BackLink } from "../back-link"
 
 export type DashboardPageHeaderProps<T extends string = string> = Omit<
   ComponentProps<"header">,

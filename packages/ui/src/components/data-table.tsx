@@ -38,6 +38,7 @@ import { type TableFeatures, tableFeaturesConfig } from "./table-features"
 export type DataTableFilter = {
   id: string
   label: string
+  allLabel?: string
   options: { label: string; value: string }[]
 }
 
@@ -154,32 +155,36 @@ export function DataTableToolbar({
           onValueChange={(value) => update(search.key ?? "search", value)}
         />
       )}
-      {filters.map((filter) => (
-        <Select
-          key={filter.id}
-          disabled={disabled}
-          value={values[filter.id] || "all"}
-          onValueChange={(value) =>
-            update(filter.id, value === "all" ? "" : (value ?? ""))
-          }
-        >
-          <SelectTrigger aria-label={filter.label}>
-            <SelectValue>
-              {filter.options.find(
-                (option) => option.value === values[filter.id]
-              )?.label ?? filter.label}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{filter.label}</SelectItem>
-            {filter.options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ))}
+      {filters.map((filter) => {
+        const selected = filter.options.find(
+          (option) => option.value === values[filter.id]
+        )
+        return (
+          <Select
+            key={filter.id}
+            disabled={disabled}
+            value={selected?.value ?? "all"}
+            onValueChange={(value) => {
+              const next = value === "all" ? "" : (value ?? "")
+              if (next !== (selected?.value ?? "")) update(filter.id, next)
+            }}
+          >
+            <SelectTrigger aria-label={filter.label}>
+              <SelectValue>
+                {selected?.label ?? filter.allLabel ?? "All"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{filter.allLabel ?? "All"}</SelectItem>
+              {filter.options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      })}
     </div>
   )
 }

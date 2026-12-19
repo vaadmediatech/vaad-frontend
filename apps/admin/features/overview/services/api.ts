@@ -2,7 +2,6 @@ import type { PaginatedResponse } from "@vaad/types"
 
 import { apiClient } from "@/lib/api"
 
-import { overviewEndpoints } from "../constants"
 import type {
   Activity,
   ActivityParams,
@@ -11,6 +10,7 @@ import type {
   OverviewAttention,
   OverviewSummary,
 } from "../types"
+import { overviewEndpoints } from "./endpoint"
 
 export async function getOverviewSummary() {
   const { data } = await apiClient.get<OverviewSummary>(

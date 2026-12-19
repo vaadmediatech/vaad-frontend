@@ -1,4 +1,4 @@
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { IconButton } from "@vaad/ui/components/icon-button"
 import { PlusIcon } from "lucide-react"
 import Link from "next/link"

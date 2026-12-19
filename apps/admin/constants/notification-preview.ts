@@ -1,4 +1,4 @@
-import type { NotificationData } from "@vaad/ui/components/notification-views"
+import type { NotificationData } from "@vaad/ui/components/notification"
 
 export type NotificationCategory = "booking" | "payment" | "campaign" | "board"
 

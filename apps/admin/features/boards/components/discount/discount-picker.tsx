@@ -52,6 +52,9 @@ export function DiscountPicker({
             placeholder="Select discount"
             searchPlaceholder="Search discount"
             emptyText="No discounts found."
+            loading={options.isPending}
+            error={options.isError ? "Unable to load discounts." : undefined}
+            onRetry={() => void options.refetch()}
             action={(close) => (
               <Button
                 type="button"
@@ -68,15 +71,6 @@ export function DiscountPicker({
           />
         )}
       </FormField>
-      {options.isError && (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => void options.refetch()}
-        >
-          Retry discounts
-        </Button>
-      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent variant="form">
           <div className="border-b pb-4">

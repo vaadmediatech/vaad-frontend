@@ -7,18 +7,18 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 
-import { getActivePathLink, isCurrentPath } from "../lib/utils"
+import { getActivePathLink, isCurrentPath } from "../../lib/utils"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "./collapsible"
+} from "../collapsible"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "./dropdown-menu"
+} from "../dropdown-menu"
 import {
   SidebarGroup,
   SidebarMenu,
@@ -28,7 +28,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   useSidebar,
-} from "./sidebar"
+} from "../sidebar"
 
 export type DashboardNavigationLink<T extends string = string> = {
   title: string

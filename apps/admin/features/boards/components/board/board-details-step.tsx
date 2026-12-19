@@ -2,19 +2,14 @@
 
 import { LocationSearch } from "@vaad/location/components/location-search"
 import type { LocationSearchProvider } from "@vaad/location/schemas"
-import {
-  FormField,
-  NumberField,
-  SelectField,
-} from "@vaad/ui/components/form-field"
+import { FormField, NumberField } from "@vaad/ui/components/form-field"
 import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { SectionError } from "@vaad/ui/components/section-error"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
-import {
-  useBoardAssets,
-  usePartnerOptions,
-} from "../../hooks/queries/use-board-options"
+import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
+
+import { useBoardAssets } from "../../hooks/queries/use-board-options"
 import type { CreateBoardValues } from "../../schemas/create-board"
 import { DiscountPicker } from "../discount/discount-picker"
 import { BoardAvailabilityField } from "./board-availability-field"
@@ -63,28 +58,32 @@ export function BoardDetailsStep({
       control={control}
       name={name}
       render={({ field }) => (
-        <SelectField
-          label={label}
-          value={field.value ?? ""}
-          options={stringOptions(items)}
-          hint={hint}
-          error={errors[name]?.message}
-          onChange={(value) => {
-            field.onChange(value)
-            if (
-              name === "mediaType" &&
-              !options.mediaAndProductsTypes[value]?.includes(
-                getValues("productType")
-              )
-            )
-              setValue("productType", "")
-            if (
-              name === "state" &&
-              !options.statesAndCites[value]?.includes(getValues("city"))
-            )
-              setValue("city", "")
-          }}
-        />
+        <FormField label={label} hint={hint} error={errors[name]?.message}>
+          {(id) => (
+            <SearchableSelect
+              id={id}
+              value={field.value ?? ""}
+              options={stringOptions(items)}
+              placeholder={`Select ${label.toLowerCase()}`}
+              searchPlaceholder={`Search ${label.toLowerCase()}`}
+              onChange={(value) => {
+                field.onChange(value)
+                if (
+                  name === "mediaType" &&
+                  !options.mediaAndProductsTypes[value]?.includes(
+                    getValues("productType")
+                  )
+                )
+                  setValue("productType", "")
+                if (
+                  name === "state" &&
+                  !options.statesAndCites[value]?.includes(getValues("city"))
+                )
+                  setValue("city", "")
+              }}
+            />
+          )}
+        </FormField>
       )}
     />
   )
@@ -94,16 +93,22 @@ export function BoardDetailsStep({
         control={control}
         name="partnerId"
         render={({ field }) => (
-          <SelectField
-            label="Media partner"
-            value={field.value}
-            onChange={field.onChange}
-            error={errors.partnerId?.message}
-            options={partners.data.map((partner) => ({
-              value: partner._id,
-              label: partner.businessName || partner.fullName || partner.email,
-            }))}
-          />
+          <FormField label="Media partner" error={errors.partnerId?.message}>
+            {(id) => (
+              <SearchableSelect
+                id={id}
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="Select media partner"
+                searchPlaceholder="Search media partners"
+                options={partners.data.map((partner) => ({
+                  value: partner._id,
+                  label:
+                    partner.businessName || partner.fullName || partner.email,
+                }))}
+              />
+            )}
+          </FormField>
         )}
       />
       <BoardAvailabilityField />

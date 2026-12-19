@@ -1,15 +1,14 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useQueryClient } from "@tanstack/react-query"
 import { useSession } from "@vaad/auth/client"
 import { useMultiStepForm } from "@vaad/hooks/use-multi-step-form"
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import { StepTransition } from "@vaad/ui/components/step-transition"
 import { useRouter } from "next/navigation"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
@@ -18,13 +17,11 @@ import { FormProvider, useForm } from "react-hook-form"
 
 import { adminRoutes } from "@/constants/navigation"
 import { locationSearchProvider } from "@/features/location/provider"
+import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
+import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
 
-import { boardsKeys } from "../../constants/queries"
 import { useCreateBoard } from "../../hooks/mutations/use-create-board"
-import {
-  useBoardAssets,
-  usePartnerOptions,
-} from "../../hooks/queries/use-board-options"
+import { useBoardAssets } from "../../hooks/queries/use-board-options"
 import { useBoardDraft } from "../../hooks/use-board-draft"
 import {
   boardDetailsFields,
@@ -33,7 +30,6 @@ import {
   emptyBoardValues,
   toCreateBoardPayload,
 } from "../../schemas/create-board"
-import { getPartnerDetails } from "../../services/api"
 import { BoardDetailsStep } from "./board-details-step"
 import { BoardFormActions } from "./board-form-actions"
 import { BoardFormLoading } from "./board-form-loading"
@@ -49,7 +45,7 @@ export function CreateBoardForm() {
 
 function BoardForm({ userId }: { userId: string }) {
   const router = useRouter()
-  const queryClient = useQueryClient()
+  const fetchPartnerDetails = useFetchPartnerDetails()
   const [step, setStep] = useQueryState(
     "step",
     parseAsStringLiteral(steps)
@@ -110,10 +106,7 @@ function BoardForm({ userId }: { userId: string }) {
     await form.handleSubmit(
       async (values) => {
         try {
-          const partner = await queryClient.fetchQuery({
-            queryKey: boardsKeys.partner(values.partnerId),
-            queryFn: () => getPartnerDetails(values.partnerId),
-          })
+          const partner = await fetchPartnerDetails(values.partnerId)
           if (!partner.partnerId) {
             form.setError("partnerId", {
               message:

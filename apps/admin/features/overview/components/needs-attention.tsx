@@ -5,7 +5,7 @@ import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import { EmptyState } from "@vaad/ui/components/empty-state"
 import { ItemGroup } from "@vaad/ui/components/item"
 import { SectionError } from "@vaad/ui/components/section-error"
