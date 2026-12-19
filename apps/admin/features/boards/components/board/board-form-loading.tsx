@@ -7,7 +7,7 @@ export function BoardFormLoading() {
       role="status"
     >
       <LoadingButton type="button" variant="ghost" pending>
-        Initializing your form…
+        Initializing....
       </LoadingButton>
     </div>
   )
