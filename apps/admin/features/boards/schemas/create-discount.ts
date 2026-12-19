@@ -69,9 +69,10 @@ export function toCreateDiscountPayload(
     status: values.status,
     startsAt: start.toISOString(),
     endsAt: end.toISOString(),
-    appliesToAllBoards: fromBoard ? false : values.appliesToAllBoards,
-    ...(!fromBoard && !values.appliesToAllBoards
-      ? { targets: values.targets }
-      : {}),
+    ...(!fromBoard && values.appliesToAllBoards
+      ? { appliesToAllBoards: true }
+      : !fromBoard
+        ? { targets: values.targets }
+        : {}),
   }
 }

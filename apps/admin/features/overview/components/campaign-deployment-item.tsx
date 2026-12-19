@@ -21,10 +21,10 @@ export function CampaignDeploymentItem({ item }: CampaignDeploymentItemProps) {
     <li className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="min-w-0 text-sm font-medium wrap-anywhere">
-          {item.campaignName}
+          {item.campaignName || "Campaign"}
         </h3>
         <StatusBadge
-          status={item.deploymentStatus}
+          status={item.deploymentStatus || "Unknown"}
           definitions={statuses}
           size="sm"
         />
@@ -33,8 +33,12 @@ export function CampaignDeploymentItem({ item }: CampaignDeploymentItemProps) {
         {[item.location, item.state].filter(Boolean).join(", ")}
       </p>
       <Progress
-        aria-label={`${item.campaignName} deployment`}
-        value={item.progress}
+        aria-label={`${item.campaignName || "Campaign"} deployment`}
+        value={
+          Number.isFinite(item.progress)
+            ? Math.min(100, Math.max(0, item.progress))
+            : 0
+        }
         variant={
           item.deploymentStatus === "LIVE" ||
           item.deploymentStatus === "COMPLETED"

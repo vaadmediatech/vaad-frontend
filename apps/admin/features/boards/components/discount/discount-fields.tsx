@@ -1,8 +1,7 @@
 "use client"
 
-import { Checkbox } from "@vaad/ui/components/checkbox"
+import { AmountInput } from "@vaad/ui/components/amount-input"
 import { DateRangePicker } from "@vaad/ui/components/date-range-picker"
-import { FieldError, FieldLabel } from "@vaad/ui/components/field"
 import {
   FormField,
   NumberField,
@@ -11,19 +10,16 @@ import {
 import { Input } from "@vaad/ui/components/input"
 import { Controller, useFormContext } from "react-hook-form"
 
-import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
 import type { CreateDiscountValues } from "@/features/boards/schemas/create-discount"
+
+import { DiscountBoardSelector } from "./discount-board-selector"
 
 export function DiscountFields({ showTargets }: { showTargets: boolean }) {
   const {
     control,
     watch,
-    setValue,
     formState: { errors },
   } = useFormContext<CreateDiscountValues>()
-  const assets = useBoardAssets()
-  const all = watch("appliesToAllBoards")
-  const targets = watch("targets")
   const type = watch("type")
   return (
     <div
@@ -87,16 +83,35 @@ export function DiscountFields({ showTargets }: { showTargets: boolean }) {
       <Controller
         control={control}
         name="value"
-        render={({ field }) => (
-          <NumberField
-            label={showTargets ? "Discount value" : "Discount Value"}
-            value={field.value}
-            onChange={field.onChange}
-            error={errors.value?.message}
-            prefix={type === "PERCENTAGE" ? "%" : "₦"}
-          />
-        )}
+        render={({ field }) =>
+          type === "FIXED" ? (
+            <FormField
+              label={showTargets ? "Discount value" : "Discount Value"}
+              error={errors.value?.message}
+            >
+              {(id) => (
+                <AmountInput
+                  id={id}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  prefix="₦"
+                  invalid={!!errors.value}
+                />
+              )}
+            </FormField>
+          ) : (
+            <NumberField
+              label={showTargets ? "Discount value" : "Discount Value"}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.value?.message}
+              prefix="%"
+            />
+          )
+        }
       />
+      {showTargets && <DiscountBoardSelector />}
       {showTargets && (
         <Controller
           control={control}
@@ -113,76 +128,6 @@ export function DiscountFields({ showTargets }: { showTargets: boolean }) {
             />
           )}
         />
-      )}
-      {showTargets && (
-        <>
-          <Controller
-            control={control}
-            name="appliesToAllBoards"
-            render={({ field }) => (
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="discount-all-boards"
-                  checked={field.value}
-                  onCheckedChange={(checked) => {
-                    field.onChange(checked)
-                    if (checked) setValue("targets", [])
-                  }}
-                />
-                <FieldLabel htmlFor="discount-all-boards">
-                  Applies to all boards
-                </FieldLabel>
-              </div>
-            )}
-          />
-          {!all && (
-            <div className="space-y-3 md:col-span-2">
-              <p className="text-sm font-medium">Select board types</p>
-              {Object.entries(assets.data?.mediaAndProductsTypes ?? {}).map(
-                ([mediaType, products]) => (
-                  <div key={mediaType} className="space-y-2">
-                    <p className="text-sm text-muted-foreground">{mediaType}</p>
-                    <div className="flex flex-wrap gap-3">
-                      {products.map((productType) => {
-                        const selected = targets.some(
-                          (target) =>
-                            target.mediaType === mediaType &&
-                            target.productType === productType
-                        )
-                        return (
-                          <label
-                            key={productType}
-                            className="flex items-center gap-2 text-sm"
-                          >
-                            <Checkbox
-                              checked={selected}
-                              onCheckedChange={(checked) =>
-                                setValue(
-                                  "targets",
-                                  checked
-                                    ? [...targets, { mediaType, productType }]
-                                    : targets.filter(
-                                        (target) =>
-                                          target.mediaType !== mediaType ||
-                                          target.productType !== productType
-                                      )
-                                )
-                              }
-                            />
-                            {productType}
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )
-              )}
-              {assets.isError && (
-                <FieldError>Board options could not be loaded.</FieldError>
-              )}
-            </div>
-          )}
-        </>
       )}
     </div>
   )

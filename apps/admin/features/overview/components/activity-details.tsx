@@ -13,6 +13,7 @@ import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { EyeIcon } from "lucide-react"
 
 import type { Activity } from "../types"
+import { activityDateLabel, activityStatus } from "../utils/activity-display"
 
 export type ActivityDetailsProps = { activity: Activity }
 
@@ -24,7 +25,11 @@ export function ActivityDetails({ activity }: ActivityDetailsProps) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`View ${activity.title.toLowerCase()}`}
+            aria-label={
+              activity.title?.trim()
+                ? `View ${activity.title}`
+                : "View activity"
+            }
           />
         }
       >
@@ -32,8 +37,10 @@ export function ActivityDetails({ activity }: ActivityDetailsProps) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{activity.title}</DialogTitle>
-          <DialogDescription>{activity.description}</DialogDescription>
+          <DialogTitle>{activity.title || "Activity details"}</DialogTitle>
+          <DialogDescription>
+            {activity.description || "No description available."}
+          </DialogDescription>
         </DialogHeader>
         {activity.subDescription && (
           <p className="text-sm text-muted-foreground">
@@ -43,11 +50,11 @@ export function ActivityDetails({ activity }: ActivityDetailsProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <time
             className="text-sm text-muted-foreground"
-            dateTime={activity.createdAt}
+            dateTime={activity.createdAt ?? undefined}
           >
-            {new Date(activity.createdAt).toLocaleString("en-GB")}
+            {activityDateLabel(activity.createdAt, true)}
           </time>
-          <StatusBadge status={activity.status.toLowerCase()} />
+          <StatusBadge status={activityStatus(activity.status)} />
         </div>
       </DialogContent>
     </Dialog>

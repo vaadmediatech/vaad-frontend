@@ -41,7 +41,10 @@ const definitions = {
 } as const
 export type AttentionItemProps = { item: AttentionItemData }
 export function AttentionItem({ item }: AttentionItemProps) {
-  const definition = definitions[item.type]
+  const definition = Object.hasOwn(definitions, item.type)
+    ? definitions[item.type]
+    : undefined
+  if (!definition) return null
   const Icon = definition.icon
   return (
     <Item size="sm" role="listitem" render={<Link href={definition.href} />}>

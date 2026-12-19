@@ -154,11 +154,12 @@ export function ActivityHistory() {
                       ) : undefined,
                   }}
                 />
-                {query.data.foundItems.length > 0 && state.total > 0 && (
-                  <div className="mt-4">
-                    <DataTableFooter {...state} />
-                  </div>
-                )}
+                {(query.data?.foundItems?.length ?? 0) > 0 &&
+                  state.total > 0 && (
+                    <div className="mt-4">
+                      <DataTableFooter {...state} />
+                    </div>
+                  )}
               </>
             )}
           </TabsContent>
