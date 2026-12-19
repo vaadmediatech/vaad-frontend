@@ -3,16 +3,20 @@ import { createTableColumns } from "@vaad/ui/components/table-features"
 
 import { ActivityDetails } from "../components/activity-details"
 import type { Activity } from "../types"
+import { activityDateLabel, activityStatus } from "../utils/activity-display"
 
 const column = createTableColumns<Activity>()
 
 export const activityColumns = column.columns([
-  column.accessor("title", { header: "Activity" }),
+  column.accessor("title", {
+    header: "Activity",
+    cell: ({ getValue }) => getValue() || "Activity",
+  }),
   column.accessor("description", {
     header: "Description",
     cell: ({ row }) => (
       <div className="max-w-sm whitespace-normal">
-        <p>{row.original.description}</p>
+        <p>{row.original.description || "—"}</p>
         {row.original.subDescription && (
           <p className="mt-1 text-xs text-muted-foreground">
             {row.original.subDescription}
@@ -24,19 +28,15 @@ export const activityColumns = column.columns([
   column.accessor("createdAt", {
     header: "Date",
     cell: ({ getValue }) => (
-      <time dateTime={getValue()}>
-        {new Date(getValue()).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })}
+      <time dateTime={getValue() ?? undefined}>
+        {activityDateLabel(getValue())}
       </time>
     ),
   }),
   column.accessor("status", {
     header: "Status",
     cell: ({ getValue }) => (
-      <StatusBadge size="sm" status={getValue().toLowerCase()} />
+      <StatusBadge size="sm" status={activityStatus(getValue())} />
     ),
   }),
   column.display({

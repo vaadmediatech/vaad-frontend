@@ -18,7 +18,7 @@ import { DeploymentsSkeleton } from "./overview-skeletons"
 
 export function CampaignDeployments() {
   const query = useCampaignDeployments()
-  const items = query.data?.foundItems ?? []
+  const items = (query.data?.foundItems ?? []).filter(Boolean)
 
   return (
     <DashboardSection className="h-full">

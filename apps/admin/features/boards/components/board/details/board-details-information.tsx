@@ -4,6 +4,12 @@ import {
   DashboardSectionContent,
   DashboardSectionHeader,
 } from "@vaad/ui/components/dashboard"
+import {
+  DescriptionList,
+  DescriptionListItem,
+  DescriptionListTerm,
+  DescriptionListValue,
+} from "@vaad/ui/components/description-list"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 
 import type { Board } from "@/features/boards/types"
@@ -58,17 +64,14 @@ export function BoardDetailsInformation({
     <DashboardSection variant="outlined">
       <DashboardSectionHeader title={title} />
       <DashboardSectionContent>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <DescriptionList>
           {fields.map(([label, value]) => (
-            <div
-              key={label}
-              className="grid min-w-0 grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] gap-2 text-sm"
-            >
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 break-words">{value || "—"}</dd>
-            </div>
+            <DescriptionListItem key={label}>
+              <DescriptionListTerm>{label}</DescriptionListTerm>
+              <DescriptionListValue>{value || "—"}</DescriptionListValue>
+            </DescriptionListItem>
           ))}
-        </dl>
+        </DescriptionList>
       </DashboardSectionContent>
     </DashboardSection>
   )

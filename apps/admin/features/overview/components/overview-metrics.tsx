@@ -36,14 +36,16 @@ export function OverviewMetrics() {
               <MetricCard
                 key={key}
                 label={label}
-                changePercent={query.data[key].changePercent}
+                changePercent={query.data[key]?.changePercent ?? null}
                 value={
-                  key === "revenue"
-                    ? formatCurrency(query.data[key].value, {
-                        notation: "compact",
-                        maximumFractionDigits: 1,
-                      })
-                    : formatNumber(query.data[key].value)
+                  query.data[key]?.value == null
+                    ? "—"
+                    : key === "revenue"
+                      ? formatCurrency(query.data[key].value, {
+                          notation: "compact",
+                          maximumFractionDigits: 1,
+                        })
+                      : formatNumber(query.data[key].value)
                 }
               />
             ))}

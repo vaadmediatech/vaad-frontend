@@ -53,3 +53,26 @@ export type BoardAssets = {
 }
 
 export type DiscountOption = { _id: string; name: string; status: string }
+
+export type Discount = DiscountOption & {
+  type: "PERCENTAGE" | "FIXED"
+  value: number
+  startsAt: string
+  endsAt: string
+  durationDays: number
+  appliesToAllBoards: boolean
+  targets: { mediaType: string; productType: string }[]
+  createdAt: string
+  updatedAt: string
+}
+
+export type DiscountStatusFilter = "ACTIVE" | "INACTIVE" | "EXPIRED"
+export type DiscountParams = PaginationParams & {
+  search?: string
+  status?: DiscountStatusFilter
+}
+export type DiscountStats = Record<"total" | "active" | "expired", BoardMetric>
+export type DiscountBoard = Pick<
+  Board,
+  "_id" | "productType" | "mediaType" | "locationAddress" | "city" | "state"
+> & { updatedAt: string }

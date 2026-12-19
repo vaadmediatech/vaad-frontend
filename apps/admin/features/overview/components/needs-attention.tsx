@@ -34,16 +34,18 @@ export function NeedsAttention() {
           <AttentionSkeleton />
         ) : query.isError ? (
           <SectionError onRetry={() => void query.refetch()} />
-        ) : !query.data.items.length ? (
+        ) : !query.data?.items?.length ? (
           <EmptyState
             title="You’re all caught up!"
             description="There are no pending actions requiring your attention right now."
           />
         ) : (
           <ItemGroup>
-            {query.data.items.map((item) => (
-              <AttentionItem key={item.type} item={item} />
-            ))}
+            {query.data.items
+              .filter((item) => item && item.type)
+              .map((item) => (
+                <AttentionItem key={item.type} item={item} />
+              ))}
           </ItemGroup>
         )}
       </DashboardSectionContent>

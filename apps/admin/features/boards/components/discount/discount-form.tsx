@@ -7,29 +7,48 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { FormProvider, useForm } from "react-hook-form"
 
 import { useCreateDiscount } from "@/features/boards/hooks/mutations/use-create-discount"
+import { useUpdateDiscount } from "@/features/boards/hooks/mutations/use-discount-management"
 import {
   createDiscountSchema,
   type CreateDiscountValues,
   emptyDiscountValues,
   toCreateDiscountPayload,
 } from "@/features/boards/schemas/create-discount"
+import type { Discount } from "@/features/boards/types"
 
 import { DiscountFields } from "./discount-fields"
 
 export function DiscountForm({
   fromBoard = false,
+  discount,
   onCreated,
   onCancel,
 }: {
   fromBoard?: boolean
+  discount?: Discount
   onCreated: (id: string, name: string) => void
   onCancel: () => void
 }) {
   const form = useForm<CreateDiscountValues>({
     resolver: zodResolver(createDiscountSchema),
-    defaultValues: emptyDiscountValues(),
+    defaultValues: discount
+      ? {
+          name: discount.name,
+          duration: {
+            from: new Date(discount.startsAt),
+            to: new Date(discount.endsAt),
+          },
+          type: discount.type,
+          value: discount.value,
+          status: discount.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
+          appliesToAllBoards: discount.appliesToAllBoards,
+          targets: discount.targets ?? [],
+        }
+      : emptyDiscountValues(),
   })
-  const mutation = useCreateDiscount()
+  const create = useCreateDiscount()
+  const update = useUpdateDiscount()
+  const pending = create.isPending || update.isPending
   const submit = form.handleSubmit(async (values) => {
     if (!fromBoard && !values.appliesToAllBoards && !values.targets.length) {
       form.setError("targets", {
@@ -38,10 +57,11 @@ export function DiscountForm({
       return
     }
     try {
-      const discount = await mutation.mutateAsync(
-        toCreateDiscountPayload(values, fromBoard)
-      )
-      onCreated(discount._id, discount.name)
+      const payload = toCreateDiscountPayload(values, fromBoard)
+      const result = discount
+        ? await update.mutateAsync({ id: discount._id, payload })
+        : await create.mutateAsync(payload)
+      onCreated(result._id, result.name)
     } catch {
       // The API client reports the request error.
     }
@@ -63,17 +83,17 @@ export function DiscountForm({
           <Button
             type="button"
             variant={fromBoard ? "outline-primary" : "outline"}
-            disabled={mutation.isPending}
+            disabled={pending}
             onClick={onCancel}
           >
             Cancel
           </Button>
-          <LoadingButton
-            type="submit"
-            pending={mutation.isPending}
-            loadingText="Saving…"
-          >
-            {fromBoard ? "Save Discount" : "Save discount"}
+          <LoadingButton type="submit" pending={pending} loadingText="Saving…">
+            {discount
+              ? "Save changes"
+              : fromBoard
+                ? "Save Discount"
+                : "Save discount"}
           </LoadingButton>
         </div>
       </form>

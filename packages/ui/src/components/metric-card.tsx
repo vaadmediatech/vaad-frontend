@@ -53,7 +53,11 @@ export function MetricCardsSkeleton({ count = 4 }: { count?: number }) {
     <div
       role="status"
       aria-label="Loading metrics"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className={
+        count === 3
+          ? "grid gap-4 sm:grid-cols-3"
+          : "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      }
     >
       {Array.from({ length: count }, (_, index) => (
         <Stat key={index} aria-hidden="true">

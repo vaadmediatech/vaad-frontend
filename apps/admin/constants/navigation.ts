@@ -21,6 +21,9 @@ export const adminRoutes = {
   createBoard: "/board/create" as Route,
   boardDetails: (id: string) => `/board/${encodeURIComponent(id)}` as Route,
   boardDiscounts: "/board/discounts" as Route,
+  createDiscount: "/board/discounts/create" as Route,
+  discountDetails: (id: string) =>
+    `/board/discounts/${encodeURIComponent(id)}` as Route,
   bookings: "/bookings" as Route,
   revenue: "/transactions/revenue" as Route,
   expenses: "/transactions/expenses" as Route,

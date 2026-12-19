@@ -43,13 +43,13 @@ export type Activity = {
   id: string
   type: string
   category: ActivityCategory
-  title: string
-  description: string
+  title: string | null
+  description: string | null
   subDescription: string | null
-  status: string
+  status: string | null
   entityType: string
-  entityId: string
-  createdAt: string
+  entityId: string | null
+  createdAt: string | null
 }
 export type ActivityParams = PaginationParams & {
   category?: ActivityCategory
