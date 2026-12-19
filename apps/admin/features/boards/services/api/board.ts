@@ -12,8 +12,13 @@ import type {
 } from "../../types"
 import { boardEndpoints } from "../endpoints/board"
 
-export async function updateBoardStatus(id: string, status: BoardStatus) {
-  return (await apiClient.patch<Board>(boardEndpoints.board(id), { status })).data
+export type BoardStatusUpdate =
+  | { status: Exclude<BoardStatus, "available" | "unavailable"> }
+  | { availability: "NOW" }
+  | { availability: "LATER"; availableDate: string }
+
+export async function updateBoardStatus(id: string, update: BoardStatusUpdate) {
+  return (await apiClient.patch<Board>(boardEndpoints.board(id), update)).data
 }
 
 export async function getBoardStats() {
