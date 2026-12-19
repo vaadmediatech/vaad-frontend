@@ -1,8 +1,12 @@
 "use client"
 
+import { Button } from "@vaad/ui/components/button"
 import { createTableColumns } from "@vaad/ui/components/table-features"
+import { EyeIcon } from "lucide-react"
+import Link from "next/link"
 
-import { BoardDetails } from "../components/board/board-details"
+import { adminRoutes } from "@/constants/navigation"
+
 import { BoardStatusSelect } from "../components/board/board-status-select"
 import type { Board } from "../types"
 
@@ -30,6 +34,16 @@ export const boardColumns = column.columns([
   column.display({
     id: "action",
     header: "Action",
-    cell: ({ row }) => <BoardDetails board={row.original} />,
+    cell: ({ row }) => (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        nativeButton={false}
+        render={<Link href={adminRoutes.boardDetails(row.original._id)} />}
+        aria-label={`View ${row.original.productType}`}
+      >
+        <EyeIcon />
+      </Button>
+    ),
   }),
 ])
