@@ -18,8 +18,8 @@ import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
 import {
   NotificationProvider,
   useNotifications,
-} from "@vaad/ui/components/notification-provider"
-import { NotificationPopover } from "@vaad/ui/components/notification-views"
+} from "@vaad/ui/components/notification"
+import { NotificationPopover } from "@vaad/ui/components/notification"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
 import { SettingsIcon } from "lucide-react"

@@ -1,11 +1,11 @@
 "use client"
 
 import { buttonVariants } from "@vaad/ui/components/button"
-import { useNotifications } from "@vaad/ui/components/notification-provider"
+import { useNotifications } from "@vaad/ui/components/notification"
 import {
   type NotificationData,
   NotificationPage,
-} from "@vaad/ui/components/notification-views"
+} from "@vaad/ui/components/notification"
 import Link from "next/link"
 
 import { adminRoutes } from "@/constants/navigation"

@@ -5,14 +5,17 @@ import type { Route } from "next"
 import Link from "next/link"
 import { type ReactNode, useState } from "react"
 
-import { Button } from "./button"
-import { DashboardPageHeader } from "./dashboard/dashboard-page-header"
+import { Button } from "../button"
+import { DashboardPageHeader } from "../dashboard/dashboard-page-header"
 import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "./dashboard/dashboard-section"
-import { EmptyState } from "./empty-state"
+} from "../dashboard/dashboard-section"
+import { EmptyState } from "../empty-state"
+import { PopoverClose } from "../popover"
+import { ScrollArea } from "../scroll-area"
+import { SearchInput } from "../search-input"
 import {
   NotificationFilter,
   NotificationHeader,
@@ -21,9 +24,6 @@ import {
   NotificationTabs,
 } from "./notification-center"
 import { NotificationTray } from "./notification-tray"
-import { PopoverClose } from "./popover"
-import { ScrollArea } from "./scroll-area"
-import { SearchInput } from "./search-input"
 
 export type NotificationData = {
   id: string

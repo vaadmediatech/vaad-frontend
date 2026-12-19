@@ -5,9 +5,9 @@ import type { Route } from "next"
 import Link from "next/link"
 import { type ReactNode, useState } from "react"
 
-import { Button, buttonVariants } from "./button"
-import { Popover, PopoverContent, PopoverTrigger } from "./popover"
-import { StatusIndicator } from "./status-indicator"
+import { Button, buttonVariants } from "../button"
+import { Popover, PopoverContent, PopoverTrigger } from "../popover"
+import { StatusIndicator } from "../status-indicator"
 
 export type NotificationTrayProps<T extends string = string> = {
   hasUnread?: boolean

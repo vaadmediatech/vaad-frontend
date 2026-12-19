@@ -9,9 +9,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./select"
-import { StatusIndicator } from "./status-indicator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs"
+} from "../select"
+import { StatusIndicator } from "../status-indicator"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../tabs"
 
 export type NotificationItemProps = Omit<ComponentProps<"article">, "title"> & {
   title: ReactNode
