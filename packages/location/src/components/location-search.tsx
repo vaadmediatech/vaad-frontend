@@ -21,6 +21,8 @@ import { useId, useState } from "react"
 
 export type LocationSearchProps = {
   provider: LocationSearchProvider
+  initialAddress?: string
+  onQueryChange?: (text: string) => void
   value: LocationValue | null
   onChange: (value: LocationValue | null) => void
   id?: string
@@ -34,6 +36,8 @@ export type LocationSearchProps = {
 
 export function LocationSearch({
   provider,
+  initialAddress,
+  onQueryChange,
   value,
   onChange,
   id,
@@ -47,7 +51,10 @@ export function LocationSearch({
     text: string
     value: LocationValue | null
   } | null>(null)
-  const query = draft?.value === value ? draft.text : (value?.address ?? "")
+  const query =
+    draft?.value === value
+      ? draft.text
+      : (value?.address ?? initialAddress ?? "")
   const [open, setOpen] = useState(false)
   const statusId = useId()
   const helperId = useId()
@@ -92,6 +99,7 @@ export function LocationSearch({
           )
             return
           setDraft({ text, value: text === value?.address ? value : null })
+          onQueryChange?.(text)
           if (value && text !== value.address) onChange(null)
         }}
         onValueChange={(selected) => {

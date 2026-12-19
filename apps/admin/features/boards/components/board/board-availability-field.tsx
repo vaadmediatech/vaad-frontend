@@ -12,7 +12,8 @@ import { CalendarIcon, ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 
-import type { CreateBoardValues } from "../../schemas/create-board"
+import type { CreateBoardValues } from "@/features/boards/schemas/create-board"
+
 import { BoardAvailableDateCalendar } from "./board-available-date-picker"
 
 export function BoardAvailabilityField() {

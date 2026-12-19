@@ -9,6 +9,7 @@ import { z } from "zod"
 import { Button } from "./button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog"
 import { Field, FieldError, FieldLabel } from "./field"
+import { LoadingButton } from "./loading-button"
 import {
   Select,
   SelectContent,
@@ -252,7 +253,9 @@ function ConfirmDialogForm({
               )}
             />
           ))}
-        <FieldError>{form.formState.errors.root?.message}</FieldError>
+        <FieldError className="text-center">
+          {form.formState.errors.root?.message}
+        </FieldError>
         <div className="flex gap-3 border-t border-border pt-4">
           <Button
             type="button"
@@ -263,14 +266,14 @@ function ConfirmDialogForm({
           >
             {cancelLabel}
           </Button>
-          <Button
+          <LoadingButton
             type="submit"
             variant={destructive ? "destructive-solid" : "default"}
             className="flex-1"
-            disabled={pending}
+            pending={pending}
           >
             {confirmLabel}
-          </Button>
+          </LoadingButton>
         </div>
       </form>
     </DialogContent>

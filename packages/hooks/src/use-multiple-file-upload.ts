@@ -130,10 +130,22 @@ export function useMultipleFileUpload({
     update((current) => current.filter((file) => file.id !== id))
   }
 
-  function clear() {
+  function replaceUrls(urls: string[]) {
     controllers.current.forEach((controller) => controller.abort())
     controllers.current.clear()
-    update(() => [])
+    update(() =>
+      urls.map((url) => ({
+        id: `file-${++sequence.current}`,
+        source: url,
+        url,
+        status: "complete",
+        progress: 100,
+      }))
+    )
+  }
+
+  function clear() {
+    replaceUrls([])
   }
 
   return {
@@ -143,6 +155,7 @@ export function useMultipleFileUpload({
     cancel,
     remove,
     clear,
+    replaceUrls,
     cancelAll: () => [...controllers.current.keys()].forEach(cancel),
     isUploading: files.some((file) => file.status === "uploading"),
     hasUnresolvedFiles: files.some((file) => file.status !== "complete"),

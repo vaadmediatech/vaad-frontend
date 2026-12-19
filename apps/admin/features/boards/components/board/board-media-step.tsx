@@ -10,12 +10,14 @@ import { Textarea } from "@vaad/ui/components/textarea"
 import { useEffect, useState } from "react"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
-import type { CreateBoardValues } from "../../schemas/create-board"
+import type { CreateBoardValues } from "@/features/boards/schemas/create-board"
 
 export function BoardMediaStep({
   onBlockedChange,
+  preserveAssetsOnSwitch = false,
 }: {
   onBlockedChange: (blocked: boolean) => void
+  preserveAssetsOnSwitch?: boolean
 }) {
   const {
     control,
@@ -50,6 +52,11 @@ export function BoardMediaStep({
 
   function changeMode(next: "files" | "urls") {
     if (next === mode) return
+    if (preserveAssetsOnSwitch && !upload.hasUnresolvedFiles) {
+      upload.replaceUrls(photos)
+      setValue("mediaMode", next)
+      return
+    }
     if (photos.some(Boolean) || upload.files.length) setSwitchTo(next)
     else {
       upload.clear()
@@ -59,8 +66,11 @@ export function BoardMediaStep({
 
   function confirmSwitch() {
     if (!switchTo) return
-    upload.clear()
-    setValue("photos", [])
+    if (preserveAssetsOnSwitch) upload.replaceUrls(photos)
+    else {
+      upload.clear()
+      setValue("photos", [])
+    }
     setValue("mediaMode", switchTo)
     setSwitchTo(null)
   }
@@ -131,7 +141,11 @@ export function BoardMediaStep({
         open={switchTo !== null}
         onOpenChange={(open) => !open && setSwitchTo(null)}
         title="Switch media method?"
-        description="Your current media selection will be removed."
+        description={
+          preserveAssetsOnSwitch
+            ? "Unfinished uploads will be removed."
+            : "Your current media selection will be removed."
+        }
         confirmLabel="Switch method"
         onConfirm={confirmSwitch}
       />

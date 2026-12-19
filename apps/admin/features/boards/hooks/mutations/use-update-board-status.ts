@@ -3,12 +3,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { PaginatedResponse } from "@vaad/types"
 
-import { boardsKeys } from "../../constants/queries"
+import { boardsKeys } from "@/features/boards/constants/queries"
 import {
   type BoardStatusUpdate,
   updateBoardStatus,
-} from "../../services/api/board"
-import type { Board } from "../../types"
+} from "@/features/boards/services/api/board"
+import type { Board } from "@/features/boards/types"
 
 export function useUpdateBoardStatus(id: string) {
   const client = useQueryClient()

@@ -12,8 +12,9 @@ import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 
-import { useUpdateBoardStatus } from "../../hooks/mutations/use-update-board-status"
-import type { Board, BoardStatus } from "../../types"
+import { useUpdateBoardStatus } from "@/features/boards/hooks/mutations/use-update-board-status"
+import type { Board, BoardStatus } from "@/features/boards/types"
+
 import { BoardUnavailableDialog } from "./board-unavailable-dialog"
 
 const statuses: { value: BoardStatus; label: string }[] = [

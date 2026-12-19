@@ -16,20 +16,20 @@ import { useEffect, useState } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 
 import { adminRoutes } from "@/constants/navigation"
-import { locationSearchProvider } from "@/features/location/provider"
-import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
-import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
-
-import { useCreateBoard } from "../../hooks/mutations/use-create-board"
-import { useBoardAssets } from "../../hooks/queries/use-board-options"
-import { useBoardDraft } from "../../hooks/use-board-draft"
+import { useCreateBoard } from "@/features/boards/hooks/mutations/use-create-board"
+import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
+import { useBoardDraft } from "@/features/boards/hooks/use-board-draft"
 import {
   boardDetailsFields,
   createBoardSchema,
   type CreateBoardValues,
   emptyBoardValues,
   toCreateBoardPayload,
-} from "../../schemas/create-board"
+} from "@/features/boards/schemas/create-board"
+import { locationSearchProvider } from "@/features/location/provider"
+import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
+import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
+
 import { BoardDetailsStep } from "./board-details-step"
 import { BoardDraftAction } from "./board-draft-action"
 import { BoardFormActions } from "./board-form-actions"

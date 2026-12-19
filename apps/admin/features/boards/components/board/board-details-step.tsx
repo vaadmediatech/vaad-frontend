@@ -12,18 +12,22 @@ import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { SectionError } from "@vaad/ui/components/section-error"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
+import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
+import type { CreateBoardValues } from "@/features/boards/schemas/create-board"
 import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
 
-import { useBoardAssets } from "../../hooks/queries/use-board-options"
-import type { CreateBoardValues } from "../../schemas/create-board"
 import { DiscountPicker } from "../discount/discount-picker"
 import { BoardAvailabilityField } from "./board-availability-field"
 import { BoardFormLoading } from "./board-form-loading"
 
 export function BoardDetailsStep({
   locationProvider,
+  currentPartnerId,
+  currentAddress,
 }: {
   locationProvider: LocationSearchProvider
+  currentPartnerId?: string
+  currentAddress?: string
 }) {
   const {
     control,
@@ -97,6 +101,11 @@ export function BoardDetailsStep({
               <SearchableSelect
                 id={id}
                 value={field.value}
+                selectedOption={
+                  currentPartnerId
+                    ? { value: currentPartnerId, label: currentPartnerId }
+                    : undefined
+                }
                 onChange={field.onChange}
                 placeholder="Select media partner"
                 searchPlaceholder="Search media partners"
@@ -165,6 +174,13 @@ export function BoardDetailsStep({
                 provider={locationProvider}
                 value={field.value}
                 placeholder="Search address"
+                initialAddress={currentAddress}
+                onQueryChange={
+                  currentAddress
+                    ? () =>
+                        setValue("locationAddress", "", { shouldDirty: true })
+                    : undefined
+                }
                 onChange={(location) => {
                   field.onChange(location)
                   setValue("locationAddress", location?.address ?? "", {

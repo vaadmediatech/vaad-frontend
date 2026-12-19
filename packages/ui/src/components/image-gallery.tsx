@@ -85,7 +85,7 @@ export function ImageGalleryGrid({
   return (
     <div
       className={cn(
-        "grid gap-2 rounded-xl border border-border bg-muted/30 p-2",
+        "grid gap-2 rounded-xl border border-(--color-divider) bg-muted/30 p-2",
         images.length === 2 && "grid-cols-2",
         className
       )}

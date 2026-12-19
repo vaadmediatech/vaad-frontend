@@ -1,15 +1,16 @@
 import type { PaginatedResponse } from "@vaad/types"
 
-import { apiClient } from "@/lib/api"
-
-import type { toCreateBoardPayload } from "../../schemas/create-board"
+import type { toCreateBoardPayload } from "@/features/boards/schemas/create-board"
+import type { BoardEditPayload } from "@/features/boards/schemas/edit-board"
 import type {
   Board,
   BoardAssets,
   BoardParams,
   BoardStats,
   BoardStatus,
-} from "../../types"
+} from "@/features/boards/types"
+import { apiClient } from "@/lib/api"
+
 import { boardEndpoints } from "../endpoints/board"
 
 export type BoardStatusUpdate =
@@ -45,4 +46,16 @@ export async function createBoard(
   payload: ReturnType<typeof toCreateBoardPayload>
 ) {
   return (await apiClient.post<Board>(boardEndpoints.create, payload)).data
+}
+
+export async function editBoard(id: string, update: BoardEditPayload) {
+  return (await apiClient.patch<Board>(boardEndpoints.board(id), update)).data
+}
+
+export async function deleteBoard(id: string) {
+  const { data } = await apiClient.delete<{ id: string; deleted: boolean }>(
+    boardEndpoints.board(id)
+  )
+  if (!data.deleted) throw new Error("The board could not be deleted.")
+  return data
 }

@@ -25,9 +25,8 @@ import {
 } from "nuqs"
 
 import { adminRoutes } from "@/constants/navigation"
-
-import { boardColumns } from "../../columns/board-columns"
-import { useBoards } from "../../hooks/queries/use-boards"
+import { boardColumns } from "@/features/boards/columns/board-columns"
+import { useBoards } from "@/features/boards/hooks/queries/use-boards"
 
 const parsers = {
   boardPage: parseAsInteger.withDefault(1),
