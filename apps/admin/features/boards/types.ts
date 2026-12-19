@@ -48,15 +48,4 @@ export type BoardAssets = {
   illumination: string[]
 }
 
-export type PartnerOption = {
-  _id: string
-  email: string
-  fullName: string
-  businessName: string
-  status: string
-  verificationStatus?: string
-}
-
 export type DiscountOption = { _id: string; name: string; status: string }
-
-export type PartnerDetails = PartnerOption & { partnerId: string }

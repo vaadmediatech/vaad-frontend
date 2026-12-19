@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { PaginatedResponse } from "@vaad/types"
 
 import { boardsKeys } from "../../constants/queries"
-import { updateBoardStatus } from "../../services/api"
+import { updateBoardStatus } from "../../services/api/board"
 import type { Board, BoardStatus } from "../../types"
 
 export function useUpdateBoardStatus(id: string) {

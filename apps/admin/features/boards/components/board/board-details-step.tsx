@@ -2,19 +2,14 @@
 
 import { LocationSearch } from "@vaad/location/components/location-search"
 import type { LocationSearchProvider } from "@vaad/location/schemas"
-import {
-  FormField,
-  NumberField,
-  SelectField,
-} from "@vaad/ui/components/form-field"
+import { FormField, NumberField, SelectField } from "@vaad/ui/components/form-field"
 import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { SectionError } from "@vaad/ui/components/section-error"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
-import {
-  useBoardAssets,
-  usePartnerOptions,
-} from "../../hooks/queries/use-board-options"
+import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
+
+import { useBoardAssets } from "../../hooks/queries/use-board-options"
 import type { CreateBoardValues } from "../../schemas/create-board"
 import { DiscountPicker } from "../discount/discount-picker"
 import { BoardAvailabilityField } from "./board-availability-field"
@@ -71,18 +66,8 @@ export function BoardDetailsStep({
           error={errors[name]?.message}
           onChange={(value) => {
             field.onChange(value)
-            if (
-              name === "mediaType" &&
-              !options.mediaAndProductsTypes[value]?.includes(
-                getValues("productType")
-              )
-            )
-              setValue("productType", "")
-            if (
-              name === "state" &&
-              !options.statesAndCites[value]?.includes(getValues("city"))
-            )
-              setValue("city", "")
+            if (name === "mediaType" && !options.mediaAndProductsTypes[value]?.includes(getValues("productType"))) setValue("productType", "")
+            if (name === "state" && !options.statesAndCites[value]?.includes(getValues("city"))) setValue("city", "")
           }}
         />
       )}

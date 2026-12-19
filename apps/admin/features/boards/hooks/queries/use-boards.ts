@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { boardsKeys } from "../../constants/queries"
-import { getBoards, getBoardStats } from "../../services/api"
+import { getBoard, getBoards, getBoardStats } from "../../services/api/board"
 import type { BoardParams } from "../../types"
 
 export function useBoards(params: BoardParams) {
@@ -15,4 +15,12 @@ export function useBoards(params: BoardParams) {
 
 export function useBoardStats() {
   return useQuery({ queryKey: boardsKeys.stats, queryFn: getBoardStats })
+}
+
+export function useBoardDetails(id: string) {
+  return useQuery({
+    queryKey: boardsKeys.detail(id),
+    queryFn: () => getBoard(id),
+    enabled: !!id,
+  })
 }
