@@ -17,19 +17,23 @@ import { TableSkeleton } from "@vaad/ui/components/table-skeleton"
 import { useDebouncedSearch } from "@vaad/ui/hooks/use-debounced-search"
 import { PlusIcon } from "lucide-react"
 import Link from "next/link"
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from "nuqs"
 
 import { adminRoutes } from "@/constants/navigation"
 
 import { boardColumns } from "../../columns/board-columns"
 import { useBoards } from "../../hooks/queries/use-boards"
-import type { BoardAvailability } from "../../types"
 
 const parsers = {
   boardPage: parseAsInteger.withDefault(1),
   boardLimit: parseAsInteger.withDefault(10),
   boardSearch: parseAsString.withDefault(""),
-  boardAvailability: parseAsString.withDefault(""),
+  boardAvailability: parseAsStringLiteral(["available", "unavailable"]),
 }
 
 // TODO: Add board type options from the board creation flow's shared assets.
@@ -37,6 +41,7 @@ const filters = [
   {
     id: "boardAvailability",
     label: "Availability",
+    allLabel: "All availability",
     options: [
       { value: "available", label: "Available" },
       { value: "unavailable", label: "Unavailable" },
@@ -53,7 +58,7 @@ export function BoardsTable() {
     limit: values.boardLimit > 0 ? values.boardLimit : 10,
     locationAddress: search || undefined,
     availability: values.boardAvailability
-      ? [values.boardAvailability as BoardAvailability]
+      ? [values.boardAvailability]
       : undefined,
   })
   const table = useDataTable({
