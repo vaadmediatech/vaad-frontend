@@ -31,6 +31,7 @@ import {
   toCreateBoardPayload,
 } from "../../schemas/create-board"
 import { BoardDetailsStep } from "./board-details-step"
+import { BoardDraftAction } from "./board-draft-action"
 import { BoardFormActions } from "./board-form-actions"
 import { BoardFormLoading } from "./board-form-loading"
 import { BoardMediaStep } from "./board-media-step"
@@ -141,7 +142,28 @@ function BoardForm({ userId }: { userId: string }) {
         variant="outlined"
         className={step === "media" ? "mx-auto w-full max-w-xl" : undefined}
       >
-        <DashboardSectionHeader title="Add new board" />
+        <DashboardSectionHeader
+          title="Add new board"
+          action={
+            draft.ready && !detailsUnavailable ? (
+              <BoardDraftAction
+                hasDraft={draft.hasDraft}
+                isSyncing={draft.isSyncing}
+                disabled={
+                  !draft.ready ||
+                  mutation.isPending ||
+                  form.formState.isSubmitting
+                }
+                onClear={() => {
+                  draft.discard()
+                  setMediaBlocked(false)
+                  if (step !== "details")
+                    void setStep("details", { history: "replace" })
+                }}
+              />
+            ) : null
+          }
+        />
         <DashboardSectionContent>
           {!draft.ready ? (
             <BoardFormLoading />
