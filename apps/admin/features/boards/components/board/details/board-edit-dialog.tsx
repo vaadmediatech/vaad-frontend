@@ -11,6 +11,7 @@ import {
 } from "@vaad/ui/components/dialog"
 import { FieldError } from "@vaad/ui/components/field"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
+import { ScrollIndicator } from "@vaad/ui/components/scroll-indicator"
 import {
   Tabs,
   TabsContent,
@@ -147,10 +148,7 @@ function BoardEditForm({
   }
 
   return (
-    <DialogContent
-      variant="form"
-      className="min-h-[min(720px,90dvh)] grid-rows-[auto_1fr] sm:max-w-[810px]"
-    >
+    <DialogContent variant="form" size="large" className="grid-rows-[auto_1fr]">
       <DialogHeader>
         <DialogTitle>Edit Details</DialogTitle>
         <DialogDescription className="sr-only">
@@ -181,22 +179,25 @@ function BoardEditForm({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="information" keepMounted>
-              <div className="max-h-[70dvh] overflow-y-auto p-1">
+              <ScrollIndicator
+                label="Board information"
+                className="max-h-[70dvh]"
+              >
                 <BoardDetailsStep
                   locationProvider={locationSearchProvider}
                   currentPartnerId={board.partnerId}
                   currentAddress={board.locationAddress}
                 />
-              </div>
+              </ScrollIndicator>
             </TabsContent>
             <TabsContent value="assets" keepMounted>
-              <div className="max-h-[70dvh] overflow-y-auto p-1">
+              <ScrollIndicator label="Board assets" className="max-h-[70dvh]">
                 <BoardMediaStep
                   onBlockedChange={setMediaBlocked}
                   preserveAssetsOnSwitch
                 />
                 <FieldError errors={[errors.photos, errors.description]} />
-              </div>
+              </ScrollIndicator>
             </TabsContent>
           </Tabs>
           <div className="mt-auto flex justify-end gap-2 border-t pt-4">

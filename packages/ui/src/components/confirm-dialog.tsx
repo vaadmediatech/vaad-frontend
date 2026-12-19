@@ -168,7 +168,7 @@ function ConfirmDialogForm({
               {icon}
             </div>
           )}
-          <DialogDescription className="text-foreground">
+          <DialogDescription className="mx-auto max-w-[22rem] text-foreground">
             {description}
           </DialogDescription>
         </div>

@@ -12,6 +12,7 @@ import {
 } from "@vaad/ui/components/dialog"
 import { FieldError } from "@vaad/ui/components/field"
 import { FormField } from "@vaad/ui/components/form-field"
+import { ScrollIndicator } from "@vaad/ui/components/scroll-indicator"
 import { Textarea } from "@vaad/ui/components/textarea"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -76,7 +77,7 @@ function BoardReviewForm({
   })
 
   return (
-    <DialogContent variant="form" className="sm:max-w-[810px]">
+    <DialogContent variant="form" size="large">
       <div className="border-b pb-4">
         <DialogHeader>
           <DialogTitle>Review Details</DialogTitle>
@@ -89,64 +90,66 @@ function BoardReviewForm({
         className="space-y-4"
         onSubmit={form.handleSubmit(() => setSubmissionUnavailable(true))}
       >
-        <div className="max-h-[70dvh] space-y-4 overflow-y-auto p-1">
-          <BoardDetailsAssets
-            photos={board.photos ?? []}
-            name={board.productType}
-          />
-          <BoardDetailsInformation board={board} title="Billboard Summary" />
-          <Controller
-            control={form.control}
-            name="action"
-            render={({ field, fieldState }) => (
-              <div
-                className="space-y-2"
-                role="group"
-                aria-label="Review action"
-              >
-                {reviewActions.map(({ value, label }) => (
-                  <label
-                    key={value}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-(--color-divider) p-3 text-sm"
-                  >
-                    <Checkbox
-                      checked={field.value === value}
-                      onCheckedChange={(checked) =>
-                        field.onChange(checked ? value : null)
-                      }
-                    />
-                    {label}
-                  </label>
-                ))}
-                {fieldState.error && (
-                  <FieldError>{fieldState.error.message}</FieldError>
-                )}
-              </div>
-            )}
-          />
-          <div className="rounded-lg border border-(--color-divider) p-4">
+        <ScrollIndicator label="Review details" className="max-h-[70dvh]">
+          <div className="space-y-4">
+            <BoardDetailsAssets
+              photos={board.photos ?? []}
+              name={board.productType}
+            />
+            <BoardDetailsInformation board={board} title="Billboard Summary" />
             <Controller
               control={form.control}
-              name="note"
-              render={({ field }) => (
-                <FormField label="Note">
-                  {(id) => (
-                    <Textarea
-                      id={id}
-                      {...field}
-                      placeholder="Leave a message"
-                    />
+              name="action"
+              render={({ field, fieldState }) => (
+                <div
+                  className="space-y-2"
+                  role="group"
+                  aria-label="Review action"
+                >
+                  {reviewActions.map(({ value, label }) => (
+                    <label
+                      key={value}
+                      className="flex cursor-pointer items-center gap-3 rounded-lg border border-(--color-divider) p-3 text-sm"
+                    >
+                      <Checkbox
+                        checked={field.value === value}
+                        onCheckedChange={(checked) =>
+                          field.onChange(checked ? value : null)
+                        }
+                      />
+                      {label}
+                    </label>
+                  ))}
+                  {fieldState.error && (
+                    <FieldError>{fieldState.error.message}</FieldError>
                   )}
-                </FormField>
+                </div>
               )}
             />
+            <div className="rounded-lg border border-(--color-divider) p-4">
+              <Controller
+                control={form.control}
+                name="note"
+                render={({ field }) => (
+                  <FormField label="Note">
+                    {(id) => (
+                      <Textarea
+                        id={id}
+                        {...field}
+                        placeholder="Leave a message"
+                      />
+                    )}
+                  </FormField>
+                )}
+              />
+            </div>
+            {submissionUnavailable && (
+              <FieldError>
+                Review submission is awaiting backend integration.
+              </FieldError>
+            )}
           </div>
-          {submissionUnavailable && (
-            <FieldError>
-              Review submission is awaiting backend integration.
-            </FieldError>
-          )}
-        </div>
+        </ScrollIndicator>
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel

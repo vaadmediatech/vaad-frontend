@@ -22,11 +22,7 @@ export function BoardDeleteDialog({
       onOpenChange={onOpenChange}
       title="Delete Board"
       icon={<Trash2Icon />}
-      description={
-        <span className="mx-auto block max-w-[22rem]">
-          {`Are you sure you want to delete ${board.productType}? This will permanently remove ${board.productType} and all its uploaded assets.`}
-        </span>
-      }
+      description={`Are you sure you want to delete ${board.productType}? This will permanently remove ${board.productType} and all its uploaded assets.`}
       confirmLabel="Delete"
       onConfirm={async () => {
         await mutation.mutateAsync()
