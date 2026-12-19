@@ -11,8 +11,8 @@ import {
 import { Input } from "@vaad/ui/components/input"
 import { Controller, useFormContext } from "react-hook-form"
 
-import { useBoardAssets } from "../../hooks/queries/use-board-options"
-import type { CreateDiscountValues } from "../../schemas/create-discount"
+import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
+import type { CreateDiscountValues } from "@/features/boards/schemas/create-discount"
 
 export function DiscountFields({ showTargets }: { showTargets: boolean }) {
   const {

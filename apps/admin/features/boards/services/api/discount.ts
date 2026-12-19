@@ -1,7 +1,7 @@
+import type { toCreateDiscountPayload } from "@/features/boards/schemas/create-discount"
+import type { DiscountOption } from "@/features/boards/types"
 import { apiClient } from "@/lib/api"
 
-import type { toCreateDiscountPayload } from "../../schemas/create-discount"
-import type { DiscountOption } from "../../types"
 import { discountEndpoints } from "../endpoints/discount"
 
 export async function getDiscountOptions() {

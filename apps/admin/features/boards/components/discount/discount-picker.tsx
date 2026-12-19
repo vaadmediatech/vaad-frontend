@@ -13,7 +13,8 @@ import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
-import { useDiscountOptions } from "../../hooks/queries/use-board-options"
+import { useDiscountOptions } from "@/features/boards/hooks/queries/use-board-options"
+
 import { DiscountForm } from "./discount-form"
 
 export function DiscountPicker({

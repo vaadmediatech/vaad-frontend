@@ -11,7 +11,7 @@ import {
 } from "@vaad/ui/components/metric-card"
 import { SectionError } from "@vaad/ui/components/section-error"
 
-import { useBoardStats } from "../../hooks/queries/use-boards"
+import { useBoardStats } from "@/features/boards/hooks/queries/use-boards"
 
 export function BoardMetrics() {
   const query = useBoardStats()

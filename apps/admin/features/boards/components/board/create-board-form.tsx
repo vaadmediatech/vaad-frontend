@@ -16,21 +16,22 @@ import { useEffect, useState } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 
 import { adminRoutes } from "@/constants/navigation"
-import { locationSearchProvider } from "@/features/location/provider"
-import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
-import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
-
-import { useCreateBoard } from "../../hooks/mutations/use-create-board"
-import { useBoardAssets } from "../../hooks/queries/use-board-options"
-import { useBoardDraft } from "../../hooks/use-board-draft"
+import { useCreateBoard } from "@/features/boards/hooks/mutations/use-create-board"
+import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
+import { useBoardDraft } from "@/features/boards/hooks/use-board-draft"
 import {
   boardDetailsFields,
   createBoardSchema,
   type CreateBoardValues,
   emptyBoardValues,
   toCreateBoardPayload,
-} from "../../schemas/create-board"
+} from "@/features/boards/schemas/create-board"
+import { locationSearchProvider } from "@/features/location/provider"
+import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
+import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
+
 import { BoardDetailsStep } from "./board-details-step"
+import { BoardDraftAction } from "./board-draft-action"
 import { BoardFormActions } from "./board-form-actions"
 import { BoardFormLoading } from "./board-form-loading"
 import { BoardMediaStep } from "./board-media-step"
@@ -141,7 +142,28 @@ function BoardForm({ userId }: { userId: string }) {
         variant="outlined"
         className={step === "media" ? "mx-auto w-full max-w-xl" : undefined}
       >
-        <DashboardSectionHeader title="Add new board" />
+        <DashboardSectionHeader
+          title="Add new board"
+          action={
+            draft.ready && !detailsUnavailable ? (
+              <BoardDraftAction
+                hasDraft={draft.hasDraft}
+                isSyncing={draft.isSyncing}
+                disabled={
+                  !draft.ready ||
+                  mutation.isPending ||
+                  form.formState.isSubmitting
+                }
+                onClear={() => {
+                  draft.discard()
+                  setMediaBlocked(false)
+                  if (step !== "details")
+                    void setStep("details", { history: "replace" })
+                }}
+              />
+            ) : null
+          }
+        />
         <DashboardSectionContent>
           {!draft.ready ? (
             <BoardFormLoading />

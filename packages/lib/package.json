@@ -12,10 +12,13 @@
     "./clipboard": "./src/clipboard.ts"
   },
   "devDependencies": {
-    "typescript": "catalog:",
-    "eslint": "catalog:",
     "@types/node": "catalog:",
     "@vaad/eslint-config": "workspace:*",
-    "@vaad/typescript-config": "workspace:*"
+    "@vaad/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0"
   }
 }

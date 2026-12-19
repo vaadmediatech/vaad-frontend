@@ -2,23 +2,32 @@
 
 import { LocationSearch } from "@vaad/location/components/location-search"
 import type { LocationSearchProvider } from "@vaad/location/schemas"
-import { FormField, NumberField } from "@vaad/ui/components/form-field"
+import { AmountInput } from "@vaad/ui/components/amount-input"
+import {
+  FormField,
+  NumberField,
+  SelectField,
+} from "@vaad/ui/components/form-field"
 import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { SectionError } from "@vaad/ui/components/section-error"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
+import { useBoardAssets } from "@/features/boards/hooks/queries/use-board-options"
+import type { CreateBoardValues } from "@/features/boards/schemas/create-board"
 import { usePartnerOptions } from "@/features/media-partners/hooks/queries/use-partner-options"
 
-import { useBoardAssets } from "../../hooks/queries/use-board-options"
-import type { CreateBoardValues } from "../../schemas/create-board"
 import { DiscountPicker } from "../discount/discount-picker"
 import { BoardAvailabilityField } from "./board-availability-field"
 import { BoardFormLoading } from "./board-form-loading"
 
 export function BoardDetailsStep({
   locationProvider,
+  currentPartnerId,
+  currentAddress,
 }: {
   locationProvider: LocationSearchProvider
+  currentPartnerId?: string
+  currentAddress?: string
 }) {
   const {
     control,
@@ -43,13 +52,7 @@ export function BoardDetailsStep({
   const options = assets.data
   const select = (
     name:
-      | "mediaType"
-      | "productType"
-      | "landmark"
-      | "illumination"
-      | "format"
-      | "city"
-      | "state",
+      "mediaType" | "productType" | "landmark" | "format" | "city" | "state",
     label: string,
     items: string[],
     hint?: string
@@ -98,6 +101,11 @@ export function BoardDetailsStep({
               <SearchableSelect
                 id={id}
                 value={field.value}
+                selectedOption={
+                  currentPartnerId
+                    ? { value: currentPartnerId, label: currentPartnerId }
+                    : undefined
+                }
                 onChange={field.onChange}
                 placeholder="Select media partner"
                 searchPlaceholder="Search media partners"
@@ -126,14 +134,19 @@ export function BoardDetailsStep({
         control={control}
         name="price"
         render={({ field }) => (
-          <NumberField
-            label="Price"
-            value={field.value}
-            onChange={field.onChange}
-            error={errors.price?.message}
-            prefix="₦"
-            suffix="/month"
-          />
+          <FormField label="Price" error={errors.price?.message}>
+            {(id) => (
+              <AmountInput
+                id={id}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                invalid={!!errors.price}
+                prefix="₦"
+                suffix="/month"
+              />
+            )}
+          </FormField>
         )}
       />
       <Controller
@@ -161,6 +174,13 @@ export function BoardDetailsStep({
                 provider={locationProvider}
                 value={field.value}
                 placeholder="Search address"
+                initialAddress={currentAddress}
+                onQueryChange={
+                  currentAddress
+                    ? () =>
+                        setValue("locationAddress", "", { shouldDirty: true })
+                    : undefined
+                }
                 onChange={(location) => {
                   field.onChange(location)
                   setValue("locationAddress", location?.address ?? "", {
@@ -173,12 +193,21 @@ export function BoardDetailsStep({
         )}
       />
       {select("landmark", "Landmark", options.landmarks)}
-      {select(
-        "illumination",
-        "Illumination",
-        options.illumination,
-        "Select Yes if the billboard has lighting that illuminates it at night. Select No if it has no lighting."
-      )}
+      <Controller
+        control={control}
+        name="illumination"
+        render={({ field }) => (
+          <SelectField
+            label="Illumination"
+            value={field.value}
+            onChange={field.onChange}
+            options={stringOptions(options.illumination)}
+            placeholder="Select illumination"
+            hint="Select Yes if the billboard has lighting that illuminates it at night."
+            error={errors.illumination?.message}
+          />
+        )}
+      />
       {select("format", "Format", options.format)}
       {select("state", "State", Object.keys(options.statesAndCites))}
       <Controller

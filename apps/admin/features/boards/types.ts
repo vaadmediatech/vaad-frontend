@@ -20,6 +20,10 @@ export type Board = {
   partnerId: string
   productType: string
   mediaType: string
+  format?: string
+  illumination?: string
+  description?: string
+  discountId?: string | null
   locationAddress: string
   city: string
   state: string

@@ -620,6 +620,10 @@ importers:
         version: 5.9.3
 
   packages/lib:
+    dependencies:
+      date-fns:
+        specifier: ^4.4.0
+        version: 4.4.0
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

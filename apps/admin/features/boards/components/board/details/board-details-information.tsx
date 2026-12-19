@@ -1,0 +1,75 @@
+import { daysUntilDate, formatNumber } from "@vaad/lib"
+import {
+  DashboardSection,
+  DashboardSectionContent,
+  DashboardSectionHeader,
+} from "@vaad/ui/components/dashboard"
+import { StatusBadge } from "@vaad/ui/components/status-badge"
+
+import type { Board } from "@/features/boards/types"
+
+function BoardAvailability({ board }: { board: Board }) {
+  const status = board.status?.toLowerCase() ?? ""
+  const days = daysUntilDate(board.availableDate)
+  const scheduled =
+    (status === "available" || status === "unavailable") &&
+    days !== null &&
+    days > 0
+
+  if (scheduled)
+    return (
+      <span className="text-sm font-medium text-primary">
+        Available in {days} {days === 1 ? "day" : "days"}
+      </span>
+    )
+
+  return (
+    <StatusBadge
+      appearance="text"
+      status={status}
+      definitions={
+        status === "available"
+          ? { available: { label: "Available", tone: "success" } }
+          : undefined
+      }
+    />
+  )
+}
+
+export function BoardDetailsInformation({
+  board,
+  title = "Billboard Information",
+}: {
+  board: Board
+  title?: string
+}) {
+  const fields = [
+    ["Product Name", board.productType],
+    ["Size", `${board.width}x${board.height} ${board.dimension}`],
+    ["Media Type", board.mediaType],
+    ["Format", board.format],
+    ["Location", board.locationAddress],
+    ["Price", `₦${formatNumber(board.price)} / Month`],
+    ["Availability", <BoardAvailability key="availability" board={board} />],
+    ["Media Partner ID", board.partnerId],
+  ] as const
+
+  return (
+    <DashboardSection variant="outlined">
+      <DashboardSectionHeader title={title} />
+      <DashboardSectionContent>
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          {fields.map(([label, value]) => (
+            <div
+              key={label}
+              className="grid min-w-0 grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] gap-2 text-sm"
+            >
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 break-words">{value || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      </DashboardSectionContent>
+    </DashboardSection>
+  )
+}

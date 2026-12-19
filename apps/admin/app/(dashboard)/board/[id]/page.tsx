@@ -1,4 +1,4 @@
-import { BoardDetailsPage } from "@/features/boards/components/board/board-details"
+import { BoardDetailsPage } from "@/features/boards/components/board/details/board-details"
 
 export default async function Page({
   params,

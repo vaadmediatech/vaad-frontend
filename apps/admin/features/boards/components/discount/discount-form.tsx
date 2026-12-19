@@ -6,13 +6,14 @@ import { FieldError } from "@vaad/ui/components/field"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { FormProvider, useForm } from "react-hook-form"
 
-import { useCreateDiscount } from "../../hooks/mutations/use-create-discount"
+import { useCreateDiscount } from "@/features/boards/hooks/mutations/use-create-discount"
 import {
   createDiscountSchema,
   type CreateDiscountValues,
   emptyDiscountValues,
   toCreateDiscountPayload,
-} from "../../schemas/create-discount"
+} from "@/features/boards/schemas/create-discount"
+
 import { DiscountFields } from "./discount-fields"
 
 export function DiscountForm({
