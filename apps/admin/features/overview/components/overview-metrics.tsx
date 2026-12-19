@@ -4,7 +4,7 @@ import { formatCurrency, formatNumber } from "@vaad/lib"
 import {
   DashboardSection,
   DashboardSectionContent,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import {
   MetricCard,
   MetricCardsSkeleton,

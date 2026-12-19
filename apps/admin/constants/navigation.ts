@@ -1,4 +1,4 @@
-import type { DashboardNavigationItem } from "@vaad/ui/components/dashboard-navigation"
+import type { DashboardNavigationItem } from "@vaad/ui/components/dashboard"
 import {
   BellDotIcon,
   ClipboardIcon,

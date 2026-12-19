@@ -4,12 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { useSession } from "@vaad/auth/client"
 import { useMultiStepForm } from "@vaad/hooks/use-multi-step-form"
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard-page-header"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import { StepTransition } from "@vaad/ui/components/step-transition"
 import { useRouter } from "next/navigation"
 import { parseAsStringLiteral, useQueryState } from "nuqs"

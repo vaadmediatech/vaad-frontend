@@ -5,7 +5,7 @@ import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard-section"
+} from "@vaad/ui/components/dashboard"
 import {
   DataTableBody,
   DataTableFooter,

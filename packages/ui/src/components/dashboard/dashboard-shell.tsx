@@ -1,8 +1,9 @@
 "use client"
 
+import { cn } from "cn"
 import type { ComponentProps, ReactNode } from "react"
 
-import { SidebarInset, SidebarProvider } from "./sidebar"
+import { SidebarInset, SidebarProvider } from "../sidebar"
 
 export type DashboardShellProps = Omit<
   ComponentProps<typeof SidebarProvider>,
@@ -31,5 +32,25 @@ export function DashboardShell({
         {children}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+export type DashboardContentProps = ComponentProps<"div">
+
+/** Provides the shared page spacing and skip-link target inside the dashboard. */
+export function DashboardContent({
+  className,
+  ...props
+}: DashboardContentProps) {
+  return (
+    <div
+      id="dashboard-content"
+      tabIndex={-1}
+      className={cn(
+        "flex w-full max-w-full min-w-0 flex-1 flex-col gap-6 p-4 outline-none md:p-6",
+        className
+      )}
+      {...props}
+    />
   )
 }

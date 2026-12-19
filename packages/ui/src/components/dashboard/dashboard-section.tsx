@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import type { ComponentProps, ReactNode } from "react"
 
-import { Card, CardAction, CardContent, CardHeader } from "./card"
+import { Card, CardAction, CardContent, CardHeader } from "../card"
 
 export type DashboardSectionProps = ComponentProps<typeof Card> & {
   variant?: "default" | "outlined"

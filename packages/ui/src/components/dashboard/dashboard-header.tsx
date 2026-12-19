@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import type { ComponentProps, ReactNode } from "react"
 
-import { SidebarTrigger } from "./sidebar"
+import { SidebarTrigger } from "../sidebar"
 
 export type DashboardHeaderProps = ComponentProps<"header"> & {
   search?: ReactNode

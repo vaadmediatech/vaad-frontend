@@ -6,12 +6,12 @@ import Link from "next/link"
 import { type ReactNode, useState } from "react"
 
 import { Button } from "./button"
-import { DashboardPageHeader } from "./dashboard-page-header"
+import { DashboardPageHeader } from "./dashboard/dashboard-page-header"
 import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "./dashboard-section"
+} from "./dashboard/dashboard-section"
 import { EmptyState } from "./empty-state"
 import {
   NotificationFilter,
