@@ -1,27 +1,29 @@
-# API client
+# @vaad/api-client
 
-`createApiClient(config, authentication?)` creates an isolated Axios client.
-It does not depend on Auth.js, React or app configuration.
+Creates Axios clients with normalized errors and optional bearer authentication. App configuration and session storage belong to the consumer.
 
-- `create-api-client.ts`: instance defaults and interceptor registration.
-- `interceptors/authentication.ts`: bearer headers and coordinated refresh/retry.
-- `errors/`: a consistent `ApiError` with status and code, without raw Axios config.
-- `types/`: authentication callbacks and request options.
+## Create a client
 
-Auth supplies `getAccessToken` and `refreshAccessToken` callbacks. Backend URLs
-come from the consuming app. Authenticated clients reject requests to another
-origin to avoid leaking credentials. Create server clients per request.
+```ts
+import { createApiClient } from "@vaad/api-client"
 
-A 401 can trigger one refresh. GET/HEAD/OPTIONS requests retry once; mutations
-are not replayed unless the caller explicitly sets `retryAfterRefresh: true`
-for an operation known to be safe. `skipAuth: true` supports public requests.
+const client = createApiClient(
+  { baseURL: apiURL },
+  {
+    getAccessToken,
+    refreshAccessToken,
+  }
+)
+```
 
-React Query owns caching and request state; auth owns session persistence.
-Shared endpoint functions can live here when needed; feature-specific endpoints
-stay with their feature. No backend routes or forwarding endpoints are wired.
+Supply the URL and token callbacks from the app. Without the second argument, the client still normalizes response errors. Use a new client per server request when credentials are user-specific.
 
-Backend `message` may be a string or a string array. `ApiError.message` is a
-readable newline-separated message; `ApiError.messages` preserves the individual
-nonempty strings. Invalid/empty payloads use a generic fallback. HTTP status and
-Axios transport code are retained; cancellations bypass normalization/reporting.
-No field names or business error codes are inferred from validation text.
+Authenticated clients restrict requests to the configured origin. A 401 can trigger a coordinated refresh. GET, HEAD and OPTIONS requests retry once after a successful refresh. Other methods require `retryAfterRefresh: true` to replay. Set `skipAuth: true` for public requests.
+
+## Errors and uploads
+
+`ApiError` exposes a readable message, individual messages, status and code where available. Cancellation bypasses normalization and reporting. Pass `onError` in the client config to connect an app error reporter.
+
+`createFileUploader(client)` returns an upload function accepting a file, abort signal and progress callback. It posts multipart data to `/files/uploads/many` and returns the first file URL. A missing URL rejects the upload.
+
+See [auth](../auth/README.md) for session integration and [hooks](../hooks/README.md) for upload state.

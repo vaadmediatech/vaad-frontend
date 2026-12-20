@@ -1,7 +1,16 @@
-# Shared library helpers
+# @vaad/lib
 
-Small framework-independent helpers shared by multiple features. The formatting,
-validation, and stores folders are reserved for real shared implementations.
-Keep domain-specific helpers/stores with their feature, use Zustand store factories
-rather than a server-global user store, and do not re-export third-party libraries
-just to avoid declaring dependencies. Add focused exports as code is introduced.
+Shared helpers for date calculations, number formatting and clipboard access.
+
+## Imports and behavior
+
+```ts
+import { daysUntilDate, formatCurrency } from "@vaad/lib"
+import { copyToClipboard } from "@vaad/lib/clipboard"
+```
+
+- `daysUntilDate` counts calendar days until an ISO date, clamps past dates to zero and returns null for invalid or missing values.
+- `formatCurrency` defaults to NGN and `formatNumber` uses Nigerian English. Both accept Intl number-format options.
+- `copyToClipboard` rejects when clipboard access is unavailable or the write fails.
+
+Keep browser-only calls in client-side code. Add feature-specific helpers to their owning feature.

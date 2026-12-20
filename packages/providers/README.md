@@ -1,16 +1,19 @@
-# App providers
+# @vaad/providers
 
-`AppProviders` composes TanStack Query, the Next App Router nuqs adapter,
-the shared TooltipProvider, and TopLoader. Use it once around app content.
-All apps are light-only; next-themes and the theme shortcut have been removed.
-TanStack Devtools hosts the Query panel in development only, loaded lazily.
-No Vite plugin is needed for these Next.js apps. No auth provider is invented.
+Shared React provider composition and font configuration for the Next.js apps.
 
-`getQueryClient()` returns a fresh server instance and a stable browser instance.
-Clear private cached data on logout/account changes once authentication is wired.
-For server prefetching, retain one request-local client for prefetch/dehydration.
-`@vaad/providers/fonts` centralizes the shared Poppins Next font definition.
-React/React DOM/Next are peer dependencies and use the same catalog as the apps.
+## App providers
 
-`NODE_ENV` is a declared Turbo input and Node types are explicit in this package
-so the development-only `process.env.NODE_ENV` check is typed and linted.
+```tsx
+import { AppProviders } from "@vaad/providers"
+
+;<AppProviders>{children}</AppProviders>
+```
+
+The client component composes React Query, ToastProvider, the nuqs App Router adapter, TooltipProvider and TopLoader. Query Devtools load in development. Mount app-specific session providers in the app.
+
+## Query clients
+
+`getQueryClient` returns a fresh client on the server and a stable instance in the browser. Queries are fresh for 60 seconds by default, with retries and window-focus refetching disabled. Mutations also default to no retries. Use `createQueryClient` when a separate client is needed and retain one request-local instance for server prefetching.
+
+Clear private cached data when ending or switching sessions. Import `poppins` from `@vaad/providers/fonts` for the shared Next font configuration.

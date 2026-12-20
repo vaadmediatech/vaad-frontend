@@ -1,60 +1,53 @@
 # @vaad/location
 
-Shared address search and interactive location maps for Vaad apps. Supports address suggestions, pin adjustment, address lookup from coordinates, directions and copying coordinates.
+Shared address search and map composition for VAAD apps. Lookup providers return normalized location values. The default map renderer uses MapLibre.
 
-## Setup
+## Connect address search
 
-- Set `GEOAPIFY_API_KEY` in the consuming app’s `.env.local`. Keep it server-only.
-- Connect the provider through an authenticated Server Action. See the [admin adapter](../../apps/admin/features/location).
-- Render address search inside the app’s existing React Query provider.
-
-## Display a location
+Mount the search under a React Query provider and supply a `LocationSearchProvider`. The controlled value is null until a suggestion is selected. Editing the selected address clears the selection.
 
 ```tsx
-import { LocationMap, LocationMapHeader } from "@vaad/location/components/location-map"
+import { LocationSearch } from "@vaad/location/components/location-search"
+import type {
+  LocationSearchProvider,
+  LocationValue,
+} from "@vaad/location/schemas"
+
+type AddressFieldProps = {
+  provider: LocationSearchProvider
+  value: LocationValue | null
+  onChange: (value: LocationValue | null) => void
+}
+
+function AddressField(props: AddressFieldProps) {
+  return <LocationSearch {...props} />
+}
+```
+
+The provider supplies `id`, `attribution`, `search` and `reverse`. Keep credentials on the server. The [admin adapter](../../apps/admin/features/location) calls authenticated Server Actions; those actions invoke the Geoapify implementation with `GEOAPIFY_API_KEY` from the app's environment schema.
+
+Search begins at three trimmed characters and is debounced. `locationQueries` supplies React Query options for search and reverse lookup.
+
+## Display a map
+
+```tsx
+import {
+  LocationMap,
+  LocationMapHeader,
+} from "@vaad/location/components/location-map"
 import { LocationMapCanvas } from "@vaad/location/components/location-map-canvas"
 import { LocationMapActions } from "@vaad/location/components/location-map-actions"
 
-const location = {
-  latitude: 6.4281,
-  longitude: 3.4219,
-  address: "Victoria Island, Lagos",
-}
-
-<LocationMap coordinates={location} address={location.address}>
+;<LocationMap
+  coordinates={{ latitude: 6.4281, longitude: 3.4219 }}
+  address="Victoria Island, Lagos"
+>
   <LocationMapHeader />
   <LocationMapCanvas />
   <LocationMapActions />
 </LocationMap>
 ```
 
-Only latitude and longitude are needed to place a pin. The address is a display label.
+Maps are read-only by default. To allow pin movement, pass `editable` and `onCoordinateChange` to `LocationMap`. Reverse lookup is a separate query and is disabled by default. Enable it when the caller needs an address for the new coordinates.
 
-## Select an address
-
-Use `LocationSearch` inside a React Hook Form `Controller`:
-
-```tsx
-import { LocationSearch } from "@vaad/location/components/location-search"
-
-;<LocationSearch
-  provider={locationSearchProvider}
-  value={field.value}
-  onChange={field.onChange}
-  onBlur={field.onBlur}
-/>
-```
-
-Initialize the field to `null`. Selecting a suggestion returns its address and coordinates; editing the text clears the previous selection.
-
-## Customize
-
-- Compose `LocationMapSummary` and `LocationMapDetails` inside the canvas for custom content. Set `markerAction="details"` to open details from the pin.
-- Maps are read-only by default. Enable pin editing with `editable` and `onCoordinateChange`.
-- Reverse lookup is also off by default. Opt in with `locationQueries.reverse(provider, coordinates, { enabled: true })` when an editing flow needs address updates.
-- Replace lookup by implementing `LocationSearchProvider`. Replace map rendering through the `renderer` prop.
-- Pass lookup-provider `attribution` to the map; required credits appear in its built-in control.
-
-See the [overview preview](../../apps/admin/features/overview/components/location-preview.tsx) for a complete example.
-
-The overview preview is read-only. For an editing demo, use `<LocationPreview editable reverseGeocode />`; omit `reverseGeocode` to adjust coordinates without address requests.
+Pass provider attribution to the map and preserve the map renderer's required credits. Supply a `renderer` component to replace MapLibre. See [board details location](../../apps/admin/features/boards/components/board/details/board-details-location.tsx) for a read-only integration.

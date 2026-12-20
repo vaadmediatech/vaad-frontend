@@ -1,8 +1,14 @@
-# Shared assets
+# @vaad/assets
 
-Keep shared images in `src/images` and shared SVG/icon components in `src/icons`.
-Export actual files by name from their index modules as they are introduced.
-Use `@vaad/assets/images` / `@vaad/assets/icons`, or explicit subpaths for static
-images. No placeholder logos or generated assets are included. Raw SVG imports
-need an asset loader; export SVG React components for a loader-free icon API.
-This package is not a public web server. Auth-only artwork belongs in auth.
+Shared VAAD brand assets used across features. Auth-specific artwork lives in [@vaad/auth](../auth/README.md).
+
+## Imports
+
+```ts
+import { brandIcons } from "@vaad/assets/icons"
+import { images } from "@vaad/assets/images"
+```
+
+The icon index exports `logoDark`, `logoIcon` and `logoWhite`. The image index exports `emptyState`. These are static asset imports; consumers need bundler support for SVG files. Explicit asset subpaths are also exported.
+
+When adding a shared asset, place it in `src/icons` or `src/images` and update the corresponding index. App-only assets can remain in the app. The [shared Logo component](../ui/README.md) selects the brand mark variant for UI use.
