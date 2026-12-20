@@ -26,7 +26,7 @@ interface FullscreenViewerProps {
 }
 const maxWidth = 800
 
-export const FullscreenViewer = ({ url, onClose }: FullscreenViewerProps) => {
+export const PdfViewer = ({ url, onClose }: FullscreenViewerProps) => {
   const [numPages, setNumPages] = useState<number | null>(null)
   const [pageNumber, setPageNumber] = useState(1)
   const [scale, setScale] = useState(1)
@@ -64,7 +64,7 @@ export const FullscreenViewer = ({ url, onClose }: FullscreenViewerProps) => {
   const pageWidth = Math.min(containerWidth, maxWidth)
 
   return (
-    <div className="fixed inset-0 z-50 overflow-auto bg-muted">
+    <div className="h-full min-h-0 overflow-auto bg-muted">
       <div className="sticky top-0 z-10 border-b bg-background shadow-sm">
         <div className="mx-auto w-full max-w-[1400px] px-4 py-2">
           <div
@@ -220,3 +220,10 @@ export const FullscreenViewer = ({ url, onClose }: FullscreenViewerProps) => {
     </div>
   )
 }
+
+/** Fullscreen presentation of the container-sized PDF viewer. */
+export const FullscreenViewer = (props: FullscreenViewerProps) => (
+  <div className="fixed inset-0 z-50">
+    <PdfViewer {...props} />
+  </div>
+)

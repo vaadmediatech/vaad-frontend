@@ -1,5 +1,5 @@
 import { Button } from "@vaad/ui/components/button"
-import { DateRangePicker } from "@vaad/ui/components/date-range-picker"
+import { DateRangeFilter } from "@vaad/ui/components/date-range-filter"
 import { Label } from "@vaad/ui/components/label"
 import {
   Popover,
@@ -13,12 +13,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@vaad/ui/components/select"
-import { format } from "date-fns"
 import { ListFilterIcon } from "lucide-react"
 import { useId } from "react"
 
 import { activityStatuses, activityTypes } from "../constants/activities"
-import { parseActivityDate } from "../utils/activity-date"
 
 export type ActivityFilterValues = {
   type: string
@@ -98,18 +96,17 @@ export function ActivityFilters({ values, onChange }: ActivityFiltersProps) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`${id}-date`}>Activity date range</Label>
-          <DateRangePicker
+          <DateRangeFilter
             id={`${id}-date`}
+            customOnly
+            className="w-full justify-start"
             value={{
-              from: parseActivityDate(values.from),
-              to: parseActivityDate(values.to),
+              range: values.from || values.to ? "custom" : "all",
+              from: values.from,
+              to: values.to,
             }}
-            onValueChange={(date) =>
-              onChange({
-                ...values,
-                from: date?.from ? format(date.from, "yyyy-MM-dd") : "",
-                to: date?.to ? format(date.to, "yyyy-MM-dd") : "",
-              })
+            onChange={(date) =>
+              onChange({ ...values, from: date.from, to: date.to })
             }
           />
         </div>

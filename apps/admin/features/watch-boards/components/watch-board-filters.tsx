@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@vaad/ui/components/button"
-import { DateRangePicker } from "@vaad/ui/components/date-range-picker"
+import { DateRangeFilter } from "@vaad/ui/components/date-range-filter"
 import {
   Select,
   SelectContent,
@@ -9,14 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@vaad/ui/components/select"
-import { format } from "date-fns"
-import { XIcon } from "lucide-react"
 
 import { useWatchBoardFilters } from "../hooks/queries/use-watch-boards"
-import {
-  parseWatchDate,
-  useWatchBoardFilterState,
-} from "../hooks/use-watch-board-filters"
+import { useWatchBoardFilterState } from "../hooks/use-watch-board-filters"
 
 export function WatchBoardFilters() {
   const { values, setValues } = useWatchBoardFilterState()
@@ -95,35 +90,21 @@ export function WatchBoardFilters() {
           ))}
         </SelectContent>
       </Select>
-      <div className="flex w-40 items-center gap-1">
-        <DateRangePicker
-          placeholder="Date"
-          iconPosition="end"
-          value={{
-            from: parseWatchDate(values.watchFrom),
-            to: parseWatchDate(values.watchTo),
-          }}
-          onValueChange={(range) =>
-            void setValues({
-              watchFrom: range?.from ? format(range.from, "yyyy-MM-dd") : null,
-              watchTo: range?.to ? format(range.to, "yyyy-MM-dd") : null,
-              watchPage: 1,
-            })
-          }
-        />
-        {(values.watchFrom || values.watchTo) && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Clear date filter"
-            onClick={() =>
-              void setValues({ watchFrom: null, watchTo: null, watchPage: 1 })
-            }
-          >
-            <XIcon />
-          </Button>
-        )}
-      </div>
+      <DateRangeFilter
+        customOnly
+        value={{
+          range: values.watchFrom || values.watchTo ? "custom" : "all",
+          from: values.watchFrom ?? "",
+          to: values.watchTo ?? "",
+        }}
+        onChange={(date) =>
+          void setValues({
+            watchFrom: date.from || null,
+            watchTo: date.to || null,
+            watchPage: 1,
+          })
+        }
+      />
       {options.isError && (
         <Button
           variant="ghost"

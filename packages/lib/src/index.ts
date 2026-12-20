@@ -1,4 +1,7 @@
 export { daysUntilDate } from "./availability"
 export { formatDate, parseDate } from "./date"
 export { downloadBlob } from "./download"
+export type { FileKind } from "./file"
+export { formatFileSize, getFileKind, isImageFile, isPdfFile } from "./file"
 export { formatCurrency, formatNumber } from "./format"
+export { isMongoId } from "./validation/id"
