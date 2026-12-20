@@ -1,133 +1,67 @@
-# Shared code direction
+# VAAD frontend architecture
 
-This records VAAD's shared-code direction. The app/package skeletons exist;
-auth flows, backend contracts, and real assets will be added during implementation.
+VAAD contains three Next.js applications and shared workspace packages. Apps own their routes, audience configuration and feature workflows. Packages expose reusable code through their package exports and do not import from apps.
 
-## Apps and packages
+## Applications
 
-Keep three independently deployable apps: `web` for marketing and the public
-website, `admin` for internal operations, and `partners` for media partners.
-A customer dashboard can become a fourth app if it needs that separation.
+| App                          | Current responsibility                                                                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [web](../apps/web)           | Public website and customer authentication. The home page currently contains a UI starter screen.                                                                    |
+| [admin](../apps/admin)       | Internal operations dashboard, board and discount management, and routes for bookings, customers, media partners and transactions. Feature coverage varies by route. |
+| [partners](../apps/partners) | Media partner authentication and a protected workspace entry point.                                                                                                  |
 
-```text
-apps/
-  web/
-  admin/
-  partners/
-packages/
-  assets/
-    src/images/         # Shared brand and cross-feature images
-    src/icons/          # Shared SVG/icon components
-  ui/                   # Reusable UI, hooks, and design tokens
-  auth/                 # Shared authentication UI and session logic
-  api-client/           # Shared HTTP client and error handling
-  providers/            # Common React providers and font loading
-  constants/            # Shared stable runtime values
-  types/                # Shared backend/domain type contracts
-  lib/                  # Focused shared helpers
-  eslint-config/
-  typescript-config/
-```
+Each app owns its `auth.ts`, `proxy.ts`, environment schema and provider composition. Route files render feature components or adapt route parameters. Admin feature code lives in `apps/admin/features`, with the dashboard in `overview` and board workflows in `boards`.
 
-Apps own routes, app-specific features, permissions, and configuration. Packages
-expose reusable code through explicit exports; packages must not import apps.
+## Shared packages
 
-## Assets and UI ownership
+| Package                                                                                        | Boundary                                                                            |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [ui](../packages/ui)                                                                           | UI primitives, dashboard layout, tables, UI hooks and Tailwind styles               |
+| [auth](../packages/auth)                                                                       | Auth.js configuration, session handling, account forms and recovery                 |
+| [api-client](../packages/api-client)                                                           | Axios transport, error normalization and optional bearer authentication             |
+| [location](../packages/location)                                                               | Location schemas, search and map components, and server-side Geoapify integration   |
+| [providers](../packages/providers)                                                             | React Query, nuqs, tooltip and toast composition, top loader and font configuration |
+| [hooks](../packages/hooks)                                                                     | Shared form navigation, upload state and file preview behavior                      |
+| [assets](../packages/assets)                                                                   | Brand assets shared across features                                                 |
+| [types](../packages/types), [constants](../packages/constants), [lib](../packages/lib)         | Shared type contracts, runtime constants and focused utilities                      |
+| [eslint-config](../packages/eslint-config), [typescript-config](../packages/typescript-config) | Workspace tooling configuration                                                     |
 
-- Put VAAD logos and images shared across unrelated features in `@vaad/assets`,
-  under `src/images` or `src/icons`.
-  Use this package for brand assets rather than a separate `brand` package.
-- Keep auth-specific artwork in `@vaad/auth/assets/images` or `@vaad/auth/assets/icons`, even when all three apps
-  display it through the shared auth flow. Keep app-only images in their app.
-- Put reusable buttons, inputs, dialogs, cards, hooks, and theme tokens in
-  `@vaad/ui`. Keep feature-specific components with their feature.
-- Export logos as reusable SVG components and images through explicit asset
-  exports/static imports supported by the app's bundler. A shared package's
-  `public` folder is not automatically served by each app.
+Feature UI stays with its feature unless a shared package owns the domain behavior. Auth artwork belongs to auth even when several apps display it. App only assets stay in the app. Shared images are imported through package exports; a package's `public` directory is not automatically served by an app.
 
-Share by responsibility: an image does not need moving to the general assets
-package merely because multiple apps consume the feature that owns it.
+## Design system
 
-## Authentication
+The UI package owns shared Tailwind tokens, semantic color mappings and component variants. Apps import the shared stylesheet in their root layouts and load Poppins through the providers package. Feature components use these styles and compose shared UI primitives.
 
-`@vaad/auth` owns the shared auth shell, forms, validation, verification/reset
-flows, auth artwork, and session helpers. Separate client and server exports so
-server-only code and credentials cannot enter browser bundles.
+The [design system guide](design-tokens.md) explains the mappings, Figma differences and control sizes.
 
-Each app keeps thin route/action adapters and supplies its copy, enabled flows,
-approved redirect destinations, and required audience/permissions. Reuse the
-flow without forcing admin registration and partner onboarding to be identical.
+## Authentication and requests
 
-Auth.js manages cookie-backed sessions. The refresh token stays private; the
-client session exposes the access token for direct Axios requests to the backend.
-The core is implemented without app routes, providers or UI integration. Future
-admin permissions remain deferred. See the [auth core](../packages/auth/README.md)
-for responsibilities and outstanding backend details.
+Each app configures an audience with `createAuth`: users for web, admins for admin and media partners for partners. Auth.js manages app specific session cookies. The client session exposes the access token; the refresh token stays on the server.
 
-## API client and providers
+The app proxy applies its route policy and redirects to login or session recovery when necessary. Protected server operations also check the session with `requireAuthSession`. Backend authorization remains the backend's responsibility.
 
-`@vaad/api-client` owns Axios configuration, bearer headers, errors and bounded
-refresh/retry through injected callbacks. It does not depend on Auth.js. Create
-server clients per request. See [API-client notes](../packages/api-client/README.md).
+Admin feature requests use the app's authenticated API client. The auth package supplies session and refresh callbacks to the transport. The transport attaches bearer credentials, normalizes errors and can retry a safe read once after refresh. Write replay requires explicit opt-in. Create clients with user credentials per server request.
 
-`@vaad/providers` composes React Query, nuqs, TooltipProvider, and TopLoader,
-with Devtools enabled only in development. All apps are light-only; there is no
-theme provider or dark-mode toggle. Add auth and notifications when those
-features are integrated. Provider
-implementations stay with their owning packages. Apps wrap this composition
-with app-specific providers; route-only providers stay near their routes.
+See [auth](../packages/auth/README.md) and [API client](../packages/api-client/README.md) for recovery behavior and integration limits. The [backend follow-ups](backend-follow-ups.md) track unresolved contracts.
 
-Each app has its own provider instances. Create React Query clients with the
-appropriate client/SSR lifetime, never as a server singleton shared by users.
-Clear user-specific cached data when signing out or switching accounts.
+## Feature data flow
 
-## Dependencies
+A typical admin feature connects its route to a feature component, a React Query hook, and a feature service that calls the app's API client. Endpoint paths and request functions live with the feature. Query keys are shared within the feature so mutations can invalidate related data.
 
-Declare each dependency in the app or package that imports it. Apps consuming
-`@vaad/ui` do not also declare UI-only dependencies unless they import those
-libraries directly. Keep repository-wide tooling at the root and run
-`pnpm install` from the root.
+For example, the [board creation mutation](../apps/admin/features/boards/hooks/mutations/use-create-board.ts) calls the [board service](../apps/admin/features/boards/services/api/board.ts) and invalidates board queries on success. Board drafts use a [user scoped store](../apps/admin/features/boards/store/board-draft.ts) backed by local storage.
 
-Use `workspace:*` for internal packages and `catalog:` for shared external
-libraries. The default `catalog` in `pnpm-workspace.yaml` owns their version
-requirements. Next, React, and React DOM are pinned to the existing exact versions;
-React and React DOM move together. Reusable React packages declare compatible
-peers, while apps declare their framework dependencies. Catalogs centralize
-versions, not application state, and do not force unrelated transitive dependencies
-to a different major. Separate named catalogs are reserved for intentional staged
-major-version migrations; do not add overrides just to hide peer conflicts.
+React Query owns server data. nuqs holds URL state such as pagination and filters. Zustand is available for client state that needs sharing or persistence. Dashboard sections query independently so a failed section can show its own error state.
 
-The current catalog includes nuqs, TanStack Query/Table/Pacer, TanStack Devtools
-and the Query panel, Axios, Zustand, T3 Env, React Hook Form, its Zod resolver,
-and Zod. Axios belongs to `api-client`; common providers own their direct imports
-and development tools; apps declare the feature libraries they will use. Env
-schemas remain per app. Form libraries are also available to the auth package.
-Use Query for server state, nuqs for URL state, and Zustand for client UI state;
-do not copy the same data into all three.
+## External providers
 
-Add dependencies with `pnpm --filter <consumer> add <package>@catalog:` after
-adding its version to the catalog. To update a shared version, edit the catalog,
-run `pnpm install`, and commit the lockfile. Run `pnpm dev` for all apps, or
-`pnpm dev:web`, `pnpm dev:admin`, and `pnpm dev:partners` individually (ports
-3000, 3001, and 3002). The auth core is available; app integration is deferred.
+Location search illustrates the server boundary. The [admin adapter](../apps/admin/features/location/actions.ts) checks the session and calls the server only Geoapify implementation with the app's private key. The implementation validates input and normalizes results for the shared location components.
 
-Keep shared backend types in `@vaad/types` (prefer generated contracts when the
-backend supplies a schema), runtime constants in `@vaad/constants`, and small
-cross-feature helpers in `@vaad/lib`. Feature-specific code stays with its feature.
+Map rendering is independently replaceable. The default MapLibre renderer loads map styles from OpenFreeMap. Provider attribution is passed to the map control. See [location usage](../packages/location/README.md).
 
-Catalog reference: [pnpm catalogs](https://pnpm.io/catalogs).
+## Configuration and dependencies
 
-## Editor imports
+Apps validate environment variables in their own `env.ts` using T3 Env. Private keys stay on the server. See each app's `.env.example` for local configuration.
 
-Workspace editor settings enable package auto-import scanning explicitly rather
-than relying on TypeScript's dependency-count heuristic. Use the workspace
-TypeScript SDK so editor suggestions match the installed compiler. Shared symbols
-should be suggested through package exports, such as
-`@vaad/ui/components/input`; do not add source-path aliases or a large barrel
-module just to make imports appear. Empty package entrypoints have no symbols
-to suggest until real exports are added.
+Declare dependencies in the workspace that imports them. Internal packages use `workspace:*`; shared external versions use the catalog in [pnpm-workspace.yaml](../pnpm-workspace.yaml). Install from the repository root and commit the lockfile when dependencies change.
 
-Tailwind IntelliSense explicitly maps `packages/ui/src/styles/globals.css` to
-app and package source files. The editor recognizes class strings in `cn`, `cva`,
-and the other configured class helpers, using the shared theme for suggestions.
-The Tailwind CSS IntelliSense extension is included in workspace recommendations.
+The [root README](../README.md) covers local commands and release workflow.

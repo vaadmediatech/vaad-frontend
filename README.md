@@ -1,148 +1,82 @@
-## VAAD PROJECT DECISION / BRAINSTORMING DOCUMENT
+# VAAD Frontend
 
-This readme would serve as a doc to write my thouhgt regarding this project. from project decision, to architecure, and so on.
+VAAD is a Next.js monorepo for the public website, internal admin workspace, and media partner workspace. Apps own their routes and workflows. Shared packages provide authentication, UI, location lookup, and supporting tools.
 
-<!--  -->
+## Get started
 
-- It's a must to use Figma MCP for this project. To fast-track UI implementdation.
-- Use motion for sleek and neat interaction.
-- Go through the relavant project from the back and see if thier is anything that might be helpful for this project and its setup. like packages, utils, and decision made over there.
-- See if dedicated auth domain might work for this project to ease the need for having auth system in each app. (Optional)
-- use semantic release for app versioning. starting from it being in beta just like it was done for scroll. move it to V1 the app has been launched.
-- For a feature or tool that is needed by apps in this repo, it's a must to make them packages for DRY principle and to make life easier.
-- Install relevant skill that would make implementation and code output solid.
+Use Node.js 26.15.0 (see [.nvmrc](.nvmrc)) and pnpm 11.25.0 (see [package.json](package.json)).
 
-## Releases
+```bash
+nvm use
+pnpm install --frozen-lockfile
+cp apps/web/.env.example apps/web/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
+cp apps/partners/.env.example apps/partners/.env.local
+```
 
-Use Node.js 26.13+ (`nvm use` selects the pinned version) and pnpm 11.25.0.
+Configure the environment files for the apps you intend to run. Set a unique `AUTH_SECRET` of at least 32 characters per app and set `NEXT_PUBLIC_API_URL` to the intended backend URL. Admin also requires a server-side `GEOAPIFY_API_KEY` for location services. The examples contain sample backend URLs; check them before connecting to a shared environment. Each app validates its configuration in its `env.ts`.
 
-Work on feature branches, merge into `dev` for beta releases, then merge `dev`
-into `main` when ready for a stable release. Do not push development changes to
-`main` before launch: an eligible push there publishes a stable release.
-With no existing tags, the first release from `dev` is `v1.0.0-beta.1`;
-the first stable release from `main` is `v1.0.0`.
+```bash
+pnpm dev:web       # http://localhost:3000
+pnpm dev:admin     # http://localhost:3001
+pnpm dev:partners  # http://localhost:3002
+```
 
-Use Conventional Commits in commits (or squash merge titles):
+Run one command per terminal, or use `pnpm dev` to start all three apps.
 
-- `fix(web): ...` triggers a patch release.
-- `feat(web): ...` triggers a minor release.
-- `feat(web)!: ...` with a `BREAKING CHANGE: ...` footer triggers a major release.
-- `docs(docs): ...`, `chore(repo): ...`, and `refactor(ui): ...` alone do not trigger releases.
+## Workspace
 
-GitHub Actions runs lint, typecheck, and build on PRs and pushes to `dev`/`main`.
-Successful pushes publish repository-wide Git tags and GitHub release notes;
-`dev` releases are marked as prereleases. This does not deploy the app, publish
-npm packages, or commit version changes to package.json.
+| App                       | Responsibility                                                            |
+| ------------------------- | ------------------------------------------------------------------------- |
+| [web](apps/web)           | Public website and customer authentication                                |
+| [admin](apps/admin)       | Internal dashboard, board and discount management, and other admin routes |
+| [partners](apps/partners) | Media partner authentication and workspace entry point                    |
 
-Before the first release, connect this checkout to its GitHub `origin`, push
-both `main` and `dev`, and ensure repository policies allow the Actions
-`GITHUB_TOKEN` to create tags and releases. No npm token is needed.
-Run `pnpm release:dry-run` with GitHub authentication to preview a release.
-For launch, merge rather than squash the complete `dev` history into `main`
-so release ancestry stays intact. After launch, sync `main` back into `dev`.
-Protect both branches with the `checks` job and use Conventional Commit squash
-titles when merging individual feature PRs.
+The admin app also contains routes whose feature implementation may still be in progress. The presence of a route alone does not establish backend support.
 
-## Design system lint
+| Package                                                                                  | Responsibility                                                           |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [ui](packages/ui)                                                                        | Shared UI components, hooks, and design tokens                           |
+| [auth](packages/auth)                                                                    | Shared authentication flows, session handling, and client/server helpers |
+| [api-client](packages/api-client)                                                        | Axios transport, authentication callbacks, and error normalization       |
+| [location](packages/location)                                                            | Address search, map components, and provider boundaries                  |
+| [providers](packages/providers)                                                          | Shared React providers and query client setup                            |
+| [hooks](packages/hooks), [lib](packages/lib)                                             | Reusable hooks and utilities                                             |
+| [types](packages/types), [constants](packages/constants), [assets](packages/assets)      | Shared contracts, runtime constants, and brand assets                    |
+| [eslint-config](packages/eslint-config), [typescript-config](packages/typescript-config) | Shared tooling configuration                                             |
 
-Run `pnpm lint` for all workspaces, or `pnpm --filter web lint` /
-`pnpm --filter @vaad/ui lint` individually. Shared policies live in
-`packages/eslint-config/shadcn.js`:
+Apps configure their own authentication and API endpoints. Feature-specific requests and React Query hooks live with the owning feature, such as [admin boards](apps/admin/features/boards). See [Architecture](docs/architecture.md) for shared-code conventions and [API integration notes](docs/api.md) for backend reference material. The latter includes historical contracts and open questions; confirm the relevant implementation and backend contract before integrating.
 
-- `no-restyle`: use component variants for appearance; callers control layout.
-- `no-raw-colors`: use semantic theme colors.
-- `no-arbitrary-values`: use tokens for appearance; custom layout values are allowed.
-- `no-inline-styles`: use classes and CSS custom properties for dynamic values.
-- `require-static-classes`: keep classes statically readable, avoiding interpolated utilities.
+## Development checks
 
-Shared UI component implementations are exempt from restyle, arbitrary-value,
-and static-class restrictions; raw colors and inline styles remain checked.
-`no-unknown-classes` is deferred until custom utility conventions are established.
-All enabled rules are errors. The old warning-only plugin was removed so errors
-actually block CI. TypeScript files use the TypeScript ESLint parser and unused-variable rule.
-For a necessary exception, use a narrow ESLint disable with an explanation.
+| Command             | Purpose                             |
+| ------------------- | ----------------------------------- |
+| `pnpm lint`         | Run configured workspace lint tasks |
+| `pnpm typecheck`    | Run workspace TypeScript checks     |
+| `pnpm format:check` | Check repository formatting         |
+| `pnpm format`       | Format supported repository files   |
+| `pnpm lint:fix`     | Apply workspace ESLint fixes        |
+| `pnpm build`        | Build the workspace apps            |
 
-References: [semantic-release](https://github.com/semantic-release/semantic-release)
-and [shadcn lint rules](https://github.com/shadcn-ui/lint#rules).
+The build loads app environment schemas. Configure the required variables before building. CI runs formatting, lint, typecheck, and build checks on pull requests and pushes to `dev` and `main`.
 
-## Local Git hooks
+Husky runs lint-staged before commits and commitlint on commit messages. Use a scoped Conventional Commit such as `feat(admin): add board filters` or `docs(docs): update setup guide`. The allowed scopes are in [commitlint.config.mjs](commitlint.config.mjs). Shared external dependency versions live in the [pnpm catalog](pnpm-workspace.yaml); internal dependencies use `workspace:*`.
 
-`pnpm install` installs Husky hooks through the `prepare` script.
-Before a commit, lint-staged runs ESLint with fixes on staged app/UI code and
-Prettier on supported staged files. Each app/UI workspace has a lint-staged
-config so ESLint runs from the correct workspace. Root and other package files
-are formatted through the root config. Partially staged changes are handled by
-lint-staged; only staged content is checked.
+## Pull requests and releases
 
-The `commit-msg` hook enforces Conventional Commits, for example
-`feat(web): add dashboard` or `fix(ui): correct button state`.
-A scope is required, using one or more of the allowed scopes:
+Open feature PRs against `dev` and use a Conventional Commit title. The [PR template](.github/pull_request_template.md) provides the description structure.
 
-| Scope               | Changes                                               |
-| ------------------- | ----------------------------------------------------- |
-| `web`               | Next.js web app                                       |
-| `ui`                | Shared UI components, hooks, and styles               |
-| `eslint-config`     | Shared ESLint configuration                           |
-| `typescript-config` | Shared TypeScript configuration                       |
-| `repo`              | Workspace tooling and changes spanning the repository |
-| `deps`              | Dependency updates                                    |
-| `ci`                | GitHub Actions and CI checks                          |
-| `docs`              | Repository documentation                              |
-| `release`           | Release configuration and tooling                     |
+The [release configuration](release.config.mjs) uses semantic-release. Eligible pushes to `dev` publish beta Git tags and GitHub releases. Eligible pushes to `main` publish stable releases after checks pass. A `fix` triggers a patch, a `feat` a minor release, and a breaking change a major release under the default commit analyzer rules.
 
-Examples: `refactor(ui): simplify button variants`,
-`chore(deps): update dependencies`, and `ci(ci): update checks`.
-Existing Conventional Commit types remain available, including `feat`, `fix`,
-`refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`, and `revert`.
-Add new app/package scopes to `scope-enum` in `commitlint.config.mjs` when their
-workspaces are introduced; `core` is not included because that package does not
-exist yet. Standard merge and revert messages retain commitlint's default exemptions.
+Merge the full `dev` history into `main` for launch, then sync `main` back into `dev` to preserve release ancestry. A push to `main` can publish a stable release. The workflow does not deploy apps or publish npm packages.
 
-When squash merging feature PRs, use a Conventional Commit PR title too.
-Full typecheck and build remain in CI to keep commits quick.
+To preview release analysis with GitHub authentication, run `pnpm release:dry-run`.
 
-Run `pnpm lint:staged` manually to check staged files and
-`pnpm commitlint --edit <message-file>` to validate a commit message.
+## Further reading
 
-## Consistent formatting and imports
-
-Use the pinned Node/pnpm versions and `pnpm install --frozen-lockfile`.
-The root `.prettierrc` defines the shared style: two spaces, double quotes,
-no semicolons, LF line endings, and Tailwind class sorting. `.editorconfig`
-provides editor defaults; `.gitattributes` normalizes text files to LF in Git.
-VS Code settings and recommended extensions enable Prettier and ESLint on save.
-Avoid also enabling editor "organize imports": ESLint owns import ordering.
-
-- `pnpm format`: format all supported repository files.
-- `pnpm format:check`: verify formatting without modifying files (also runs in CI).
-- `pnpm lint:fix`: apply workspace ESLint fixes, including import/export ordering.
-
-The shared ESLint config uses `simple-import-sort` for deterministic ordering
-in the app/UI workspaces. Its default groups are side-effect imports (kept in
-relative order), Node built-ins, packages, absolute imports, and relative imports.
-Run `pnpm lint:fix` followed by `pnpm format` when normalizing existing code.
-Husky applies both tools to staged app/UI files before commits; CI checks the
-whole repository's formatting and all configured workspace lint targets.
-Commit the pnpm lockfile so contributors and CI resolve the same tool versions.
-
-Shared code direction: [Architecture](docs/architecture.md).
-
-## Pull requests
-
-GitHub uses `.github/pull_request_template.md` for new PR descriptions. Describe
-the problem and resulting behavior, link related issues, report validation,
-and include UI evidence or rollout details where relevant. Open feature PRs
-against `dev` with a scoped Conventional Commit title. Promote `dev` into `main`
-only when ready to publish a stable release.
-
-## Workspace apps and shared dependencies
-
-`pnpm dev` starts web, admin, and partners on ports 3000, 3001, and 3002.
-Use `pnpm dev:web`, `pnpm dev:admin`, or `pnpm dev:partners` to run one app.
-Shared external versions are managed through the default catalog in
-`pnpm-workspace.yaml`; consumers use `catalog:`, internal packages use
-`workspace:*`. Next, React, and React DOM retain their pinned versions.
-See [Architecture](docs/architecture.md) for package ownership and asset folders.
-
-New commit scopes: `admin`, `partners`, `assets`, `auth`, `api-client`,
-`providers`, `constants`, `types`, and `lib`.
+- [Authentication and integration boundaries](packages/auth/README.md)
+- [Location setup and usage](packages/location/README.md)
+- [API client behavior](packages/api-client/README.md)
+- [Design tokens](docs/design-tokens.md)
+- [Backend follow-ups](docs/backend-follow-ups.md)
+- [Backlog](docs/backlog.md)
