@@ -3,7 +3,7 @@
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
 import { XIcon } from "lucide-react"
 
-import { useUpdateBookingStatus } from "../../hooks/mutations/use-update-booking-status"
+import { useUpdateBookingStatus } from "@/features/bookings/hooks/mutations/use-update-booking-status"
 
 export function CancelBookingDialog({
   id,

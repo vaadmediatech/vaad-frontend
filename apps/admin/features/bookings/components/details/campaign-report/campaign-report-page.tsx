@@ -14,17 +14,20 @@ import {
   DescriptionListValue,
 } from "@vaad/ui/components/description-list"
 import { Loading } from "@vaad/ui/components/loading"
+import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { SectionError } from "@vaad/ui/components/section-error"
+import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { format, isValid, parseISO } from "date-fns"
 import { useState } from "react"
 
+import { campaignStatusDefinitions } from "@/constants/campaign-status"
 import { adminRoutes } from "@/constants/navigation"
+import { useAddCampaignImages } from "@/features/bookings/hooks/mutations/use-add-campaign-images"
+import { useUpdateCampaignDeployment } from "@/features/bookings/hooks/mutations/use-update-campaign-deployment"
+import { useCampaignReport } from "@/features/bookings/hooks/queries/use-campaign-report"
+import type { CampaignImageDraft } from "@/features/bookings/types"
 
-import { useBookingDetails } from "../../../hooks/queries/use-bookings"
-import {
-  CampaignImageDialog,
-  type CampaignImageDraft,
-} from "./campaign-image-dialog"
+import { CampaignImageDialog } from "./campaign-image-dialog"
 import { CampaignImages } from "./campaign-images"
 import { MediaPartnerCampaignReport } from "./media-partner-campaign-report"
 
@@ -35,23 +38,24 @@ function dateLabel(value?: string) {
 }
 
 export function CampaignReportPage({ id }: { id: string }) {
-  const query = useBookingDetails(id)
-  const booking = query.data
+  const query = useCampaignReport(id)
+  const report = query.data
+  const addImages = useAddCampaignImages(id)
+  const updateDeployment = useUpdateCampaignDeployment(id)
   const [uploadOpen, setUploadOpen] = useState(false)
-  const [images, setImages] = useState<CampaignImageDraft[]>([])
-
-  const entries = booking
+  const canUpload = report?.bookingStatus === "CONFIRMED"
+  const entries = report
     ? [
-        ["Booking ID", booking.reference],
+        ["Booking ID", report.reference],
         [
           "Booking period",
-          `${dateLabel(booking.startDate)} – ${dateLabel(booking.endDate)}`,
+          `${dateLabel(report.campaign.bookingPeriod.startDate)} – ${dateLabel(report.campaign.bookingPeriod.endDate)}`,
         ],
-        ["Booking date", dateLabel(booking.createdAt)],
-        ["Campaign status", booking.deploymentStatus?.replaceAll("_", " ")],
-        ["Board type", booking.board?.mediaType],
-        ["Board location", booking.board?.location],
-        ["Media partner ID", booking.board?.partnerId],
+        ["Booking date", dateLabel(report.campaign.bookingDate)],
+        ["Campaign status", report.campaign.campaignStatus],
+        ["Board type", report.campaign.boardType],
+        ["Board location", report.campaign.boardLocation],
+        ["Media partner ID", report.campaign.partnerId],
       ]
     : []
 
@@ -61,9 +65,19 @@ export function CampaignReportPage({ id }: { id: string }) {
         title="Campaign Report"
         backHref={adminRoutes.bookingDetails(id)}
         actions={
-          <Button disabled>
-            {booking?.deploymentStatus === "LIVE" ? "Complete" : "Go live"}
-          </Button>
+          report?.nextAction ? (
+            <LoadingButton
+              pending={updateDeployment.isPending}
+              disabled={report.nextAction === "GO_LIVE" && !report.canGoLive}
+              onClick={() =>
+                updateDeployment.mutate(
+                  report.nextAction === "COMPLETE" ? "COMPLETED" : "LIVE"
+                )
+              }
+            >
+              {report.nextAction === "COMPLETE" ? "Complete" : "Go live"}
+            </LoadingButton>
+          ) : undefined
         }
       />
       {query.isPending ? (
@@ -74,7 +88,7 @@ export function CampaignReportPage({ id }: { id: string }) {
         />
       ) : query.isError ? (
         <SectionError onRetry={() => void query.refetch()} />
-      ) : booking ? (
+      ) : report ? (
         <div className="flex min-w-0 flex-col gap-4">
           <DashboardSection variant="outlined">
             <DashboardSectionHeader title="Campaign information" />
@@ -83,7 +97,17 @@ export function CampaignReportPage({ id }: { id: string }) {
                 {entries.map(([label, value]) => (
                   <DescriptionListItem key={label ?? ""}>
                     <DescriptionListTerm>{label}</DescriptionListTerm>
-                    <DescriptionListValue>{value || "—"}</DescriptionListValue>
+                    <DescriptionListValue>
+                      {label === "Campaign status" && value ? (
+                        <StatusBadge
+                          appearance="text"
+                          status={value}
+                          definitions={campaignStatusDefinitions}
+                        />
+                      ) : (
+                        value || "—"
+                      )}
+                    </DescriptionListValue>
                   </DescriptionListItem>
                 ))}
               </DescriptionList>
@@ -93,23 +117,31 @@ export function CampaignReportPage({ id }: { id: string }) {
             <DashboardSectionHeader
               title="Campaign images"
               action={
-                <Button onClick={() => setUploadOpen(true)}>
-                  Upload image
-                </Button>
+                canUpload ? (
+                  <Button onClick={() => setUploadOpen(true)}>
+                    Upload image
+                  </Button>
+                ) : undefined
               }
             />
             <DashboardSectionContent>
               <CampaignImages
-                images={images}
-                onUpload={() => setUploadOpen(true)}
+                images={report.images}
+                onUpload={canUpload ? () => setUploadOpen(true) : undefined}
               />
             </DashboardSectionContent>
           </DashboardSection>
-          <MediaPartnerCampaignReport />
+          <MediaPartnerCampaignReport images={report.partnerImages} />
           <CampaignImageDialog
             open={uploadOpen}
             onOpenChange={setUploadOpen}
-            onAdd={(image) => setImages((current) => [...current, image])}
+            pending={addImages.isPending}
+            onAdd={async (image: CampaignImageDraft) => {
+              await addImages.mutateAsync({
+                images: image.urls,
+                note: image.description || undefined,
+              })
+            }}
           />
         </div>
       ) : null}

@@ -5,4 +5,10 @@ export const bookingEndpoints = {
   detail: (id: string) => `/orders/admins/bookings/${encodeURIComponent(id)}`,
   status: (id: string) =>
     `/orders/admins/bookings/${encodeURIComponent(id)}/status`,
+  report: (id: string) =>
+    `/orders/admins/bookings/${encodeURIComponent(id)}/report`,
+  reportImages: (id: string) =>
+    `/orders/admins/bookings/${encodeURIComponent(id)}/report/images`,
+  deploymentStatus: (id: string) =>
+    `/orders/admins/bookings/${encodeURIComponent(id)}/deployment-status`,
 } as const

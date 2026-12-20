@@ -3,8 +3,8 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback } from "react"
 
-import { partnerKeys } from "../../constants/queries"
-import { getPartnerDetails } from "../../services/api"
+import { partnerKeys } from "@/features/media-partners/constants/queries"
+import { getPartnerDetails } from "@/features/media-partners/services/api"
 
 function partnerDetailsQuery(id: string) {
   return queryOptions({

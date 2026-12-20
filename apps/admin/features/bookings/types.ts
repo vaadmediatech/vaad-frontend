@@ -1,4 +1,15 @@
 import type { MetricComparison, PaginationParams } from "@vaad/types"
+import type { z } from "zod"
+
+import type { campaignImageSchema } from "./schemas/campaign-image"
+
+export type CampaignImageFormValues = z.infer<typeof campaignImageSchema>
+export type CampaignDeploymentAction = "LIVE" | "COMPLETED"
+
+export type CampaignImageDraft = {
+  urls: CampaignImageFormValues["photos"]
+  description: NonNullable<CampaignImageFormValues["description"]>
+}
 
 export type BookingStatus =
   "PENDING" | "CHECKING" | "RESERVED" | "CONFIRMED" | "CANCELLED"
@@ -80,4 +91,32 @@ export type BookingDetails = Omit<
     serviceFee?: number
     vat?: number
   } | null
+}
+
+export type CampaignReportImage = {
+  id: string
+  url: string
+  note: string | null
+  label: string
+  source: "ADMIN" | "MEDIA_PARTNER"
+  createdAt: string
+}
+
+export type CampaignReport = {
+  bookingId: string
+  reference: string
+  bookingStatus: string
+  campaign: {
+    bookingPeriod: { startDate: string; endDate: string }
+    bookingDate: string
+    campaignStatus: string | null
+    boardId: string
+    boardType: string
+    boardLocation: string
+    partnerId: string
+  }
+  nextAction: "GO_LIVE" | "COMPLETE" | null
+  canGoLive: boolean
+  images: CampaignReportImage[]
+  partnerImages: CampaignReportImage[]
 }
