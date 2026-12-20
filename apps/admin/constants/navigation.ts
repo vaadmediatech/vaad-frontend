@@ -39,6 +39,8 @@ export const adminRoutes = {
   customerDetails: (id: string) =>
     `/customers/${encodeURIComponent(id)}` as Route,
   watchBillboard: "/watch-billboard" as Route,
+  watchBoardDetails: (id: string) =>
+    `/watch-billboard/${encodeURIComponent(id)}` as Route,
   subscriptions: "/subscriptions" as Route,
   referrals: "/referrals" as Route,
   settings: "/settings" as Route,

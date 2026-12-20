@@ -1,10 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { WatchBoardsPage } from "@/features/watch-boards/components/watch-boards-page"
 
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Watch Billboard"
-      description="Monitor watched billboards."
-    />
-  )
+  return <WatchBoardsPage />
 }
