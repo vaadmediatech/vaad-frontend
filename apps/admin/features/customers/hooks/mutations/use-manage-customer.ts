@@ -10,6 +10,7 @@ import { customerKeys } from "../../constants/queries"
 import {
   deactivateCustomer,
   deleteCustomer,
+  reactivateCustomer,
   updateCustomer,
 } from "../../services/api"
 import type { DeactivateCustomerInput, UpdateCustomerInput } from "../../types"
@@ -32,6 +33,17 @@ export function useDeactivateCustomer(id: string) {
       deactivateCustomer(id, input),
     onSuccess: () => {
       toast.success("Customer account deactivated.")
+      void client.invalidateQueries({ queryKey: customerKeys.all })
+    },
+  })
+}
+
+export function useReactivateCustomer(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => reactivateCustomer(id),
+    onSuccess: () => {
+      toast.success("Customer account reactivated.")
       void client.invalidateQueries({ queryKey: customerKeys.all })
     },
   })

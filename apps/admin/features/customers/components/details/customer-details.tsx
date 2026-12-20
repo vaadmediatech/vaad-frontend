@@ -4,7 +4,12 @@ import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
 import { SectionError } from "@vaad/ui/components/section-error"
-import { PencilIcon, Trash2Icon, UserRoundXIcon } from "lucide-react"
+import {
+  PencilIcon,
+  Trash2Icon,
+  UserRoundCheckIcon,
+  UserRoundXIcon,
+} from "lucide-react"
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
@@ -15,12 +20,13 @@ import { CustomerInformation, CustomerProfile } from "./customer-information"
 import { DeactivateCustomerDialog } from "./deactivate-customer-dialog"
 import { DeleteCustomerDialog } from "./delete-customer-dialog"
 import { EditCustomerDialog } from "./edit-customer-dialog"
+import { ReactivateCustomerDialog } from "./reactivate-customer-dialog"
 
 export function CustomerDetailsPage({ id }: { id: string }) {
   const query = useCustomerDetails(id)
-  const [action, setAction] = useState<"edit" | "deactivate" | "delete" | null>(
-    null
-  )
+  const [action, setAction] = useState<
+    "edit" | "deactivate" | "reactivate" | "delete" | null
+  >(null)
   return (
     <>
       <DashboardPageHeader title="Details" backHref={adminRoutes.customers} />
@@ -45,13 +51,19 @@ export function CustomerDetailsPage({ id }: { id: string }) {
                     icon: <PencilIcon />,
                     onSelect: () => setAction("edit"),
                   },
-                  {
-                    id: "deactivate",
-                    label: "Deactivate account",
-                    icon: <UserRoundXIcon />,
-                    disabled: query.data.status === "DEACTIVATED",
-                    onSelect: () => setAction("deactivate"),
-                  },
+                  query.data.status === "DEACTIVATED"
+                    ? {
+                        id: "reactivate",
+                        label: "Reactivate account",
+                        icon: <UserRoundCheckIcon />,
+                        onSelect: () => setAction("reactivate"),
+                      }
+                    : {
+                        id: "deactivate",
+                        label: "Deactivate account",
+                        icon: <UserRoundXIcon />,
+                        onSelect: () => setAction("deactivate"),
+                      },
                   {
                     id: "delete",
                     label: "Delete customer",
@@ -69,6 +81,11 @@ export function CustomerDetailsPage({ id }: { id: string }) {
             <DeactivateCustomerDialog
               id={id}
               open={action === "deactivate"}
+              onOpenChange={(open) => !open && setAction(null)}
+            />
+            <ReactivateCustomerDialog
+              id={id}
+              open={action === "reactivate"}
               onOpenChange={(open) => !open && setAction(null)}
             />
             <DeleteCustomerDialog
