@@ -1,9 +1,10 @@
 "use client"
 
 import { cn } from "cn"
-import { ExpandIcon } from "lucide-react"
+import { ExpandIcon, Trash2Icon } from "lucide-react"
 import * as React from "react"
 
+import { Button } from "./button"
 import {
   Carousel,
   CarouselContent,
@@ -12,6 +13,7 @@ import {
   CarouselPrevious,
   useCarousel,
 } from "./carousel"
+import { ConfirmDialog } from "./confirm-dialog"
 import { Dialog, DialogContent, DialogTitle } from "./dialog"
 import { ShimmerImage } from "./image"
 
@@ -19,6 +21,7 @@ export type GalleryImage = {
   src: string
   alt: string
   caption?: string
+  deletable?: boolean
 }
 
 type GalleryContextValue = {
@@ -27,9 +30,11 @@ type GalleryContextValue = {
   openImage: (index: number) => void
   open: boolean
   setOpen: (open: boolean) => void
+  onDelete?: (index: number) => Promise<void>
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null)
+const GalleryItemContext = React.createContext<number | null>(null)
 
 export function useImageGallery() {
   const context = React.useContext(GalleryContext)
@@ -40,11 +45,13 @@ export function useImageGallery() {
 
 export type ImageGalleryProps = React.ComponentProps<"div"> & {
   images: GalleryImage[]
+  onDelete?: (index: number) => Promise<void>
 }
 
 /** Composes a responsive image grid with a keyboard-accessible carousel viewer. */
 export function ImageGallery({
   images,
+  onDelete,
   children,
   className,
   ...props
@@ -60,7 +67,7 @@ export function ImageGallery({
 
   return (
     <GalleryContext.Provider
-      value={{ images, selectedIndex, openImage, open, setOpen }}
+      value={{ images, selectedIndex, openImage, open, setOpen, onDelete }}
     >
       <div className={cn("min-w-0", className)} {...props}>
         {children ?? (
@@ -76,8 +83,11 @@ export function ImageGallery({
 
 export function ImageGalleryGrid({
   className,
+  itemAction,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  itemAction?: React.ReactNode
+}) {
   const { images } = useImageGallery()
   if (!images.length) return null
 
@@ -93,6 +103,7 @@ export function ImageGalleryGrid({
     >
       <ImageGalleryThumbnail
         index={0}
+        action={itemAction}
         className={images.length === 2 ? "aspect-video" : "aspect-[3.1/1]"}
       />
       {secondaryCount > 0 && (
@@ -109,6 +120,7 @@ export function ImageGalleryGrid({
             <ImageGalleryThumbnail
               key={`${image.src}-${offset}`}
               index={offset + 1}
+              action={itemAction}
               className={
                 images.length === 2 ? "aspect-video" : "aspect-[3.1/1]"
               }
@@ -124,18 +136,20 @@ export function ImageGalleryGrid({
 export type ImageGalleryThumbnailProps = React.ComponentProps<"button"> & {
   index: number
   remaining?: number
+  action?: React.ReactNode
 }
 
 export function ImageGalleryThumbnail({
   index,
   remaining = 0,
+  action,
   className,
   ...props
 }: ImageGalleryThumbnailProps) {
   const { images, openImage } = useImageGallery()
   const image = images[index]
   if (!image) return null
-  return (
+  const thumbnail = (
     <button
       type="button"
       aria-label={`Preview image ${index + 1} of ${images.length}: ${image.alt}`}
@@ -154,7 +168,7 @@ export function ImageGalleryThumbnail({
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity duration-200 group-hover/gallery-thumbnail:opacity-100 group-focus-visible/gallery-thumbnail:opacity-100 motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity duration-200 group-focus-within/gallery-item:opacity-100 group-hover/gallery-item:opacity-100 group-hover/gallery-thumbnail:opacity-100 group-focus-visible/gallery-thumbnail:opacity-100 motion-reduce:transition-none"
       >
         <span className="flex items-center gap-2 rounded-lg bg-black/35 px-3 py-2 text-sm font-medium">
           <ExpandIcon className="size-4 shrink-0" />
@@ -169,9 +183,24 @@ export function ImageGalleryThumbnail({
       </span>
     </button>
   )
+  if (!action) return thumbnail
+  return (
+    <div className="group/gallery-item @container relative min-w-0">
+      {thumbnail}
+      <div className="absolute top-[clamp(0.25rem,1cqw,0.75rem)] right-[clamp(0.25rem,1cqw,0.75rem)] z-30 opacity-100 transition-opacity [&_button]:size-[clamp(1.5rem,5cqw,2rem)]! [&_button]:p-0! [&_button_svg]:size-[clamp(0.75rem,2.5cqw,1rem)]! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/gallery-item:opacity-100 [@media(hover:hover)]:group-hover/gallery-item:opacity-100">
+        <GalleryItemContext.Provider value={index}>
+          {action}
+        </GalleryItemContext.Provider>
+      </div>
+    </div>
+  )
 }
 
-export function ImageGalleryViewer() {
+export function ImageGalleryViewer({
+  itemAction,
+}: {
+  itemAction?: React.ReactNode
+}) {
   const { selectedIndex, open, setOpen } = useImageGallery()
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -184,7 +213,7 @@ export function ImageGalleryViewer() {
             key={selectedIndex}
             opts={{ startIndex: selectedIndex, loop: false }}
           >
-            <GallerySlides />
+            <GallerySlides itemAction={itemAction} />
           </Carousel>
         </DialogContent>
       )}
@@ -192,7 +221,7 @@ export function ImageGalleryViewer() {
   )
 }
 
-function GallerySlides() {
+function GallerySlides({ itemAction }: { itemAction?: React.ReactNode }) {
   const { images, selectedIndex } = useImageGallery()
   const { api } = useCarousel()
   const [current, setCurrent] = React.useState(selectedIndex)
@@ -229,13 +258,59 @@ function GallerySlides() {
           {current + 1} / {images.length}
           {images[current]?.caption && ` · ${images[current].caption}`}
         </p>
-        {images.length > 1 && (
-          <div className="flex gap-2">
-            <CarouselPrevious className="static my-0" />
-            <CarouselNext className="static my-0" />
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          <GalleryItemContext.Provider value={current}>
+            {itemAction}
+          </GalleryItemContext.Provider>
+          {images.length > 1 && (
+            <>
+              <CarouselPrevious className="static my-0" />
+              <CarouselNext className="static my-0" />
+            </>
+          )}
+        </div>
       </div>
+    </>
+  )
+}
+
+/** Deletes the image belonging to the current gallery item. */
+export function ImageGalleryDelete({
+  className,
+  size = "icon-xs",
+  variant = "overlay",
+}: Pick<
+  React.ComponentProps<typeof Button>,
+  "className" | "size" | "variant"
+>) {
+  const { images, onDelete, setOpen } = useImageGallery()
+  const index = React.useContext(GalleryItemContext)
+  const [confirmOpen, setConfirmOpen] = React.useState(false)
+  if (index === null || !onDelete || !images[index]?.deletable) return null
+  return (
+    <>
+      <Button
+        type="button"
+        variant={variant}
+        size={size}
+        className={className}
+        aria-label={`Delete image ${index + 1}`}
+        onClick={() => setConfirmOpen(true)}
+      >
+        <Trash2Icon />
+      </Button>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete image"
+        description="This image will be removed from the gallery."
+        confirmLabel="Delete image"
+        icon={<Trash2Icon />}
+        onConfirm={async () => {
+          await onDelete(index)
+          setOpen(false)
+        }}
+      />
     </>
   )
 }

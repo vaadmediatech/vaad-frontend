@@ -9,6 +9,8 @@ export const bookingEndpoints = {
     `/orders/admins/bookings/${encodeURIComponent(id)}/report`,
   reportImages: (id: string) =>
     `/orders/admins/bookings/${encodeURIComponent(id)}/report/images`,
+  reportImage: (id: string, imageId: string) =>
+    `/orders/admins/bookings/${encodeURIComponent(id)}/report/images/${encodeURIComponent(imageId)}`,
   deploymentStatus: (id: string) =>
     `/orders/admins/bookings/${encodeURIComponent(id)}/deployment-status`,
 } as const

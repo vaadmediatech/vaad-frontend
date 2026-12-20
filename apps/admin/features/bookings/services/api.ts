@@ -62,6 +62,14 @@ export async function addCampaignImages(
   ).data
 }
 
+export async function deleteCampaignImage(id: string, imageId: string) {
+  return (
+    await apiClient.delete<CampaignReport>(
+      bookingEndpoints.reportImage(id, imageId)
+    )
+  ).data
+}
+
 export async function updateCampaignDeploymentStatus(
   id: string,
   deploymentStatus: CampaignDeploymentAction

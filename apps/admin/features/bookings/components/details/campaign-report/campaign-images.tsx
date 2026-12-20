@@ -2,16 +2,23 @@
 
 import { Button } from "@vaad/ui/components/button"
 import { EmptyState } from "@vaad/ui/components/empty-state"
-import { ImageGallery } from "@vaad/ui/components/image-gallery"
+import {
+  ImageGallery,
+  ImageGalleryDelete,
+  ImageGalleryGrid,
+  ImageGalleryViewer,
+} from "@vaad/ui/components/image-gallery"
 
 import type { CampaignReportImage } from "@/features/bookings/types"
 
 export function CampaignImages({
   images,
   onUpload,
+  onDelete,
 }: {
   images: CampaignReportImage[]
   onUpload?: () => void
+  onDelete?: (imageId: string) => Promise<void>
 }) {
   if (!images.length) {
     return (
@@ -29,7 +36,23 @@ export function CampaignImages({
         src: image.url,
         alt: image.label || "Campaign image",
         caption: image.note ?? undefined,
+        deletable: image.source === "ADMIN",
       }))}
-    />
+      onDelete={
+        onDelete
+          ? async (index) => {
+              const image = images[index]
+              if (image) await onDelete(image.id)
+            }
+          : undefined
+      }
+    >
+      <ImageGalleryGrid itemAction={onDelete && <ImageGalleryDelete />} />
+      <ImageGalleryViewer
+        itemAction={
+          onDelete && <ImageGalleryDelete variant="destructive" size="icon" />
+        }
+      />
+    </ImageGallery>
   )
 }

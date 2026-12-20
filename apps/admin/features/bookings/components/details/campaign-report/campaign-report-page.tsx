@@ -23,6 +23,7 @@ import { useState } from "react"
 import { campaignStatusDefinitions } from "@/constants/campaign-status"
 import { adminRoutes } from "@/constants/navigation"
 import { useAddCampaignImages } from "@/features/bookings/hooks/mutations/use-add-campaign-images"
+import { useDeleteCampaignImage } from "@/features/bookings/hooks/mutations/use-delete-campaign-image"
 import { useUpdateCampaignDeployment } from "@/features/bookings/hooks/mutations/use-update-campaign-deployment"
 import { useCampaignReport } from "@/features/bookings/hooks/queries/use-campaign-report"
 import type { CampaignImageDraft } from "@/features/bookings/types"
@@ -41,6 +42,7 @@ export function CampaignReportPage({ id }: { id: string }) {
   const query = useCampaignReport(id)
   const report = query.data
   const addImages = useAddCampaignImages(id)
+  const deleteImage = useDeleteCampaignImage(id)
   const updateDeployment = useUpdateCampaignDeployment(id)
   const [uploadOpen, setUploadOpen] = useState(false)
   const canUpload = report?.bookingStatus === "CONFIRMED"
@@ -128,6 +130,13 @@ export function CampaignReportPage({ id }: { id: string }) {
               <CampaignImages
                 images={report.images}
                 onUpload={canUpload ? () => setUploadOpen(true) : undefined}
+                onDelete={
+                  canUpload
+                    ? async (imageId) => {
+                        await deleteImage.mutateAsync(imageId)
+                      }
+                    : undefined
+                }
               />
             </DashboardSectionContent>
           </DashboardSection>
