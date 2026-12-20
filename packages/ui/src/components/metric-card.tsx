@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
@@ -53,11 +54,12 @@ export function MetricCardsSkeleton({ count = 4 }: { count?: number }) {
     <div
       role="status"
       aria-label="Loading metrics"
-      className={
-        count === 3
-          ? "grid gap-4 sm:grid-cols-3"
-          : "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      }
+      className={cn(
+        "grid gap-4",
+        count === 2 && "sm:grid-cols-2",
+        count === 3 && "sm:grid-cols-3",
+        count !== 2 && count !== 3 && "sm:grid-cols-2 xl:grid-cols-4"
+      )}
     >
       {Array.from({ length: count }, (_, index) => (
         <Stat key={index} aria-hidden="true">

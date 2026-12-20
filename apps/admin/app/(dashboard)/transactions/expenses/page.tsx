@@ -1,7 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { ExpensesPage } from "@/features/expenses/components/expenses-page"
 
 export default function Page() {
-  return (
-    <FeaturePage title="Expenses" description="Review expense transactions." />
-  )
+  return <ExpensesPage />
 }
