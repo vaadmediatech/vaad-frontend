@@ -28,6 +28,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Build workspace
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: lnsxwyxe
+          NEXT_PUBLIC_SANITY_DATASET: production
         run: GEOAPIFY_API_KEY="ci-placeholder" AUTH_SECRET="$(openssl rand -base64 32)" NEXT_PUBLIC_API_URL="https://vaad-backend-hbs3.onrender.com" pnpm build
 
   release:
