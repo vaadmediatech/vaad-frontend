@@ -10,9 +10,9 @@ import {
 import { Spinner } from "@vaad/ui/components/spinner"
 import { CheckIcon, ChevronRightIcon, RocketIcon } from "lucide-react"
 
-import { getEditableBookingStatuses } from "../../constants/status"
-import { useUpdateBookingStatus } from "../../hooks/mutations/use-update-booking-status"
-import type { BookingStatus } from "../../types"
+import { getEditableBookingStatuses } from "@/features/bookings/constants/status"
+import { useUpdateBookingStatus } from "@/features/bookings/hooks/mutations/use-update-booking-status"
+import type { BookingStatus } from "@/features/bookings/types"
 
 export function BookingStatusMenu({
   id,

@@ -9,36 +9,40 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@vaad/ui/components/dialog"
+import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { useState } from "react"
 import { FormProvider, useForm } from "react-hook-form"
-import { z } from "zod"
 
 import { MediaUploadFields } from "@/components/media-upload-fields"
-import { mediaSchema } from "@/schemas/media"
-
-const imageFormSchema = mediaSchema.extend({
-  photos: mediaSchema.shape.photos.min(
-    1,
-    "Upload an image or enter an image URL."
-  ),
-})
-
-export type CampaignImageDraft = { urls: string[]; description: string }
+import { campaignImageSchema } from "@/features/bookings/schemas/campaign-image"
+import type {
+  CampaignImageDraft,
+  CampaignImageFormValues,
+} from "@/features/bookings/types"
 
 function CampaignImageForm({
   onAdd,
   onCancel,
+  pending,
 }: {
-  onAdd: (image: CampaignImageDraft) => void
+  onAdd: (image: CampaignImageDraft) => Promise<void>
   onCancel: () => void
+  pending: boolean
 }) {
   const [blocked, setBlocked] = useState(false)
-  const form = useForm<z.infer<typeof imageFormSchema>>({
-    resolver: zodResolver(imageFormSchema),
+  const form = useForm<CampaignImageFormValues>({
+    resolver: zodResolver(campaignImageSchema),
     defaultValues: { mediaMode: "files", photos: [], description: "" },
   })
-  const submit = form.handleSubmit(({ photos, description }) => {
-    onAdd({ urls: photos, description: description ?? "" })
+  const submit = form.handleSubmit(async ({ photos, description }) => {
+    try {
+      await onAdd({
+        urls: photos,
+        description: description ?? "",
+      })
+    } catch {
+      // The API client reports request errors.
+    }
   })
 
   return (
@@ -50,13 +54,23 @@ function CampaignImageForm({
             {form.formState.errors.photos.message || "Enter valid image URLs."}
           </p>
         )}
+        {form.formState.errors.description && (
+          <p role="alert" className="text-sm text-destructive">
+            {form.formState.errors.description.message}
+          </p>
+        )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={pending}
+          >
             Cancel
           </Button>
-          <Button type="submit" disabled={blocked}>
+          <LoadingButton type="submit" disabled={blocked} pending={pending}>
             Done
-          </Button>
+          </LoadingButton>
         </DialogFooter>
       </form>
     </FormProvider>
@@ -67,22 +81,25 @@ export function CampaignImageDialog({
   open,
   onOpenChange,
   onAdd,
+  pending,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onAdd: (image: CampaignImageDraft) => void
+  onAdd: (image: CampaignImageDraft) => Promise<void>
+  pending: boolean
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent variant="form">
         <DialogHeader>
           <DialogTitle>Upload image</DialogTitle>
         </DialogHeader>
         {open && (
           <CampaignImageForm
+            pending={pending}
             onCancel={() => onOpenChange(false)}
-            onAdd={(image) => {
-              onAdd(image)
+            onAdd={async (image) => {
+              await onAdd(image)
               onOpenChange(false)
             }}
           />

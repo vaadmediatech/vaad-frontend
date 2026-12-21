@@ -11,7 +11,15 @@ import {
 } from "@vaad/ui/components/dashboard"
 import { ChevronDownIcon } from "lucide-react"
 
-export function MediaPartnerCampaignReport() {
+import type { CampaignReportImage } from "@/features/bookings/types"
+
+import { CampaignImages } from "./campaign-images"
+
+export function MediaPartnerCampaignReport({
+  images,
+}: {
+  images: CampaignReportImage[]
+}) {
   return (
     <DashboardSection variant="outlined">
       <div className="px-6">
@@ -24,12 +32,7 @@ export function MediaPartnerCampaignReport() {
           </CollapsibleTrigger>
           <CollapsibleContent>
             <DashboardSectionContent>
-              <div className="py-8 text-center">
-                <p className="font-medium">No campaign images yet</p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Campaign images will appear here once they are uploaded.
-                </p>
-              </div>
+              <CampaignImages images={images} />
             </DashboardSectionContent>
           </CollapsibleContent>
         </Collapsible>

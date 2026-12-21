@@ -100,6 +100,11 @@ export async function deactivateCustomer(
   ).data
 }
 
+export async function reactivateCustomer(id: string) {
+  return (await apiClient.patch<CustomerRow>(customerEndpoints.reactivate(id)))
+    .data
+}
+
 export async function deleteCustomer(id: string) {
   return (
     await apiClient.delete<{ customerId: string; deleted: boolean }>(

@@ -2,9 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { bookingKeys } from "../../constants/queries"
-import { updateBookingStatus } from "../../services/api"
-import type { BookingStatus } from "../../types"
+import { bookingKeys } from "@/features/bookings/constants/queries"
+import { updateBookingStatus } from "@/features/bookings/services/api"
+import type { BookingStatus } from "@/features/bookings/types"
 
 export function useUpdateBookingStatus(id: string) {
   const client = useQueryClient()

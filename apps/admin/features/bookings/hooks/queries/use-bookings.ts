@@ -2,14 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query"
 
-import { bookingKeys } from "../../constants/queries"
+import { bookingKeys } from "@/features/bookings/constants/queries"
 import {
   getBookingChart,
   getBookingDetails,
   getBookings,
   getBookingStats,
-} from "../../services/api"
-import type { BookingParams, BookingPeriod } from "../../types"
+} from "@/features/bookings/services/api"
+import type { BookingParams, BookingPeriod } from "@/features/bookings/types"
 
 export function useBookings(params: BookingParams) {
   return useQuery({

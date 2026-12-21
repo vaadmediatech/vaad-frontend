@@ -22,8 +22,8 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
+import type { BookingDetails } from "@/features/bookings/types"
 
-import type { BookingDetails } from "../../types"
 import { BookingArtwork } from "./booking-artwork"
 
 function dateLabel(value?: string) {

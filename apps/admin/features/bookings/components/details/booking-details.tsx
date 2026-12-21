@@ -11,9 +11,9 @@ import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
 import { ViewBoardDialog } from "@/features/boards/components/board/details/view-board-dialog"
+import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
+import { useBookingDetails } from "@/features/bookings/hooks/queries/use-bookings"
 
-import { bookingStatusDefinitions } from "../../constants/status"
-import { useBookingDetails } from "../../hooks/queries/use-bookings"
 import { BookingInformation } from "./booking-information"
 import { BookingStatusMenu } from "./booking-status-menu"
 import { CampaignDeploymentTracker } from "./campaign-deployment-tracker"

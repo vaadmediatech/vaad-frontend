@@ -10,6 +10,8 @@ import type {
   BookingRow,
   BookingStats,
   BookingStatus,
+  CampaignDeploymentAction,
+  CampaignReport,
 } from "../types"
 import { bookingEndpoints } from "./endpoints"
 
@@ -42,4 +44,39 @@ export async function updateBookingStatus(id: string, status: BookingStatus) {
 
 export async function getBookingDetails(id: string) {
   return (await apiClient.get<BookingDetails>(bookingEndpoints.detail(id))).data
+}
+
+export async function getCampaignReport(id: string) {
+  return (await apiClient.get<CampaignReport>(bookingEndpoints.report(id))).data
+}
+
+export async function addCampaignImages(
+  id: string,
+  input: { images: string[]; note?: string }
+) {
+  return (
+    await apiClient.post<CampaignReport>(
+      bookingEndpoints.reportImages(id),
+      input
+    )
+  ).data
+}
+
+export async function deleteCampaignImage(id: string, imageId: string) {
+  return (
+    await apiClient.delete<CampaignReport>(
+      bookingEndpoints.reportImage(id, imageId)
+    )
+  ).data
+}
+
+export async function updateCampaignDeploymentStatus(
+  id: string,
+  deploymentStatus: CampaignDeploymentAction
+) {
+  return (
+    await apiClient.patch(bookingEndpoints.deploymentStatus(id), {
+      deploymentStatus,
+    })
+  ).data
 }

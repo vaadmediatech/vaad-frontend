@@ -2,16 +2,23 @@
 
 import { Button } from "@vaad/ui/components/button"
 import { EmptyState } from "@vaad/ui/components/empty-state"
-import Image from "next/image"
+import {
+  ImageGallery,
+  ImageGalleryDelete,
+  ImageGalleryGrid,
+  ImageGalleryViewer,
+} from "@vaad/ui/components/image-gallery"
 
-import type { CampaignImageDraft } from "./campaign-image-dialog"
+import type { CampaignReportImage } from "@/features/bookings/types"
 
 export function CampaignImages({
   images,
   onUpload,
+  onDelete,
 }: {
-  images: CampaignImageDraft[]
-  onUpload: () => void
+  images: CampaignReportImage[]
+  onUpload?: () => void
+  onDelete?: (imageId: string) => Promise<void>
 }) {
   if (!images.length) {
     return (
@@ -19,32 +26,33 @@ export function CampaignImages({
         media={null}
         title="No campaign images yet"
         description="Campaign images will appear here once they are uploaded."
-        actions={<Button onClick={onUpload}>Upload image</Button>}
+        actions={onUpload && <Button onClick={onUpload}>Upload image</Button>}
       />
     )
   }
   return (
-    <div className="space-y-4">
-      {images.map((image, index) => (
-        <div key={index} className="space-y-2">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {image.urls.map((url) => (
-              <Image
-                key={url}
-                src={url}
-                alt="Campaign image"
-                width={800}
-                height={400}
-                unoptimized
-                className="h-56 w-full rounded-lg object-cover"
-              />
-            ))}
-          </div>
-          {image.description && (
-            <p className="text-sm text-muted-foreground">{image.description}</p>
-          )}
-        </div>
-      ))}
-    </div>
+    <ImageGallery
+      images={images.map((image) => ({
+        src: image.url,
+        alt: image.label || "Campaign image",
+        caption: image.note ?? undefined,
+        deletable: image.source === "ADMIN",
+      }))}
+      onDelete={
+        onDelete
+          ? async (index) => {
+              const image = images[index]
+              if (image) await onDelete(image.id)
+            }
+          : undefined
+      }
+    >
+      <ImageGalleryGrid itemAction={onDelete && <ImageGalleryDelete />} />
+      <ImageGalleryViewer
+        itemAction={
+          onDelete && <ImageGalleryDelete variant="destructive" size="icon" />
+        }
+      />
+    </ImageGallery>
   )
 }
