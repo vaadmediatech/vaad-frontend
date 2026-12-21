@@ -1,4 +1,14 @@
-import type { PaginationParams } from "@vaad/types"
+import type {
+  BoardAvailability,
+  BoardCore,
+  PaginationParams,
+} from "@vaad/types"
+
+export type {
+  BoardApprovalStatus,
+  BoardAvailability,
+  BoardStatus,
+} from "@vaad/types"
 
 export type BoardMetric = {
   count: number
@@ -11,31 +21,12 @@ export type BoardStats = Record<
   BoardMetric
 >
 
-export type BoardApprovalStatus = "Pending" | "Approved" | "Declined"
-export type BoardAvailability = "available" | "unavailable"
-export type BoardStatus = "available" | "reserved" | "live" | "unavailable"
-
-export type Board = {
-  _id: string
-  partnerId: string
-  productType: string
-  mediaType: string
+export type Board = BoardCore & {
   format?: string
   illumination?: string
   description?: string
   discountId?: string | null
-  locationAddress: string
-  city: string
-  state: string
   landmark: string
-  price: number
-  width: number
-  height: number
-  dimension: string
-  status: string
-  approvalStatus: BoardApprovalStatus
-  availableDate: string
-  photos: string[]
 }
 
 export type BoardParams = PaginationParams & {

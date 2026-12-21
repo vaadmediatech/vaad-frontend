@@ -1,11 +1,15 @@
+import { paymentStatusDefinitions } from "@/constants/payment-status"
+
+export { refundStatusDefinitions } from "@/constants/payment-status"
+
 import type { StatusDefinition } from "@vaad/ui/components/status-badge"
 
 import type { TransactionMethod, TransactionStatus } from "../types"
 
 export const transactionStatusDefinitions = {
-  PAID: { label: "Paid", tone: "success" },
-  PENDING: { label: "Pending", tone: "warning" },
-  FAILED: { label: "Failed", tone: "danger" },
+  PAID: paymentStatusDefinitions.PAID,
+  PENDING: paymentStatusDefinitions.PENDING,
+  FAILED: paymentStatusDefinitions.FAILED,
 } satisfies Record<TransactionStatus, StatusDefinition>
 
 export const transactionStatuses = Object.entries(
@@ -25,10 +29,3 @@ export const transactionMethodLabels = {
 export const transactionMethods = Object.entries(transactionMethodLabels).map(
   ([value, label]) => ({ value, label })
 )
-
-export const refundStatusDefinitions = {
-  REFUND_PENDING: { label: "Refund pending", tone: "warning" },
-  PARTIALLY_REFUNDED: { label: "Partially refunded", tone: "neutral" },
-  REFUNDED: { label: "Refunded", tone: "neutral" },
-  REFUND_FAILED: { label: "Refund failed", tone: "danger" },
-} satisfies Record<string, StatusDefinition>

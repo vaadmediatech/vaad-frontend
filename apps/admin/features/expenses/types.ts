@@ -1,7 +1,7 @@
 import type { MetricComparison, PaginationParams } from "@vaad/types"
 
-export type ExpensePaymentMethod =
-  "BANK_TRANSFER" | "CASH" | "CARD" | "CHEQUE" | "POS" | "OTHER"
+import type { AdminDateRangeFilter } from "@/types/filters"
+import type { ExpensePaymentMethod } from "@/types/status"
 
 export type ExpenseRow = {
   expenseId: string
@@ -19,13 +19,10 @@ export type ExpenseStats = {
   totalTransactions: MetricComparison
 }
 
-export type ExpenseFilters = {
+export type ExpenseFilters = AdminDateRangeFilter & {
   search?: string
   paymentMethod?: ExpensePaymentMethod
   mediaPartnerId?: string
-  range?: "all" | "last7days" | "last30days"
-  from?: string
-  to?: string
 }
 export type ExpenseParams = ExpenseFilters & PaginationParams
 
@@ -48,3 +45,5 @@ export type ExpenseReceipt = {
   contentType: string
   uploadedAt: string
 }
+
+export type { ExpensePaymentMethod } from "@/types/status"

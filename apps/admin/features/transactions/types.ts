@@ -1,3 +1,5 @@
+import type { AdminDateRangeFilter } from "@/types/filters"
+import type { TransactionMethod, TransactionStatus } from "@/types/status"
 export type TransactionDetails = {
   transactionId: string
   reference: string
@@ -37,10 +39,6 @@ export type TransactionDetails = {
   }[]
 }
 
-export type TransactionStatus = "PAID" | "PENDING" | "FAILED"
-export type TransactionMethod =
-  "CARD" | "BANK_TRANSFER" | "BANK" | "USSD" | "MOBILE_MONEY" | "QR" | "OTHER"
-
 export type TransactionRow = {
   transactionId: string
   reference: string
@@ -55,13 +53,10 @@ export type TransactionRow = {
   createdAt: string
 }
 
-export type TransactionFilters = {
+export type TransactionFilters = AdminDateRangeFilter & {
   search?: string
   status?: TransactionStatus
   method?: TransactionMethod
-  range?: "all" | "last7days" | "last30days"
-  from?: string
-  to?: string
 }
 
 export type TransactionParams = TransactionFilters & {
@@ -72,3 +67,5 @@ export type TransactionStats = Record<
   "totalRevenue" | "successfulPayments" | "pendingPayments" | "failedPayments",
   import("@vaad/types").MetricComparison
 >
+
+export type { TransactionMethod, TransactionStatus } from "@/types/status"

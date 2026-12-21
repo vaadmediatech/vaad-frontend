@@ -1,3 +1,4 @@
+import type { BackendSessionResponse } from "@vaad/types"
 import { z } from "zod"
 
 export const backendSessionSchema = z.object({
@@ -13,6 +14,6 @@ export const backendSessionSchema = z.object({
       refreshToken: z.string().min(1),
     }),
   }),
-})
+}) satisfies z.ZodType<BackendSessionResponse>
 
-export type BackendSessionResponse = z.infer<typeof backendSessionSchema>
+export type { BackendSessionResponse } from "@vaad/types"

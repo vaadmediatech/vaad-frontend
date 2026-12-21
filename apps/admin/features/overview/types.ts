@@ -1,4 +1,10 @@
-import type { MetricComparison, PaginationParams } from "@vaad/types"
+import type {
+  DeploymentStatus,
+  MetricComparison,
+  PaginationParams,
+} from "@vaad/types"
+
+export type { DeploymentStatus } from "@vaad/types"
 
 export type OverviewSummary = Record<
   "totalBillboards" | "activeCampaigns" | "pendingBookings" | "revenue",
@@ -18,13 +24,6 @@ export type AttentionItem = {
   count: number
 }
 export type OverviewAttention = { totalItems: number; items: AttentionItem[] }
-
-export type DeploymentStatus =
-  | "AWAITING_DEPLOYMENT"
-  | "DISPATCH_TO_SITE"
-  | "INSTALLATION_ONGOING"
-  | "LIVE"
-  | "COMPLETED"
 
 export type CampaignDeployment = {
   bookingId: string

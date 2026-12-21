@@ -1,3 +1,6 @@
+import { campaignStatusDefinitions } from "@/constants/campaign-status"
+import { bookingStatuses } from "@/features/bookings/constants/status"
+
 export const activityCategories = [
   "all",
   "BOOKINGS_ORDERS",
@@ -37,14 +40,9 @@ export const activityTypes = [
 ] as const
 
 export const activityStatuses = [
-  { value: "PENDING", label: "Pending" },
-  { value: "CHECKING", label: "Checking" },
-  { value: "RESERVED", label: "Reserved" },
-  { value: "CONFIRMED", label: "Confirmed" },
-  { value: "CANCELLED", label: "Cancelled" },
-  { value: "AWAITING_DEPLOYMENT", label: "Awaiting deployment" },
-  { value: "DISPATCH_TO_SITE", label: "Dispatch to site" },
-  { value: "INSTALLATION_ONGOING", label: "Installation ongoing" },
-  { value: "LIVE", label: "Live" },
-  { value: "COMPLETED", label: "Completed" },
-] as const
+  ...bookingStatuses,
+  ...Object.entries(campaignStatusDefinitions).map(([value, { label }]) => ({
+    value,
+    label,
+  })),
+]
