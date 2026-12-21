@@ -2,6 +2,8 @@
 
 import NextTopLoader from "nextjs-toploader"
 
+export { useTopLoader } from "nextjs-toploader"
+
 export const TopLoader = () => (
   <NextTopLoader
     color="var(--primary)"

@@ -3,7 +3,6 @@ import {
   BellDotIcon,
   ClipboardIcon,
   CreditCardIcon,
-  HandshakeIcon,
   LayoutDashboardIcon,
   Repeat2Icon,
   ScanEyeIcon,
@@ -45,6 +44,11 @@ export const adminRoutes = {
   subscriptions: "/subscriptions" as Route,
   referrals: "/referrals" as Route,
   settings: "/settings" as Route,
+  adminProfile: "/settings/profile" as Route,
+  rolesPermissions: "/settings/roles-permissions" as Route,
+  teamMembers: "/settings/team-members" as Route,
+  paymentCheckoutFees: "/settings/payment-checkout-fees" as Route,
+  commissionConfiguration: "/settings/commission-configuration" as Route,
 } as const
 
 export const adminNavigation = {
@@ -87,7 +91,6 @@ export const adminNavigation = {
       href: adminRoutes.subscriptions,
       icon: Repeat2Icon,
     },
-    { title: "Referrals", href: adminRoutes.referrals, icon: HandshakeIcon },
   ],
   footer: [
     { title: "Notifications", href: "/notifications", icon: BellDotIcon },

@@ -1,10 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { SettingsPage } from "@/features/settings/settings-page"
 
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Settings"
-      description="Manage your admin account settings."
-    />
-  )
+  return <SettingsPage />
 }
