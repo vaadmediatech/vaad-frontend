@@ -1,9 +1,8 @@
 "use client"
 
-import { Button } from "@vaad/ui/components/button"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { createTableColumns } from "@vaad/ui/components/table-features"
-import { EyeIcon } from "lucide-react"
+import { ViewButton } from "@vaad/ui/components/view-button"
 import Link from "next/link"
 
 import { adminRoutes } from "@/constants/navigation"
@@ -69,17 +68,13 @@ export const bookingColumns = column.columns([
     id: "action",
     header: "Action",
     cell: ({ row }) => (
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      <ViewButton
         nativeButton={false}
         render={
           <Link href={adminRoutes.bookingDetails(row.original.bookingId)} />
         }
         aria-label={`View booking ${row.original.reference}`}
-      >
-        <EyeIcon />
-      </Button>
+      />
     ),
   }),
 ])

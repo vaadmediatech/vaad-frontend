@@ -1,7 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { CustomersPage } from "@/features/customers/components/customers-page"
 
 export default function Page() {
-  return (
-    <FeaturePage title="Customers" description="Manage customer accounts." />
-  )
+  return <CustomersPage />
 }
