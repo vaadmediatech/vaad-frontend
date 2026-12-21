@@ -1,18 +1,9 @@
 import { Progress } from "@vaad/ui/components/progress"
-import {
-  StatusBadge,
-  type StatusDefinition,
-} from "@vaad/ui/components/status-badge"
+import { StatusBadge } from "@vaad/ui/components/status-badge"
 
-import type { CampaignDeployment, DeploymentStatus } from "../types"
+import { campaignStatusDefinitions } from "@/constants/campaign-status"
 
-const statuses = {
-  AWAITING_DEPLOYMENT: { label: "Awaiting deployment", tone: "neutral" },
-  DISPATCH_TO_SITE: { label: "Dispatch to site", tone: "warning" },
-  INSTALLATION_ONGOING: { label: "Installation ongoing", tone: "warning" },
-  LIVE: { label: "Live", tone: "success" },
-  COMPLETED: { label: "Completed", tone: "success" },
-} satisfies Record<DeploymentStatus, StatusDefinition>
+import type { CampaignDeployment } from "../types"
 
 export type CampaignDeploymentItemProps = { item: CampaignDeployment }
 
@@ -25,7 +16,7 @@ export function CampaignDeploymentItem({ item }: CampaignDeploymentItemProps) {
         </h3>
         <StatusBadge
           status={item.deploymentStatus || "Unknown"}
-          definitions={statuses}
+          definitions={campaignStatusDefinitions}
           size="sm"
         />
       </div>

@@ -1,10 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { BookingsPage } from "@/features/bookings/components/bookings-page"
 
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Bookings & Orders"
-      description="Manage booking requests and orders."
-    />
-  )
+  return <BookingsPage />
 }

@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query"
 
-import { overviewKeys } from "../../constants/queries"
-import { getOverviewSummary } from "../../services/api"
+import { overviewKeys } from "@/features/overview/constants/queries"
+import { getOverviewSummary } from "@/features/overview/services/api"
 
 export function useOverviewSummary() {
   return useQuery({

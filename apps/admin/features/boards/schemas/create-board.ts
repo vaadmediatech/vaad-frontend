@@ -1,6 +1,8 @@
 import { locationValueSchema } from "@vaad/location/schemas"
 import { z } from "zod"
 
+import { mediaSchema } from "@/schemas/media"
+
 export const createBoardSchema = z
   .object({
     partnerId: z.string().min(1, "Select a media partner."),
@@ -19,9 +21,7 @@ export const createBoardSchema = z
     state: z.string().min(1, "Select a state."),
     width: z.number().positive("Enter a width greater than zero."),
     height: z.number().positive("Enter a height greater than zero."),
-    mediaMode: z.enum(["files", "urls"]),
-    photos: z.array(z.url({ protocol: /^https?$/ })),
-    description: z.string().optional(),
+    ...mediaSchema.shape,
   })
   .superRefine((values, context) => {
     if (

@@ -25,9 +25,15 @@ export const adminRoutes = {
   discountDetails: (id: string) =>
     `/board/discounts/${encodeURIComponent(id)}` as Route,
   bookings: "/bookings" as Route,
+  bookingDetails: (id: string) =>
+    `/bookings/${encodeURIComponent(id)}` as Route,
+  bookingCampaignReport: (id: string) =>
+    `/bookings/${encodeURIComponent(id)}/campaign-report` as Route,
   revenue: "/transactions/revenue" as Route,
   expenses: "/transactions/expenses" as Route,
   mediaPartners: "/media-partners" as Route,
+  mediaPartnerDetails: (id: string) =>
+    `/media-partners/${encodeURIComponent(id)}` as Route,
   customers: "/customers" as Route,
   watchBillboard: "/watch-billboard" as Route,
   subscriptions: "/subscriptions" as Route,

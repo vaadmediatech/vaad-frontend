@@ -14,7 +14,8 @@ export type ManageAction = {
   id: string
   label: string
   icon: ReactNode
-  onSelect: () => void
+  onSelect?: () => void
+  content?: ReactNode
   disabled?: boolean
 }
 
@@ -37,20 +38,22 @@ export function ManageCollapsible({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <ul className="mt-5 flex flex-col gap-1 rounded-lg border border-(--color-divider) bg-card p-2 shadow">
-          {actions.map(({ id, label, icon, onSelect, disabled }) => (
+          {actions.map(({ id, label, icon, onSelect, disabled, content }) => (
             <li key={id}>
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full justify-start"
-                disabled={disabled}
-                onClick={onSelect}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-primary [&_svg]:size-5">{icon}</span>
-                  {label}
-                </span>
-              </Button>
+              {content ?? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full justify-start"
+                  disabled={disabled}
+                  onClick={onSelect}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="text-primary [&_svg]:size-5">{icon}</span>
+                    {label}
+                  </span>
+                </Button>
+              )}
             </li>
           ))}
         </ul>

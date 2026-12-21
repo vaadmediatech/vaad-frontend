@@ -42,6 +42,9 @@ catalogs:
     axios:
       specifier: 1.22.0
       version: 1.22.0
+    date-fns:
+      specifier: ^4.4.0
+      version: 4.4.0
     eslint:
       specifier: ^10
       version: 10.17.0
@@ -180,7 +183,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       date-fns:
-        specifier: ^4.4.0
+        specifier: 'catalog:'
         version: 4.4.0
       lucide-react:
         specifier: 'catalog:'
@@ -622,7 +625,7 @@ importers:
   packages/lib:
     dependencies:
       date-fns:
-        specifier: ^4.4.0
+        specifier: 'catalog:'
         version: 4.4.0
     devDependencies:
       '@types/node':
@@ -811,7 +814,7 @@ importers:
         specifier: ^0.5.2
         version: 0.5.2
       date-fns:
-        specifier: ^4.4.0
+        specifier: 'catalog:'
         version: 4.4.0
       embla-carousel-react:
         specifier: ^8.6.0
@@ -5976,6 +5979,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -8134,7 +8138,7 @@ snapshots:
       immer: 11.2.14
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.1.1
+      reselect: 5.3.0
     optionalDependencies:
       '@types/react': 19.3.3
       react: 19.3.1

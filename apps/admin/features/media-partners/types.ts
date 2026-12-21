@@ -7,4 +7,10 @@ export type PartnerOption = {
   verificationStatus?: string
 }
 
-export type PartnerDetails = PartnerOption & { partnerId: string }
+export type PartnerDetails = PartnerOption & {
+  partnerId: string
+  address?: string
+  city?: string
+  state?: string
+  country?: string
+}

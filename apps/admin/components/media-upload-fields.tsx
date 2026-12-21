@@ -10,21 +10,25 @@ import { Textarea } from "@vaad/ui/components/textarea"
 import { useEffect, useState } from "react"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
-import type { CreateBoardValues } from "@/features/boards/schemas/create-board"
+import type { MediaFormValues } from "@/schemas/media"
 
-export function BoardMediaStep({
-  onBlockedChange,
-  preserveAssetsOnSwitch = false,
-}: {
+export type MediaUploadFieldsProps = {
   onBlockedChange: (blocked: boolean) => void
   preserveAssetsOnSwitch?: boolean
-}) {
+  imagesOnly?: boolean
+}
+
+export function MediaUploadFields({
+  onBlockedChange,
+  preserveAssetsOnSwitch = false,
+  imagesOnly = false,
+}: MediaUploadFieldsProps) {
   const {
     control,
     setValue,
     getValues,
     formState: { errors },
-  } = useFormContext<CreateBoardValues>()
+  } = useFormContext<MediaFormValues>()
   const [mode, photos] = useWatch({ control, name: ["mediaMode", "photos"] })
   const upload = useMultipleFileUpload({
     initialUrls: getValues("photos"),
@@ -100,7 +104,7 @@ export function BoardMediaStep({
             accept: {
               "image/jpeg": [".jpg", ".jpeg"],
               "image/png": [".png"],
-              "application/pdf": [".pdf"],
+              ...(!imagesOnly ? { "application/pdf": [".pdf"] } : {}),
             },
             maxSize: 5 * 1024 * 1024,
           }}
@@ -108,7 +112,11 @@ export function BoardMediaStep({
           onCancel={upload.cancel}
           onRemove={upload.remove}
           actionStyle="icon"
-          uploadDescription="JPG, JPEG, PNG, PDF up to 5 MB"
+          uploadDescription={
+            imagesOnly
+              ? "JPG, JPEG, PNG up to 5 MB"
+              : "JPG, JPEG, PNG, PDF up to 5 MB"
+          }
         />
       ) : (
         <PhotoUrlInput
