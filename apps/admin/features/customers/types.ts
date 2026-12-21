@@ -1,7 +1,13 @@
-import type { MetricComparison, PaginationParams } from "@vaad/types"
+import type {
+  BookingSchedule,
+  BookingStatus,
+  DeploymentStatus,
+  MetricComparison,
+  PaginationParams,
+} from "@vaad/types"
 
-export type CustomerStatus =
-  "ACTIVE" | "DEACTIVATED" | "AWAITING_EMAIL_VERIFICATION"
+import type { AdminDateRangeFilter } from "@/types/filters"
+import type { CustomerPeriod, CustomerStatus } from "@/types/status"
 
 export type CustomerRow = {
   customerId: string
@@ -13,12 +19,9 @@ export type CustomerRow = {
   status: CustomerStatus
 }
 
-export type CustomerFilters = {
+export type CustomerFilters = AdminDateRangeFilter & {
   search?: string
   status?: CustomerStatus
-  range?: "all" | "last7days" | "last30days"
-  from?: string
-  to?: string
 }
 
 export type CustomerParams = PaginationParams & CustomerFilters
@@ -27,8 +30,6 @@ export type CustomerStats = Record<
   "totalCustomers" | "activeCustomers" | "inactiveCustomers" | "newThisMonth",
   MetricComparison
 >
-
-export type CustomerPeriod = "week" | "month" | "year"
 
 export type CustomerSignups = {
   period: CustomerPeriod
@@ -52,16 +53,12 @@ export type CustomerDetails = CustomerRow & {
   lastNudgedAt: string | null
 }
 
-export type CustomerBooking = {
-  bookingId: string
-  reference: string
+export type CustomerBooking = BookingSchedule & {
   orderId: string
   billboard: { id: string; name: string; location: string } | null
-  startDate: string
-  endDate: string
   amount: number
-  bookingStatus: string
-  deploymentStatus: string | null
+  bookingStatus: BookingStatus
+  deploymentStatus: DeploymentStatus | null
 }
 
 export type CustomerPayment = {
@@ -92,3 +89,5 @@ export type DeactivateCustomerInput = {
   reason: string
   note?: string
 }
+
+export type { CustomerPeriod, CustomerStatus } from "@/types/status"

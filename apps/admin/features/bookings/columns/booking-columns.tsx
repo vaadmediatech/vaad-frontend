@@ -6,17 +6,12 @@ import { ViewButton } from "@vaad/ui/components/view-button"
 import Link from "next/link"
 
 import { adminRoutes } from "@/constants/navigation"
+import { paymentStatusDefinitions } from "@/constants/payment-status"
 
 import { BookingStatusSelect } from "../components/booking-status-select"
 import type { BookingRow } from "../types"
 
 const column = createTableColumns<BookingRow>()
-const paymentDefinitions = {
-  PAID: { label: "Paid", tone: "success" },
-  AWAITING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
-  REFUNDED: { label: "Refunded", tone: "neutral" },
-} as const
-
 export const bookingColumns = column.columns([
   column.accessor("reference", {
     header: "Booking ID",
@@ -54,7 +49,7 @@ export const bookingColumns = column.columns([
       <StatusBadge
         appearance="text"
         status={getValue() || "unknown"}
-        definitions={paymentDefinitions}
+        definitions={paymentStatusDefinitions}
       />
     ),
   }),

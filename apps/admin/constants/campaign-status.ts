@@ -1,3 +1,4 @@
+import type { DeploymentStatus } from "@vaad/types"
 import type { StatusDefinition } from "@vaad/ui/components/status-badge"
 
 export const campaignStatusDefinitions = {
@@ -6,4 +7,4 @@ export const campaignStatusDefinitions = {
   INSTALLATION_ONGOING: { label: "Installation ongoing", tone: "warning" },
   LIVE: { label: "Live", tone: "success" },
   COMPLETED: { label: "Completed", tone: "success" },
-} satisfies Record<string, StatusDefinition>
+} satisfies Record<DeploymentStatus, StatusDefinition>

@@ -6,4 +6,17 @@ export type {
   MetricComparison,
   PaginatedResponse,
   PaginationParams,
-} from "./api.js"
+} from "./api"
+export type { BackendSessionResponse } from "./auth"
+export type {
+  BoardApprovalStatus,
+  BoardAvailability,
+  BoardCore,
+  BoardStatus,
+} from "./board"
+export type {
+  BookingPaymentStatus,
+  BookingSchedule,
+  BookingStatus,
+  DeploymentStatus,
+} from "./booking"

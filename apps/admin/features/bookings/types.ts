@@ -1,5 +1,14 @@
-import type { MetricComparison, PaginationParams } from "@vaad/types"
+import type {
+  BookingPaymentStatus,
+  BookingSchedule,
+  BookingStatus,
+  DeploymentStatus,
+  MetricComparison,
+  PaginationParams,
+} from "@vaad/types"
 import type { z } from "zod"
+
+import type { BookingPeriod } from "@/types/status"
 
 import type { campaignImageSchema } from "./schemas/campaign-image"
 
@@ -11,26 +20,18 @@ export type CampaignImageDraft = {
   description: NonNullable<CampaignImageFormValues["description"]>
 }
 
-export type BookingStatus =
-  "PENDING" | "CHECKING" | "RESERVED" | "CONFIRMED" | "CANCELLED"
-export type PaymentStatus = "PAID" | "AWAITING_PAYMENT" | "REFUNDED"
-export type BookingPeriod = "week" | "month" | "year"
 export type BookingTab = "new" | "renewed"
 
-export type BookingRow = {
-  bookingId: string
-  reference: string
+export type BookingRow = BookingSchedule & {
   customer: { id: string; name: string; email: string } | null
   mediaType: string
   productType: string
   size: string
-  startDate: string
-  endDate: string
   expiresInDays: number | null
   amount: number
-  paymentStatus: PaymentStatus
+  paymentStatus: BookingPaymentStatus
   bookingStatus: BookingStatus
-  deploymentStatus: string | null
+  deploymentStatus: DeploymentStatus | null
   renewal: boolean
   createdAt: string
 }
@@ -39,7 +40,7 @@ export type BookingParams = PaginationParams & {
   tab?: BookingTab
   search?: string
   status?: BookingStatus
-  paymentStatus?: PaymentStatus
+  paymentStatus?: BookingPaymentStatus
   mediaType?: string
   from?: string
   to?: string
@@ -80,7 +81,7 @@ export type BookingDetails = Omit<
   order: {
     reference: string
     brandName: string
-    paymentStatus: PaymentStatus
+    paymentStatus: BookingPaymentStatus
     totalAmount: number
     industry?: string
     campaignObjective?: string
@@ -109,7 +110,7 @@ export type CampaignReport = {
   campaign: {
     bookingPeriod: { startDate: string; endDate: string }
     bookingDate: string
-    campaignStatus: string | null
+    campaignStatus: DeploymentStatus | null
     boardId: string
     boardType: string
     boardLocation: string
@@ -120,3 +121,9 @@ export type CampaignReport = {
   images: CampaignReportImage[]
   partnerImages: CampaignReportImage[]
 }
+
+export type { BookingPeriod } from "@/types/status"
+export type {
+  BookingStatus,
+  BookingPaymentStatus as PaymentStatus,
+} from "@vaad/types"

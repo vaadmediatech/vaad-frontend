@@ -1,15 +1,14 @@
 "use client"
 
 import { formatCurrency, formatDate } from "@vaad/lib"
-import {
-  StatusBadge,
-  type StatusDefinition,
-} from "@vaad/ui/components/status-badge"
+import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { createTableColumns } from "@vaad/ui/components/table-features"
 import { ViewButton } from "@vaad/ui/components/view-button"
 import Link from "next/link"
 
+import { campaignStatusDefinitions } from "@/constants/campaign-status"
 import { adminRoutes } from "@/constants/navigation"
+import { paymentStatusDefinitions } from "@/constants/payment-status"
 import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 
 import type { CustomerBooking, CustomerPayment } from "../types"
@@ -17,24 +16,9 @@ import type { CustomerBooking, CustomerPayment } from "../types"
 const bookingColumn = createTableColumns<CustomerBooking>()
 const paymentColumn = createTableColumns<CustomerPayment>()
 
-const deploymentStatuses: Record<string, StatusDefinition> = {
-  AWAITING_DEPLOYMENT: { label: "Awaiting deployment", tone: "warning" },
-  DISPATCH_TO_SITE: { label: "Dispatch to site", tone: "info" },
-  INSTALLATION_ONGOING: { label: "Installation ongoing", tone: "info" },
-  LIVE: { label: "Live", tone: "success" },
-  COMPLETED: { label: "Completed", tone: "success" },
-}
 const bookingDefinitions = {
   ...bookingStatusDefinitions,
-  ...deploymentStatuses,
-}
-const paymentDefinitions: Record<string, StatusDefinition> = {
-  PAID: { label: "Paid", tone: "success" },
-  PENDING: { label: "Pending", tone: "warning" },
-  FAILED: { label: "Failed", tone: "danger" },
-  REFUND_PENDING: { label: "Refund pending", tone: "warning" },
-  PARTIALLY_REFUNDED: { label: "Partially refunded", tone: "neutral" },
-  REFUNDED: { label: "Refunded", tone: "neutral" },
+  ...campaignStatusDefinitions,
 }
 
 export const customerBookingColumns = bookingColumn.columns([
@@ -91,7 +75,7 @@ export const customerPaymentColumns = paymentColumn.columns([
     cell: ({ row }) => (
       <StatusBadge
         status={row.original.refundStatus || row.original.status}
-        definitions={paymentDefinitions}
+        definitions={paymentStatusDefinitions}
       />
     ),
   }),

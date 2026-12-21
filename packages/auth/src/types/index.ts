@@ -1,7 +1,7 @@
+import type { BackendSessionResponse } from "@vaad/types"
 import type { NextAuthConfig, Session } from "next-auth"
 
 import type { AuthAppConfig } from "../config"
-import type { BackendSessionResponse } from "../schemas/backend-session"
 import type { createAuthApi } from "../server/auth-api"
 
 export type { LoginCredentials } from "../schemas/login"

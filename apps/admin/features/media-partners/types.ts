@@ -1,3 +1,5 @@
+import type { AdminDateRangeFilter } from "@/types/filters"
+import type { PartnerStatus } from "@/types/status"
 export type PartnerOption = {
   _id: string
   email: string
@@ -15,9 +17,6 @@ export type PartnerDetails = PartnerOption & {
   country?: string
 }
 
-export type PartnerStatus =
-  "ACTIVE" | "PENDING" | "INCOMPLETE" | "DECLINED" | "SUSPENDED"
-
 export type PartnerRow = {
   partnerId: string
   partnerCode: string | null
@@ -31,12 +30,9 @@ export type PartnerRow = {
   status: PartnerStatus
 }
 
-export type PartnerFilters = {
+export type PartnerFilters = AdminDateRangeFilter & {
   search?: string
   status?: PartnerStatus
-  range?: "all" | "last7days" | "last30days"
-  from?: string
-  to?: string
 }
 
 export type PartnerParams = PartnerFilters & { page?: number; limit?: number }
@@ -121,3 +117,5 @@ export type PartnerDocumentReview = {
   reason?: string
   note?: string
 }
+
+export type { PartnerStatus } from "@/types/status"
