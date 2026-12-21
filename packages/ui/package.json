@@ -64,7 +64,8 @@
     "./components/dashboard": "./src/components/dashboard/index.tsx",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
-    "./components/notify": "./src/components/notify/index.ts"
+    "./components/notify": "./src/components/notify/index.ts",
+    "./components/command-palette": "./src/components/command-palette/index.tsx"
   },
   "peerDependencies": {
     "next": "catalog:"
