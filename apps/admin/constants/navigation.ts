@@ -29,7 +29,8 @@ export const adminRoutes = {
     `/bookings/${encodeURIComponent(id)}` as Route,
   bookingCampaignReport: (id: string) =>
     `/bookings/${encodeURIComponent(id)}/campaign-report` as Route,
-  paymentDetails: (id: string) => `/payment/${encodeURIComponent(id)}` as Route,
+  transactionDetails: (id: string) =>
+    `/transaction/${encodeURIComponent(id)}` as Route,
   revenue: "/transaction" as Route,
   expenses: "/transactions/expenses" as Route,
   mediaPartners: "/media-partners" as Route,

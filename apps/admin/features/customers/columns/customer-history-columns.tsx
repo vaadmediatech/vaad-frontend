@@ -102,7 +102,9 @@ export const customerPaymentColumns = paymentColumn.columns([
       <ViewButton
         nativeButton={false}
         render={
-          <Link href={adminRoutes.paymentDetails(row.original.transactionId)} />
+          <Link
+            href={adminRoutes.transactionDetails(row.original.transactionId)}
+          />
         }
         aria-label={`View payment ${row.original.reference}`}
       />
