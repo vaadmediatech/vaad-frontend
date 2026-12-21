@@ -1,6 +1,5 @@
 "use client"
 
-import { parseDate } from "@vaad/lib"
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
 const parsers = {
@@ -20,8 +19,4 @@ export function useWatchBoardFilterState() {
     shallow: true,
   })
   return { values, setValues }
-}
-
-export function parseWatchDate(value: string | null) {
-  return value ? parseDate(value) : undefined
 }

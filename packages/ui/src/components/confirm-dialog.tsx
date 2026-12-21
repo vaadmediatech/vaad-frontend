@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "cn"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react"
 import { type ReactNode, useId, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
@@ -268,7 +268,8 @@ function ConfirmDialogForm({
                         </SelectItem>
                       ))}
                       <SelectItem value={customValue}>
-                        {reason.customLabel ?? "Custom"}
+                        {reason.customLabel ?? "Custom"}{" "}
+                        <ChevronRightIcon className="pointer-events-none absolute right-2 size-4" />
                       </SelectItem>
                     </SelectContent>
                   </Select>

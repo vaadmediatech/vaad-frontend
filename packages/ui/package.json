@@ -15,6 +15,7 @@
     "@tanstack/react-table": "catalog:",
     "@vaad/assets": "workspace:*",
     "@vaad/hooks": "workspace:*",
+    "@vaad/lib": "workspace:*",
     "@wojtekmaj/react-hooks": "^2.3.1",
     "axios": "catalog:",
     "class-variance-authority": "^0.7.1",

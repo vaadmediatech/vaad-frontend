@@ -2,11 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
-import { downloadBlob, parseDate } from "@vaad/lib"
-import { DateRangePicker } from "@vaad/ui/components/date-range-picker"
+import { downloadBlob } from "@vaad/lib"
+import { DateRangeFilter } from "@vaad/ui/components/date-range-filter"
 import { ExportDialog } from "@vaad/ui/components/export-dialog"
 import { FormField, SelectField } from "@vaad/ui/components/form-field"
-import { format } from "date-fns"
 import { useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
@@ -24,12 +23,6 @@ import {
 const scopeOptions = [
   { value: "all", label: "All customers" },
   { value: "current", label: "Customers matching current filters" },
-]
-const rangeOptions = [
-  { value: "all", label: "All dates" },
-  { value: "last7days", label: "Last 7 days" },
-  { value: "last30days", label: "Last 30 days" },
-  { value: "custom", label: "Custom" },
 ]
 const statusOptions = [
   { value: "all", label: "All statuses" },
@@ -118,53 +111,24 @@ export function CustomerExportButton() {
           />
         )}
       />
-      <Controller
-        name="range"
-        control={form.control}
-        render={({ field }) => (
-          <SelectField
-            label="Date joined"
-            value={field.value}
-            options={rangeOptions}
-            onChange={(value) => {
-              field.onChange(value)
-              if (value !== "custom") {
-                form.setValue("from", "")
-                form.setValue("to", "")
-                form.clearErrors("from")
-              }
+      <FormField
+        label="Date joined"
+        error={form.formState.errors.from?.message}
+      >
+        {(id) => (
+          <DateRangeFilter
+            id={id}
+            className="w-full justify-start"
+            value={{ range, from, to }}
+            onChange={(date) => {
+              form.setValue("range", date.range, { shouldDirty: true })
+              form.setValue("from", date.from, { shouldDirty: true })
+              form.setValue("to", date.to, { shouldDirty: true })
+              void form.trigger(["range", "from", "to"])
             }}
           />
         )}
-      />
-      {range === "custom" && (
-        <FormField
-          label="Custom date range"
-          error={form.formState.errors.from?.message}
-        >
-          {(id) => (
-            <DateRangePicker
-              id={id}
-              value={{
-                from: parseDate(from),
-                to: parseDate(to),
-              }}
-              onValueChange={(range) => {
-                form.setValue(
-                  "from",
-                  range?.from ? format(range.from, "yyyy-MM-dd") : "",
-                  { shouldValidate: true }
-                )
-                form.setValue(
-                  "to",
-                  range?.to ? format(range.to, "yyyy-MM-dd") : "",
-                  { shouldValidate: true }
-                )
-              }}
-            />
-          )}
-        </FormField>
-      )}
+      </FormField>
       <Controller
         name="status"
         control={form.control}

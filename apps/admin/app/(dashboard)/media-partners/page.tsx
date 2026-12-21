@@ -1,10 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { PartnersPage } from "@/features/media-partners/components/partners-page"
 
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Media Partners"
-      description="Manage media partner accounts."
-    />
-  )
+  return <PartnersPage />
 }

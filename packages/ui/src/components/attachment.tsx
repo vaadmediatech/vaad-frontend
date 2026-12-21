@@ -10,6 +10,7 @@ const attachmentVariants = cva(
   {
     variants: {
       size: {
+        lg: "gap-3 text-sm has-data-[slot=attachment-content]:px-4 has-data-[slot=attachment-content]:py-3 has-data-[slot=attachment-media]:p-3",
         default:
           "gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2",
         sm: "gap-2.5 text-xs has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5",
