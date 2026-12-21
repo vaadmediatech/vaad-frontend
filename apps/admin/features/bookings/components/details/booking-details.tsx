@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
+import { ViewBoardDialog } from "@/features/boards/components/board/details/view-board-dialog"
 import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 import { useBookingDetails } from "@/features/bookings/hooks/queries/use-bookings"
 
@@ -17,7 +18,6 @@ import { BookingInformation } from "./booking-information"
 import { BookingStatusMenu } from "./booking-status-menu"
 import { CampaignDeploymentTracker } from "./campaign-deployment-tracker"
 import { CancelBookingDialog } from "./cancel-booking-dialog"
-import { ViewBoardDialog } from "./view-board-dialog"
 
 export function BookingDetailsPage({ id }: { id: string }) {
   const router = useRouter()
