@@ -1,5 +1,7 @@
+import { formatEnumLabel } from "@vaad/lib"
+
 export function activityStatus(status: string | null | undefined) {
-  return status?.trim().toLowerCase() || "unknown"
+  return (status && formatEnumLabel(status)) || "unknown"
 }
 
 export function activityDateLabel(

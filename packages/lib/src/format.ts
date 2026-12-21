@@ -27,3 +27,8 @@ export function formatCurrency(
       }).format(value)
     : currencyFormatter.format(value)
 }
+
+/** Convert an API enum value into a readable lowercase label. */
+export function formatEnumLabel(value: string) {
+  return value.trim().replace(/_+/g, " ").toLowerCase()
+}
