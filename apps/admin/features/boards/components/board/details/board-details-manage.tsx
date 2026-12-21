@@ -1,7 +1,12 @@
 "use client"
 
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
-import { PencilIcon, ScanEyeIcon, Trash2Icon } from "lucide-react"
+import {
+  PencilIcon,
+  RefreshCwIcon,
+  ScanEyeIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useState } from "react"
 
 import type { Board } from "@/features/boards/types"
@@ -9,9 +14,11 @@ import type { Board } from "@/features/boards/types"
 import { BoardDeleteDialog } from "./board-delete-dialog"
 import { BoardEditDialog } from "./board-edit-dialog"
 import { BoardReviewDialog } from "./board-review-dialog"
+import { BoardStatusDialog } from "./board-status-dialog"
 
 export function BoardDetailsManage({ board }: { board: Board }) {
   const [editOpen, setEditOpen] = useState(false)
+  const [statusOpen, setStatusOpen] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -25,6 +32,16 @@ export function BoardDetailsManage({ board }: { board: Board }) {
             icon: <PencilIcon />,
             onSelect: () => setEditOpen(true),
           },
+          ...(board.approvalStatus === "Approved"
+            ? [
+                {
+                  id: "status",
+                  label: "Update status",
+                  icon: <RefreshCwIcon />,
+                  onSelect: () => setStatusOpen(true),
+                },
+              ]
+            : []),
           {
             id: "review",
             label: "Review board",
@@ -38,6 +55,11 @@ export function BoardDetailsManage({ board }: { board: Board }) {
             onSelect: () => setDeleteOpen(true),
           },
         ]}
+      />
+      <BoardStatusDialog
+        board={board}
+        open={statusOpen}
+        onOpenChange={setStatusOpen}
       />
       <BoardDeleteDialog
         board={board}
