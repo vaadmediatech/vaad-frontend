@@ -1,7 +1,7 @@
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { createTableColumns } from "@vaad/ui/components/table-features"
 
-import { ActivityDetails } from "../components/activity-details"
+import { ActivityAction } from "../components/activity-action"
 import type { Activity } from "../types"
 import { activityDateLabel, activityStatus } from "../utils/activity-display"
 
@@ -42,6 +42,6 @@ export const activityColumns = column.columns([
   column.display({
     id: "action",
     header: "Action",
-    cell: ({ row }) => <ActivityDetails activity={row.original} />,
+    cell: ({ row }) => <ActivityAction activity={row.original} />,
   }),
 ])

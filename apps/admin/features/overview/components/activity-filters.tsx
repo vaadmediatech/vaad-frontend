@@ -1,3 +1,4 @@
+import { formatEnumLabel } from "@vaad/lib"
 import { Button } from "@vaad/ui/components/button"
 import { DateRangeFilter } from "@vaad/ui/components/date-range-filter"
 import { Label } from "@vaad/ui/components/label"
@@ -54,16 +55,14 @@ export function ActivityFilters({ values, onChange }: ActivityFiltersProps) {
           >
             <SelectTrigger id={`${id}-type`} className="w-full">
               <SelectValue>
-                {values.type
-                  ? values.type.replaceAll("_", " ").toLowerCase()
-                  : "All types"}
+                {values.type ? formatEnumLabel(values.type) : "All types"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All types</SelectItem>
               {activityTypes.map((type) => (
                 <SelectItem key={type} value={type}>
-                  {type.replaceAll("_", " ").toLowerCase()}
+                  {formatEnumLabel(type)}
                 </SelectItem>
               ))}
             </SelectContent>

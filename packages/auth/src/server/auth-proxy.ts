@@ -15,6 +15,10 @@ export type AuthRoutePolicy = {
   loginPath: Route
   renewPath: Route
   isProtected: (pathname: string) => boolean
+  authenticatedRedirect?: {
+    path: Route
+    matches: (pathname: string) => boolean
+  }
 }
 
 /** Shared redirect policy. Apps wrap this callback with their own Auth.js auth helper. */
@@ -26,6 +30,14 @@ export function createAuthProxy(
 ) => NextResponse {
   return (request: NextRequest & { auth: Session | null }) => {
     const { pathname, search } = request.nextUrl
+    if (
+      policy.authenticatedRedirect?.matches(pathname) &&
+      getSessionState(request.auth, policy.audience) === "authenticated"
+    ) {
+      return NextResponse.redirect(
+        new URL(policy.authenticatedRedirect.path, request.url)
+      )
+    }
     if (
       pathname.startsWith("/api/auth/") ||
       pathname.startsWith("/_next/") ||

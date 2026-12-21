@@ -9,7 +9,6 @@ import {
   DashboardSectionContent,
   DashboardSectionHeader,
 } from "@vaad/ui/components/dashboard"
-import { StepTransition } from "@vaad/ui/components/step-transition"
 import { useRouter } from "next/navigation"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 import { useEffect, useState } from "react"
@@ -176,10 +175,7 @@ function BoardForm({ userId }: { userId: string }) {
                 }}
                 className="space-y-6"
               >
-                <StepTransition
-                  step={navigation.currentStep}
-                  direction={navigation.direction}
-                >
+                <>
                   {step === "details" ? (
                     <BoardDetailsStep
                       locationProvider={locationSearchProvider}
@@ -187,7 +183,7 @@ function BoardForm({ userId }: { userId: string }) {
                   ) : (
                     <MediaUploadFields onBlockedChange={setMediaBlocked} />
                   )}
-                </StepTransition>
+                </>
                 {!detailsUnavailable && (
                   <BoardFormActions
                     step={step}
