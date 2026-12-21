@@ -8,6 +8,17 @@ const authenticatedProxy = auth(
     audience: "admins",
     loginPath: "/auth/login",
     renewPath: "/auth/renew",
+    authenticatedRedirect: {
+      path: "/",
+      matches: (pathname) =>
+        pathname === "/auth" ||
+        [
+          "/auth/login",
+          "/auth/forgot-password",
+          "/auth/reset-password",
+          "/auth/verify-email",
+        ].includes(pathname),
+    },
     isProtected: (pathname) =>
       pathname !== "/auth" && !pathname.startsWith("/auth/"),
   })

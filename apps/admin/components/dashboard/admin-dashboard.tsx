@@ -28,6 +28,7 @@ import type { ReactNode } from "react"
 
 import { adminNavigation, adminRoutes } from "@/constants/navigation"
 import { initialNotifications } from "@/constants/notification-preview"
+import { AdminCommandPalette } from "@/features/command-palette/admin-command-palette"
 
 import { renderNotificationAction } from "./dashboard-notifications"
 
@@ -68,6 +69,7 @@ export function AdminDashboard({
             }
           >
             <DashboardHeader
+              search={<AdminCommandPalette />}
               actions={
                 <>
                   <DashboardNotifications />
