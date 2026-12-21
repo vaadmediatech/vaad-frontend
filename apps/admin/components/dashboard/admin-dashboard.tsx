@@ -43,71 +43,72 @@ export function AdminDashboard({
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
   const name = session?.user?.name || "Account"
 
-  if (isPending) return <LogoutProgress />
-
   return (
-    <SessionGate
-      audience="admins"
-      loginHref="/auth/login"
-      renewHref="/auth/renew"
-    >
-      <NotificationProvider initialItems={initialNotifications}>
-        <DashboardShell
-          defaultOpen={defaultOpen}
-          sidebar={
-            <DashboardSidebar
-              homeHref="/"
-              footer={
-                <DashboardNavigation
-                  label="Workspace settings"
-                  items={adminNavigation.footer}
-                />
-              }
-            >
-              <DashboardNavigation items={adminNavigation.main} />
-            </DashboardSidebar>
-          }
-        >
-          <DashboardHeader
-            search={<AdminCommandPalette />}
-            actions={
-              <>
-                <DashboardNotifications />
-                <Separator
-                  orientation="vertical"
-                  tone="subtle"
-                  size="compact"
-                />
-                <UserDropdown
-                  name={name}
-                  email={session?.user?.email}
-                  image={session?.user?.image}
-                >
-                  <DropdownMenuItem
-                    render={<Link href={adminRoutes.settings} />}
-                  >
-                    <SettingsIcon aria-hidden="true" />
-                    Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    nativeButton
-                    render={
-                      <LogoutButton
-                        variant="ghost"
-                        className="w-full justify-start"
-                        onLogout={logout}
-                        pending={isPending}
-                      />
-                    }
+    <>
+      <LogoutProgress active={isPending} />
+      <SessionGate
+        audience="admins"
+        loginHref="/auth/login"
+        renewHref="/auth/renew"
+      >
+        <NotificationProvider initialItems={initialNotifications}>
+          <DashboardShell
+            defaultOpen={defaultOpen}
+            sidebar={
+              <DashboardSidebar
+                homeHref="/"
+                footer={
+                  <DashboardNavigation
+                    label="Workspace settings"
+                    items={adminNavigation.footer}
                   />
-                </UserDropdown>
-              </>
+                }
+              >
+                <DashboardNavigation items={adminNavigation.main} />
+              </DashboardSidebar>
             }
-          />
-          <DashboardContent>{children}</DashboardContent>
-        </DashboardShell>
-      </NotificationProvider>
-    </SessionGate>
+          >
+            <DashboardHeader
+              search={<AdminCommandPalette />}
+              actions={
+                <>
+                  <DashboardNotifications />
+                  <Separator
+                    orientation="vertical"
+                    tone="subtle"
+                    size="compact"
+                  />
+                  <UserDropdown
+                    name={name}
+                    email={session?.user?.email}
+                    image={session?.user?.image}
+                  >
+                    <DropdownMenuItem
+                      render={<Link href={adminRoutes.settings} />}
+                    >
+                      <SettingsIcon aria-hidden="true" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      nativeButton
+                      render={
+                        <LogoutButton
+                          variant="ghost"
+                          className="w-full justify-start"
+                          onLogout={logout}
+                          pending={isPending}
+                        />
+                      }
+                    />
+                  </UserDropdown>
+                </>
+              }
+            />
+            <DashboardContent>{children}</DashboardContent>
+          </DashboardShell>
+        </NotificationProvider>
+      </SessionGate>
+    </>
   )
 }
 
