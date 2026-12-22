@@ -10,6 +10,7 @@ export type {
 export type { BackendSessionResponse } from "./auth"
 export type {
   BoardApprovalStatus,
+  BoardAssets,
   BoardAvailability,
   BoardCore,
   BoardStatus,

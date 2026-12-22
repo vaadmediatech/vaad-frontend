@@ -5,6 +5,8 @@ import { Badge } from "./badge"
 
 export const statusTones = {
   success: "bg-success/10 text-success-foreground",
+  "success-soft": "bg-success-50 text-success-600 font-normal",
+  "warning-soft": "bg-orange-50 text-orange-400 font-normal",
   warning: "bg-warning/10 text-warning-foreground",
   danger: "bg-destructive/10 text-destructive",
   info: "bg-info/10 text-info-foreground",

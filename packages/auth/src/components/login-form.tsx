@@ -10,6 +10,7 @@ import {
 import { Input } from "@vaad/ui/components/input"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { PasswordInput } from "@vaad/ui/components/password-input"
+import { cn } from "@vaad/ui/lib/utils"
 import Link from "next/link"
 import { useId } from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -24,6 +25,7 @@ import { ResendVerificationForm } from "./resend-verification-form"
 
 export function LoginForm({
   redirectTo,
+  compact = false,
   forgotPasswordHref,
   signUpHref,
   onGoogleSignIn,
@@ -39,7 +41,7 @@ export function LoginForm({
 
   return (
     <div className="w-full max-w-md">
-      <header className="mb-10 text-center">
+      <header className={cn("mb-10 text-center", compact && "mb-6 lg:mb-10")}>
         <h1 className="text-heading-3 font-semibold tracking-tight">
           Welcome back
         </h1>
@@ -124,7 +126,7 @@ export function LoginForm({
           type="submit"
           pending={login.isPending}
           loadingText="Logging in…"
-          className="mt-8 h-12 w-full"
+          className={cn("mt-8 h-12 w-full", compact && "mt-4 lg:mt-8")}
         >
           Login
         </LoadingButton>
@@ -135,10 +137,16 @@ export function LoginForm({
           <ResendVerificationForm config={verificationConfig} />
         )}
       {onGoogleSignIn && (
-        <GoogleSignIn onSignIn={onGoogleSignIn} pending={login.isPending} />
+        <GoogleSignIn
+          onSignIn={onGoogleSignIn}
+          pending={login.isPending}
+          compact={compact}
+        />
       )}
       {signUpHref && (
-        <p className="mt-8 text-center text-sm">
+        <p
+          className={cn("mt-8 text-center text-sm", compact && "mt-5 lg:mt-8")}
+        >
           Don&apos;t have an account?{" "}
           <Link
             href={authHref(signUpHref)}

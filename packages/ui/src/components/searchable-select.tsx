@@ -27,6 +27,7 @@ export type SearchableSelectProps = {
   /** Supply this when options are filtered by a remote service. */
   onSearchChange?: (search: string) => void
   selectedOption?: SearchableSelectOption
+  disabled?: boolean
   loading?: boolean
   error?: string
   onRetry?: () => void
@@ -43,6 +44,7 @@ export function SearchableSelect({
   emptyText = "No results found.",
   onSearchChange,
   selectedOption,
+  disabled = false,
   loading = false,
   error,
   onRetry,
@@ -72,6 +74,7 @@ export function SearchableSelect({
           <Button
             id={id}
             type="button"
+            disabled={disabled}
             variant="outline"
             className="w-full justify-between font-normal"
           />

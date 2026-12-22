@@ -1,10 +1,10 @@
+import { getBoardAssets as fetchBoardAssets } from "@vaad/billboards"
 import type { PaginatedResponse } from "@vaad/types"
 
 import type { toCreateBoardPayload } from "@/features/boards/schemas/create-board"
 import type { BoardEditPayload } from "@/features/boards/schemas/edit-board"
 import type {
   Board,
-  BoardAssets,
   BoardParams,
   BoardStats,
   BoardStatus,
@@ -40,7 +40,7 @@ export async function getBoard(id: string) {
 }
 
 export async function getBoardAssets() {
-  return (await apiClient.get<BoardAssets>(boardEndpoints.assets)).data
+  return fetchBoardAssets(apiClient)
 }
 export async function createBoard(
   payload: ReturnType<typeof toCreateBoardPayload>

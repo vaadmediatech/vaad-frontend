@@ -7,8 +7,10 @@ import { Providers } from "./providers"
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode
+  modal: React.ReactNode
 }>) {
   return (
     <html
@@ -16,7 +18,10 @@ export default function RootLayout({
       className={cn("antialiased", "font-sans", poppins.variable)}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          {modal}
+        </Providers>
       </body>
     </html>
   )

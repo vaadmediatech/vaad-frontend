@@ -36,7 +36,8 @@
     "@vaad/auth": "workspace:*",
     "@vaad/location": "workspace:*",
     "motion": "catalog:",
-    "date-fns": "catalog:"
+    "date-fns": "catalog:",
+    "@vaad/billboards": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
