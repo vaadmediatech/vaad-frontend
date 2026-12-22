@@ -35,13 +35,7 @@ export type BoardParams = PaginationParams & {
   availability?: BoardAvailability[]
 }
 
-export type BoardAssets = {
-  mediaAndProductsTypes: Record<string, string[]>
-  landmarks: string[]
-  statesAndCites: Record<string, string[]>
-  format: string[]
-  illumination: string[]
-}
+export type { BoardAssets } from "@vaad/types"
 
 export type DiscountOption = { _id: string; name: string; status: string }
 

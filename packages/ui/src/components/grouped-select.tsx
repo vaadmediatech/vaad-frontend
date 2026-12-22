@@ -19,14 +19,18 @@ export function GroupedSelect({
   valueLabel,
   children,
   disabled,
+  open,
+  onOpenChange,
 }: {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   id?: string
   valueLabel: ReactNode
   children: ReactNode
   disabled?: boolean
 }) {
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
           <Button

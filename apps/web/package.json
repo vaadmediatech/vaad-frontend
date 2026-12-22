@@ -42,7 +42,9 @@
     "sanity": "^7.1.0",
     "styled-components": "^6.7.0",
     "zod": "catalog:",
-    "zustand": "catalog:"
+    "zustand": "catalog:",
+    "@vaad/billboards": "workspace:*",
+    "motion": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",

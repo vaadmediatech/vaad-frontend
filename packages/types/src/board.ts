@@ -20,3 +20,11 @@ export type BoardCore = {
   availableDate: string
   photos: string[]
 }
+
+export type BoardAssets = {
+  mediaAndProductsTypes: Record<string, string[]>
+  landmarks: string[]
+  statesAndCites: Record<string, string[]>
+  format: string[]
+  illumination: string[]
+}
