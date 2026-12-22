@@ -12,9 +12,7 @@
     "typecheck": "tsc --noEmit",
     "typegen": "sanity schema extract --path ./sanity/schema.json --force && sanity typegen generate",
     "typegen:schema:watch": "sanity schema extract --path ./sanity/schema.json --force --watch",
-    "typegen:watch": "sanity typegen generate --watch",
-    "turbo:clean": "rimraf ./node_modules ./apps/*/node_modules ./packages/*/node_modules ./apps/*/.turbo ./packages/*/.turbo ./apps/*/.next ./packages/*/.next ./apps/*/dist ./packages/*/dist",
-    "clean": "pnpm turbo:clean && pnpm i"
+    "typegen:watch": "sanity typegen generate --watch"
   },
   "dependencies": {
     "@hookform/resolvers": "catalog:",

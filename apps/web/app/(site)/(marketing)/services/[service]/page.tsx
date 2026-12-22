@@ -12,7 +12,9 @@ export function generateStaticParams() {
 
 export default async function Page({
   params,
-}: PageProps<"/services/[service]">) {
+}: {
+  params: Promise<{ service: string }>
+}) {
   const { service } = await params
   if (!isMarketingService(service)) notFound()
   return <MarketingPage {...marketingServices[service]} />
