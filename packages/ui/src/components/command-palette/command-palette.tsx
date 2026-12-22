@@ -62,7 +62,7 @@ export function CommandPalette<T extends CommandPaletteItem>({
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (
-        event.key.toLowerCase() !== "k" ||
+        event?.key?.toLowerCase() !== "k" ||
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
         event.shiftKey ||
