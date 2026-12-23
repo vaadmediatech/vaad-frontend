@@ -46,80 +46,95 @@ export function OrderConfirmation({
   const canPay = !confirmed && data.status === "PENDING"
   return (
     <>
-    <CheckoutHero title={confirmed ? "Booking Confirmed" : "Almost There!"} description={confirmed ? "Your campaign is on its way." : "Complete payment to secure your booking."} />
-    <CheckoutLayout title={confirmed ? "Booking confirmed" : "Booking pending"}>
-    <div className="mx-auto max-w-2xl space-y-8">
-      <StatusHeading paid={confirmed} />
-      <div className="space-y-5 rounded-xl bg-muted/40 p-5 sm:p-8">
-        <BookingSummary rows={orderRows(data)} />
-        <PaymentBreakdown
-          subtotal={data.subtotal}
-          serviceFee={data.serviceFee}
-          vat={data.vat}
-          total={data.totalAmount}
-        />
-        <dl className="divide-y divide-border text-sm">
-          {[
-            ["Brand name", data.brandName],
-            ["Industry", data.industry],
-            ["Campaign objective", data.campaignObjective],
-          ].map(([label, value]) =>
-            value ? (
-              <div key={label} className="flex justify-between gap-4 py-3">
-                <dt className="font-medium">{label}</dt>
-                <dd className="text-right text-muted-foreground">{value}</dd>
-              </div>
-            ) : null
-          )}
-        </dl>
-        {data.additionalInfo && <section className="space-y-2">
-          <h2 className="text-sm font-medium">Additional Information</h2>
-          <p className="whitespace-pre-wrap rounded-md border border-primary p-3 text-sm">{data.additionalInfo}</p>
-        </section>}
-        <OrderArtwork files={data.documents} />
-        <div className="grid gap-3 sm:grid-cols-2">
-          {confirmed ? (
-            <>
-              <Button
-                variant="outline-primary"
-                render={<Link href="/#billboards" />}
-              >
-                Book another campaign
-              </Button>
-              <Button
-                render={<Link href={`/dashboard/bookings?order=${id}`} />}
-              >
-                View booked boards
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="outline-primary"
-                render={<Link href="/#billboards" />}
-              >
-                Continue booking
-              </Button>
-              {canPay && (
-                <PaymentButton
-                  pending={pay.isPending}
-                  loadingText="Starting payment…"
-                  onClick={() => pay.mutate(id)}
-                >
-                  Resume &amp; Pay
-                </PaymentButton>
+      <CheckoutHero
+        title={confirmed ? "Booking Confirmed" : "Almost There!"}
+        description={
+          confirmed
+            ? "Your campaign is on its way."
+            : "Complete payment to secure your booking."
+        }
+      />
+      <CheckoutLayout
+        title={confirmed ? "Booking confirmed" : "Booking pending"}
+      >
+        <div className="mx-auto max-w-2xl space-y-8">
+          <StatusHeading paid={confirmed} />
+          <div className="space-y-5 rounded-xl bg-muted/40 p-5 sm:p-8">
+            <BookingSummary rows={orderRows(data)} />
+            <PaymentBreakdown
+              subtotal={data.subtotal}
+              serviceFee={data.serviceFee}
+              vat={data.vat}
+              total={data.totalAmount}
+            />
+            <dl className="divide-y divide-border text-sm">
+              {[
+                ["Brand name", data.brandName],
+                ["Industry", data.industry],
+                ["Campaign objective", data.campaignObjective],
+              ].map(([label, value]) =>
+                value ? (
+                  <div key={label} className="flex justify-between gap-4 py-3">
+                    <dt className="font-medium">{label}</dt>
+                    <dd className="text-right text-muted-foreground">
+                      {value}
+                    </dd>
+                  </div>
+                ) : null
               )}
-            </>
-          )}
+            </dl>
+            {data.additionalInfo && (
+              <section className="space-y-2">
+                <h2 className="text-sm font-medium">Additional Information</h2>
+                <p className="rounded-md border border-primary p-3 text-sm whitespace-pre-wrap">
+                  {data.additionalInfo}
+                </p>
+              </section>
+            )}
+            <OrderArtwork files={data.documents} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              {confirmed ? (
+                <>
+                  <Button
+                    variant="outline-primary"
+                    render={<Link href="/#billboards" />}
+                  >
+                    Book another campaign
+                  </Button>
+                  <Button
+                    render={<Link href={`/dashboard/bookings?order=${id}`} />}
+                  >
+                    View booked boards
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="outline-primary"
+                    render={<Link href="/#billboards" />}
+                  >
+                    Continue booking
+                  </Button>
+                  {canPay && (
+                    <PaymentButton
+                      pending={pay.isPending}
+                      loadingText="Starting payment…"
+                      onClick={() => pay.mutate(id)}
+                    >
+                      Resume &amp; Pay
+                    </PaymentButton>
+                  )}
+                </>
+              )}
+            </div>
+            {pay.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                {pay.error.message}
+              </p>
+            )}
+          </div>
         </div>
-        {pay.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {pay.error.message}
-          </p>
-        )}
-      </div>
-    </div>
-    </CheckoutLayout>
+      </CheckoutLayout>
     </>
   )
 }
@@ -127,7 +142,13 @@ export function OrderConfirmation({
 function StatusHeading({ paid }: { paid: boolean }) {
   return (
     <div className="space-y-4 text-center">
-      <Image src={paid ? successfulImage : pendingImage} alt="" width={128} height={128} className="mx-auto" />
+      <Image
+        src={paid ? successfulImage : pendingImage}
+        alt=""
+        width={128}
+        height={128}
+        className="mx-auto"
+      />
       <h1 className="text-2xl font-semibold">
         {paid
           ? "Your billboard campaign has been successfully booked"

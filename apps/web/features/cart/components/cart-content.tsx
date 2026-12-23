@@ -22,7 +22,9 @@ export function CartContent({ continueAction }: { continueAction: ReactNode }) {
         <div className="flex items-center justify-between border-b border-border pb-4">
           <span className="text-muted-foreground">Subtotal:</span>
           <span className="text-lg font-semibold">
-            {subtotal === null ? "Unavailable" : formatCurrency(subtotal, { maximumFractionDigits: 0 })}
+            {subtotal === null
+              ? "Unavailable"
+              : formatCurrency(subtotal, { maximumFractionDigits: 0 })}
           </span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

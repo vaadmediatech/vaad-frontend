@@ -33,7 +33,11 @@ export function CheckoutArtwork({
   onBlockedChange: (blocked: boolean) => void
 }) {
   return (
-    <ArtworkFields urls={urls} onChange={onChange} onBlockedChange={onBlockedChange} />
+    <ArtworkFields
+      urls={urls}
+      onChange={onChange}
+      onBlockedChange={onBlockedChange}
+    />
   )
 }
 
@@ -80,7 +84,9 @@ function ArtworkFields({
   }
 
   function applyMode(next: string) {
-    setExistingUrls(urls.filter((url) => artworkUrlSchema.safeParse(url).success))
+    setExistingUrls(
+      urls.filter((url) => artworkUrlSchema.safeParse(url).success)
+    )
     upload.clear()
     setMode(next)
     setSwitchPending(false)

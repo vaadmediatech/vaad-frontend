@@ -19,7 +19,10 @@ import {
   isAmbiguousCheckoutError,
   useSubmitCheckout,
 } from "../hooks/mutations/use-checkout-mutations"
-import { useBookingSummary, useSavedOrders } from "../hooks/queries/use-checkout-queries"
+import {
+  useBookingSummary,
+  useSavedOrders,
+} from "../hooks/queries/use-checkout-queries"
 import {
   checkoutDraftSchema,
   type CheckoutForm,
@@ -132,15 +135,22 @@ function CheckoutFormContent({ userId }: { userId: string }) {
   const mutation = useSubmitCheckout(userId)
   const uncertain = mutation.isError && isAmbiguousCheckoutError(mutation.error)
   const recovery = useSavedOrders(userId, uncertain)
-  const possibleOrders = uncertain ? (recovery.data ?? []).filter((order) =>
-    order.bookings.length === orderItems.length && orderItems.every((item) =>
-      order.bookings.some((booking) =>
-        (typeof booking.billboard === "string" ? booking.billboard : booking.billboard._id) === item.billboardId &&
-        booking.startDate.slice(0, 10) === item.startDate &&
-        booking.durationInMonths === item.durationInMonths
+  const possibleOrders = uncertain
+    ? (recovery.data ?? []).filter(
+        (order) =>
+          order.bookings.length === orderItems.length &&
+          orderItems.every((item) =>
+            order.bookings.some(
+              (booking) =>
+                (typeof booking.billboard === "string"
+                  ? booking.billboard
+                  : booking.billboard._id) === item.billboardId &&
+                booking.startDate.slice(0, 10) === item.startDate &&
+                booking.durationInMonths === item.durationInMonths
+            )
+          )
       )
-    )
-  ) : []
+    : []
 
   function submitOrder(values: CheckoutForm, type: "PAY_LATER" | "CONFIRMED") {
     mutation.mutate(
@@ -365,13 +375,22 @@ function CheckoutFormContent({ userId }: { userId: string }) {
               We couldn’t confirm whether your booking was created. Check your
               bookings before submitting again.
             </p>
-            {recovery.isFetching && <Loading label="Checking saved bookings…" />}
+            {recovery.isFetching && (
+              <Loading label="Checking saved bookings…" />
+            )}
             {possibleOrders.map((order) => (
-              <Link key={order._id} className="block text-primary underline" href={`/checkout/orders/${order._id}`}>
+              <Link
+                key={order._id}
+                className="block text-primary underline"
+                href={`/checkout/orders/${order._id}`}
+              >
                 Review matching saved booking
               </Link>
             ))}
-            <p>Only saved Pay Later bookings can be checked here. If no matching booking appears, contact support before submitting again.</p>
+            <p>
+              Only saved Pay Later bookings can be checked here. If no matching
+              booking appears, contact support before submitting again.
+            </p>
             <Link className="text-primary underline" href="/dashboard/bookings">
               View saved bookings
             </Link>

@@ -4,13 +4,13 @@ import { Button } from "@vaad/ui/components/button"
 import { Loading } from "@vaad/ui/components/loading"
 import Link from "next/link"
 
-import { useCheckoutOrder, useSavedOrders } from "../hooks/queries/use-checkout-queries"
+import {
+  useCheckoutOrder,
+  useSavedOrders,
+} from "../hooks/queries/use-checkout-queries"
 import { money, orderRows } from "../utils/format"
 import { BookingDetailsLoading } from "./booking-details-loading"
-import {
-  BookingSummary,
-  PaymentBreakdown,
-} from "./booking-summary"
+import { BookingSummary, PaymentBreakdown } from "./booking-summary"
 import { CheckoutGuard } from "./checkout-guard"
 import { OrderConfirmation } from "./order-confirmation"
 import { PaymentStatus } from "./payment-status"

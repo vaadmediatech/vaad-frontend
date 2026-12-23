@@ -13,13 +13,21 @@ export function CheckoutGuard({
   const { status } = useSession()
   if (status === "loading") return loadingFallback
   return (
-    <SessionGate audience="users" loginHref="/auth/login" renewHref="/auth/renew">
+    <SessionGate
+      audience="users"
+      loginHref="/auth/login"
+      renewHref="/auth/renew"
+    >
       <AuthenticatedCheckoutGuard>{children}</AuthenticatedCheckoutGuard>
     </SessionGate>
   )
 }
 
-function AuthenticatedCheckoutGuard({ children }: { children: (userId: string) => ReactNode }) {
+function AuthenticatedCheckoutGuard({
+  children,
+}: {
+  children: (userId: string) => ReactNode
+}) {
   const { data: session } = useSession()
   if (!session?.user?.id) return null
   return children(session.user.id)

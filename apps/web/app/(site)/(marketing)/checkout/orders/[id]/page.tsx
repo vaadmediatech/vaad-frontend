@@ -13,7 +13,5 @@ export default async function Page({
 }) {
   const { id } = await params
   if (!orderIdSchema.safeParse(id).success) notFound()
-  return (
-      <SavedBookingScreen id={id} />
-  )
+  return <SavedBookingScreen id={id} />
 }

@@ -26,14 +26,22 @@ export function CartNavigation({ inverse = false }: { inverse?: boolean }) {
 
   if (pathname === "/cart") {
     return (
-      <button type="button" className={className} aria-label={`Cart, ${count} items`}>
+      <button
+        type="button"
+        className={className}
+        aria-label={`Cart, ${count} items`}
+      >
         {icon}
       </button>
     )
   }
 
   return (
-    <Link href="/cart" className={className} aria-label={`Open cart, ${count} items`}>
+    <Link
+      href="/cart"
+      className={className}
+      aria-label={`Open cart, ${count} items`}
+    >
       {icon}
     </Link>
   )

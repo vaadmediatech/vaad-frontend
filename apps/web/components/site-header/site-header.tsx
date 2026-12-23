@@ -46,7 +46,9 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
 
   const overlayHeader =
     appearance === "transparent" &&
-    (pathname === "/" || pathname.startsWith("/checkout") || pathname.startsWith("/billboards/"))
+    (pathname === "/" ||
+      pathname.startsWith("/checkout") ||
+      pathname.startsWith("/billboards/"))
   const transparent = overlayHeader && !scrolled && !mobileOpen
   const user = session?.user
 

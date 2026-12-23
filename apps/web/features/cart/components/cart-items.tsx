@@ -26,15 +26,28 @@ export function CartItems() {
   return (
     <div className="grid gap-6">
       {items.map((item) => (
-        <CartItemRow key={item.boardId} item={item} board={boards[item.boardId]} />
+        <CartItemRow
+          key={item.boardId}
+          item={item}
+          board={boards[item.boardId]}
+        />
       ))}
     </div>
   )
 }
 
-function CartItemRow({ item, board }: {
+function CartItemRow({
+  item,
+  board,
+}: {
   item: CartItem
-  board: Awaited<ReturnType<typeof import("@/features/billboards/services/actions/board-details").getBoardDetails>> | undefined
+  board:
+    | Awaited<
+        ReturnType<
+          typeof import("@/features/billboards/services/actions/board-details").getBoardDetails
+        >
+      >
+    | undefined
 }) {
   const removeItem = useCartStore((state) => state.removeItem)
   const updateItem = useCartStore((state) => state.updateItem)
@@ -59,7 +72,11 @@ function CartItemRow({ item, board }: {
             {item.title}
           </Link>
           <p className="text-body-xl font-semibold">
-            {board ? formatCurrency(getBoardPrice(board).price, { maximumFractionDigits: 0 }) : "Price unavailable"}
+            {board
+              ? formatCurrency(getBoardPrice(board).price, {
+                  maximumFractionDigits: 0,
+                })
+              : "Price unavailable"}
           </p>
         </div>
         <div className="grid gap-2">

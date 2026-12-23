@@ -11,8 +11,8 @@ export default async function Page({
 }) {
   const { reference } = await searchParams
   return (
-      <PaymentScreen
-        reference={typeof reference === "string" ? reference : undefined}
-      />
+    <PaymentScreen
+      reference={typeof reference === "string" ? reference : undefined}
+    />
   )
 }

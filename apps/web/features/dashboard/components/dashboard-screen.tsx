@@ -13,10 +13,30 @@ export function DashboardHome() {
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-12">
       <h1 className="text-3xl font-semibold">Dashboard</h1>
       <div className="flex flex-wrap gap-3">
-        <Button variant="outline-primary" render={<Link href="/dashboard/bookings" />}>My bookings</Button>
-        <Button variant="outline-primary" render={<Link href="/dashboard/transactions" />}>Transactions</Button>
-        <Button variant="outline-primary" render={<Link href="/dashboard/watchlist" />}>Watchlist</Button>
-        <Button variant="outline-primary" render={<Link href="/settings/profile" />}>My account</Button>
+        <Button
+          variant="outline-primary"
+          render={<Link href="/dashboard/bookings" />}
+        >
+          My bookings
+        </Button>
+        <Button
+          variant="outline-primary"
+          render={<Link href="/dashboard/transactions" />}
+        >
+          Transactions
+        </Button>
+        <Button
+          variant="outline-primary"
+          render={<Link href="/dashboard/watchlist" />}
+        >
+          Watchlist
+        </Button>
+        <Button
+          variant="outline-primary"
+          render={<Link href="/settings/profile" />}
+        >
+          My account
+        </Button>
       </div>
     </main>
   )
@@ -35,18 +55,51 @@ function WatchlistContent({ userId }: { userId: string }) {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-12">
       <h1 className="text-3xl font-semibold">Watchlist</h1>
-      {query.isPending ? <Loading label="Loading watchlist…" /> :
-        query.isError ? <p role="alert">{query.error.message}</p> :
-        !query.data.foundItems.length ? <p className="text-muted-foreground">You aren’t watching any boards yet.</p> :
-        query.data.foundItems.map(({ billboard }) => billboard && (
-          <div key={billboard._id} className="rounded-xl border border-border p-4">
-            <Link className="font-medium text-primary underline" href={`/billboards/${billboard._id}`}>{billboard.productType || billboard.mediaType}</Link>
-            <p className="text-sm text-muted-foreground">{billboard.locationAddress}, {billboard.city}, {billboard.state}</p>
-          </div>
-        ))}
+      {query.isPending ? (
+        <Loading label="Loading watchlist…" />
+      ) : query.isError ? (
+        <p role="alert">{query.error.message}</p>
+      ) : !query.data.foundItems.length ? (
+        <p className="text-muted-foreground">
+          You aren’t watching any boards yet.
+        </p>
+      ) : (
+        query.data.foundItems.map(
+          ({ billboard }) =>
+            billboard && (
+              <div
+                key={billboard._id}
+                className="rounded-xl border border-border p-4"
+              >
+                <Link
+                  className="font-medium text-primary underline"
+                  href={`/billboards/${billboard._id}`}
+                >
+                  {billboard.productType || billboard.mediaType}
+                </Link>
+                <p className="text-sm text-muted-foreground">
+                  {billboard.locationAddress}, {billboard.city},{" "}
+                  {billboard.state}
+                </p>
+              </div>
+            )
+        )
+      )}
       <div className="flex gap-3">
-        <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-        <Button variant="outline" disabled={!query.data?.nextPage} onClick={() => setPage(query.data?.nextPage ?? page)}>Next</Button>
+        <Button
+          variant="outline"
+          disabled={page <= 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Previous
+        </Button>
+        <Button
+          variant="outline"
+          disabled={!query.data?.nextPage}
+          onClick={() => setPage(query.data?.nextPage ?? page)}
+        >
+          Next
+        </Button>
       </div>
     </main>
   )
@@ -68,7 +121,9 @@ export function TransactionsScreen() {
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-6 py-12">
       <h1 className="text-3xl font-semibold">Transactions</h1>
-      <p className="text-muted-foreground">Transaction history is not available yet.</p>
+      <p className="text-muted-foreground">
+        Transaction history is not available yet.
+      </p>
     </main>
   )
 }
