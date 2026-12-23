@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 
-import { LegalPolicyPage } from "@/features/legal/components/legal-policy-page"
-import { legalPolicies } from "@/features/legal/data/policies"
+import { LegalContentPage } from "@/features/legal/components/legal-content-page"
 
 export const metadata: Metadata = { title: "Terms & Conditions" }
 
 export default function Page() {
-  return <LegalPolicyPage policy={legalPolicies.terms} />
+  return <LegalContentPage slug="terms-and-conditions" />
 }

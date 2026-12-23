@@ -4,6 +4,10 @@ import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  deprecated: { looseRouteMatching: true },
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+  },
   transpilePackages: ["@vaad/ui"],
 }
 
