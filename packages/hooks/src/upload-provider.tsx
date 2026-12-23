@@ -6,7 +6,7 @@ export type UploadFileRequest = (
   file: File,
   signal: AbortSignal,
   onProgress: (percent: number) => void
-) => Promise<string>
+) => Promise<string | { url: string; previewUrl?: string }>
 
 const UploadContext = createContext<UploadFileRequest | null>(null)
 

@@ -9,14 +9,13 @@ const authenticatedProxy = auth(
     loginPath: "/auth/login",
     renewPath: "/auth/renew",
     isProtected: (pathname) =>
-      ["/profile", "/settings", "/account"].some(
+      ["/profile", "/settings", "/account", "/dashboard", "/checkout"].some(
         (path) => pathname === path || pathname.startsWith(`${path}/`)
       ),
   })
 )
 
 export const proxy: NextProxy = async (request, event) => {
-  // The installed Auth.js lazy configuration resolves its wrapper asynchronously.
   const handler = await authenticatedProxy
   return handler(request, event)
 }

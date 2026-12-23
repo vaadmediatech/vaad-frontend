@@ -11,7 +11,7 @@ export const signUpSchema = passwordConfirmationSchema.safeExtend({
     .trim()
     .refine(
       (value) => !value || checkPhoneNumber(value),
-      "Enter a valid phone number including your country code."
+      "Enter a valid Nigerian phone number."
     ),
   termsAndCondition: z
     .boolean()
