@@ -17,12 +17,16 @@ export function useCartBoards(items: CartItem[]) {
       retry: 1,
     })),
   })
-  const boards = Object.fromEntries(items.map((item, index) => [
-    item.boardId, queries[index]?.data,
-  ]))
+  const boards = Object.fromEntries(
+    items.map((item, index) => [item.boardId, queries[index]?.data])
+  )
   const hasAllPrices = items.every((item) => !!boards[item.boardId])
   const subtotal = hasAllPrices
-    ? items.reduce((sum, item) => sum + getBoardPrice(boards[item.boardId]!).price * item.months, 0)
+    ? items.reduce(
+        (sum, item) =>
+          sum + getBoardPrice(boards[item.boardId]!).price * item.months,
+        0
+      )
     : null
   return { boards, subtotal }
 }

@@ -18,7 +18,12 @@ export function CartDrawer() {
   const count = useCartStore((state) => state.items.length)
 
   return (
-    <Sheet open onOpenChange={(open) => { if (!open) router.back() }}>
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) router.back()
+      }}
+    >
       <SheetContent className="w-full sm:max-w-2xl!">
         <div className="flex items-center gap-3 p-5 pr-12 sm:p-8 sm:pr-12">
           <SheetTitle>
