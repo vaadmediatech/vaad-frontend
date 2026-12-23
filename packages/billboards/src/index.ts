@@ -52,3 +52,19 @@ export async function getExploreBoards(
   )
   return data.result
 }
+
+/** Discount data returned with public board details. */
+export type BoardDiscount = {
+  _id: string
+  name: string
+  type: "FIXED" | "PERCENTAGE"
+  value: number
+  endsAt: string
+}
+
+export type PublicBoardDetails = PublicBoard & {
+  format?: string
+  illumination?: string
+  description?: string
+  discount?: BoardDiscount | null
+}

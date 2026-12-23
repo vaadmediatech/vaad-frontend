@@ -10,13 +10,36 @@ const buttonGroupVariants = cva(
     variants: {
       orientation: {
         horizontal:
-          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-lg! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
+          "*:data-slot:rounded-r-none [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
         vertical:
-          "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+          "flex-col *:data-slot:rounded-b-none [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+      },
+      shape: {
+        default: "",
+        pill: "rounded-full border border-border",
       },
     },
+    compoundVariants: [
+      {
+        orientation: "horizontal",
+        shape: "default",
+        class: "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-lg!",
+      },
+      {
+        orientation: "vertical",
+        shape: "default",
+        class: "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg!",
+      },
+      {
+        orientation: "horizontal",
+        shape: "pill",
+        class:
+          "items-center [&>[data-slot]]:rounded-full! [&>[data-slot]]:border-0!",
+      },
+    ],
     defaultVariants: {
       orientation: "horizontal",
+      shape: "default",
     },
   }
 )
@@ -24,6 +47,7 @@ const buttonGroupVariants = cva(
 function ButtonGroup({
   className,
   orientation,
+  shape,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
   return (
@@ -31,7 +55,7 @@ function ButtonGroup({
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      className={cn(buttonGroupVariants({ orientation, shape }), className)}
       {...props}
     />
   )

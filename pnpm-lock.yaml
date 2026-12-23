@@ -376,6 +376,9 @@ importers:
       '@vaad/constants':
         specifier: workspace:*
         version: link:../../packages/constants
+      '@vaad/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@vaad/lib':
         specifier: workspace:*
         version: link:../../packages/lib

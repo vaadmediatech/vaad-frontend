@@ -1,3 +1,4 @@
+import type { BoardDiscount } from "@vaad/billboards"
 import type {
   BoardAvailability,
   BoardCore,
@@ -40,7 +41,7 @@ export type { BoardAssets } from "@vaad/types"
 export type DiscountOption = { _id: string; name: string; status: string }
 
 export type Discount = DiscountOption & {
-  type: "PERCENTAGE" | "FIXED"
+  type: BoardDiscount["type"]
   value: number
   startsAt: string
   endsAt: string

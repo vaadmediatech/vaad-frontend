@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <>
       <HeroBackground priority image={images.hero}>
-        <div className="mx-auto flex min-h-[420px] max-w-[1600px] flex-col justify-center px-6 pt-20 pb-12 md:min-h-[80svh] md:px-12 md:pt-28 md:pb-20 lg:px-20">
+        <div className="mx-auto flex min-h-[340px] max-w-[1600px] flex-col justify-center px-6 pb-12 md:min-h-[calc(80svh-9rem)] md:px-12 md:pb-20 lg:px-20">
           <h1 className="text-5xl leading-tight font-bold tracking-tight sm:text-6xl lg:text-7xl">
             Find It, Book It,
             <br /> Go Live!

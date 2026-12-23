@@ -5,7 +5,7 @@ import { useSession } from "@vaad/auth/client"
 
 import { billboardKeys } from "../../constants/queries"
 import type { HomepageMediaType } from "../../schemas/homepage-media"
-import { fetchHomepageMediaBoards } from "../../services/get-homepage-media-boards"
+import { fetchHomepageMediaBoards } from "../../services/actions/get-homepage-media-boards"
 
 export function useHomepageMediaBoards(
   mediaTypes: readonly HomepageMediaType[]
