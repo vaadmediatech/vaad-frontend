@@ -1,18 +1,25 @@
+import { Button } from "@vaad/ui/components/button"
 import type { Metadata } from "next"
+import Link from "next/link"
 
-import { CartItems } from "@/features/cart/components/cart-items"
-import { ProceedToCheckout } from "@/features/cart/components/proceed-to-checkout"
+import { CartContent } from "@/features/cart/components/cart-content"
 
 export const metadata: Metadata = { title: "My Cart" }
 
 export default function Page() {
   return (
-    <main className="mx-auto min-h-[50vh] max-w-[1600px] px-6 py-12 md:px-12 lg:px-20">
-      <h1 className="mb-6 text-3xl font-bold">My Cart</h1>
-      <CartItems />
-      <div className="mt-6">
-        <ProceedToCheckout />
-      </div>
+    <main className="mx-auto flex min-h-[65vh] max-w-5xl flex-col py-12">
+      <h1 className="px-5 text-3xl font-bold sm:px-8">My Cart</h1>
+      <CartContent
+        continueAction={
+          <Button
+            variant="outline-primary"
+            render={<Link href="/#billboards" />}
+          >
+            Continue booking
+          </Button>
+        }
+      />
     </main>
   )
 }
