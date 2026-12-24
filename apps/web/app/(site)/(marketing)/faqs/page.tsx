@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { OfficeLocationMap } from "@/components/office-location-map"
 import { ContentHero } from "@/features/content/components/content-hero"
 import { PortableContent } from "@/features/content/components/portable-content"
 import { FaqAccordion } from "@/features/legal/components/faq-accordion"
@@ -30,6 +31,9 @@ export default async function Page() {
             No questions have been published yet.
           </p>
         )}
+        <div className="pt-8">
+          <OfficeLocationMap />
+        </div>
         <p className="pt-6 text-muted-foreground">
           Still need help?{" "}
           <Link href="/contact" className="text-primary underline">

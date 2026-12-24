@@ -11,19 +11,19 @@ export default function HomePage() {
   return (
     <>
       <HeroBackground priority image={images.hero}>
-        <div className="mx-auto flex min-h-[340px] max-w-[1600px] flex-col justify-center px-6 pb-12 md:min-h-[calc(80svh-9rem)] md:px-12 md:pb-20 lg:px-20">
-          <h1 className="text-5xl leading-tight font-bold tracking-tight sm:text-6xl lg:text-7xl">
+        <HeroBackground.Container className="flex min-h-[340px] flex-col justify-center md:min-h-[calc(80svh-9rem)] md:pb-20">
+          <HeroBackground.Title>
             Find It, Book It,
             <br /> Go Live!
-          </h1>
-          <p className="mt-4 text-base text-white/85 md:text-lg">
+          </HeroBackground.Title>
+          <HeroBackground.Description>
             Tell us your location, media type, campaign duration and budget.
             VAAD+ will recommend suitable OOH opportunities and provide a quote.
-          </p>
+          </HeroBackground.Description>
           <div className="mt-8">
             <BillboardSearch />
           </div>
-        </div>
+        </HeroBackground.Container>
       </HeroBackground>
       <ClientSection />
       <TrafficSection />

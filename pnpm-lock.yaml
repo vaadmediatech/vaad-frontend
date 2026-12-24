@@ -385,6 +385,9 @@ importers:
       '@vaad/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@vaad/location':
+        specifier: workspace:*
+        version: link:../../packages/location
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers

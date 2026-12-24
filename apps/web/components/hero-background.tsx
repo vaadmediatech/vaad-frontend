@@ -1,6 +1,6 @@
 import { cn } from "@vaad/ui/lib/utils"
 import Image, { type StaticImageData } from "next/image"
-import type { ReactNode } from "react"
+import type { ComponentPropsWithoutRef, ReactNode } from "react"
 
 export type HeroBackgroundProps = {
   image: StaticImageData | string
@@ -9,8 +9,12 @@ export type HeroBackgroundProps = {
   priority?: boolean
 }
 
+type HeroContainerProps = ComponentPropsWithoutRef<"div">
+type HeroTitleProps = ComponentPropsWithoutRef<"h1">
+type HeroDescriptionProps = ComponentPropsWithoutRef<"p">
+
 /** Decorative image and gradient for public page heroes. */
-export function HeroBackground({
+function HeroBackgroundRoot({
   image,
   children,
   className,
@@ -41,3 +45,42 @@ export function HeroBackground({
     </section>
   )
 }
+
+function HeroContainer({ className, ...props }: HeroContainerProps) {
+  return (
+    <div
+      className={cn(
+        "mx-auto max-w-[1600px] px-6 pb-12 md:px-12 md:pb-16 lg:px-20",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function HeroTitle({ className, ...props }: HeroTitleProps) {
+  return (
+    <h1
+      className={cn(
+        "text-3xl leading-tight font-bold tracking-tight sm:text-6xl md:text-5xl lg:text-7xl",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function HeroDescription({ className, ...props }: HeroDescriptionProps) {
+  return (
+    <p
+      className={cn("mt-4 text-base text-white/90 md:text-lg", className)}
+      {...props}
+    />
+  )
+}
+
+export const HeroBackground = Object.assign(HeroBackgroundRoot, {
+  Container: HeroContainer,
+  Title: HeroTitle,
+  Description: HeroDescription,
+})

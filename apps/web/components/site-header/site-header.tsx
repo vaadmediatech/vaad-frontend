@@ -64,7 +64,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
             : "bg-background text-foreground"
       )}
     >
-      <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-4 px-6 md:px-12 lg:px-20 xl:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-4 px-4 md:px-12 lg:px-20 xl:grid-cols-[1fr_auto_1fr]">
         <Logo
           href="/"
           variant={transparent ? "white" : "dark"}
@@ -102,7 +102,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
             </NavigationMenuList>
           </NavigationMenu>
         </div>
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-0 sm:gap-2">
           {status === "authenticated" && user ? (
             <>
               <UserDropdown

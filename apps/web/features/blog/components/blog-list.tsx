@@ -3,7 +3,6 @@
 import { Button } from "@vaad/ui/components/button"
 import { Search } from "lucide-react"
 import { parseAsString, useQueryState } from "nuqs"
-import { useState } from "react"
 
 import type { BlogCardData } from "../types"
 import { BlogCard } from "./blog-card"
@@ -19,7 +18,12 @@ export function BlogList({
   featuredIds: string[]
   initialSearch?: string
 }) {
-  const [search, setSearch] = useState(initialSearch)
+  const [search, setSearch] = useQueryState(
+    "q",
+    parseAsString
+      .withDefault(initialSearch)
+      .withOptions({ history: "push", clearOnDefault: false })
+  )
   const [category, setCategory] = useQueryState(
     "category",
     parseAsString.withDefault("").withOptions({ history: "push" })

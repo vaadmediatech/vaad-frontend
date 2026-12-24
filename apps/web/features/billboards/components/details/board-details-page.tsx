@@ -35,14 +35,14 @@ export function BoardDetailsPage({ board }: { board: PublicBoardDetails }) {
   return (
     <>
       <HeroBackground image={images.hero}>
-        <div className="mx-auto max-w-[1600px] px-6 pb-12 md:px-12 md:pb-16 lg:px-20">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+        <HeroBackground.Container>
+          <HeroBackground.Title>
             {board.mediaType} in {board.city}, {board.state}
-          </h1>
-          <p className="mt-4 text-sm text-white/85 md:text-base">
+          </HeroBackground.Title>
+          <HeroBackground.Description>
             Find the best {board.mediaType} advertising spaces in {board.city}
-          </p>
-        </div>
+          </HeroBackground.Description>
+        </HeroBackground.Container>
       </HeroBackground>
       <main className="mx-auto max-w-[1600px] px-6 py-10 md:px-12 lg:px-20 lg:py-16">
         <div className="grid items-stretch gap-3 lg:grid-cols-[1.08fr_0.92fr] lg:gap-x-12">

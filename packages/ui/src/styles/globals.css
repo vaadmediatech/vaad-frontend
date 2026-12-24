@@ -151,3 +151,7 @@
     transform: translateY(calc(-100% - var(--gap)));
   }
 }
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact-show {
+  display: none !important;
+}
