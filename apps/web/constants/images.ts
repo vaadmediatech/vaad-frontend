@@ -1,3 +1,6 @@
+import about1 from "@/assets/images/about-img-1.png"
+import about2 from "@/assets/images/about-img-2.png"
+import about3 from "@/assets/images/about-img-3.png"
 import auth from "@/assets/images/auth-img.png"
 import hero from "@/assets/images/bg-hero-img.jpeg"
 import heroAlternate from "@/assets/images/bg-hero-img.jpg"
@@ -21,6 +24,7 @@ import women68 from "@/assets/images/testimonials/women-68.jpg"
 
 export const images = {
   auth,
+  about: { about1, about2, about3 },
   hero,
   heroAlternate,
   quoteBackground,

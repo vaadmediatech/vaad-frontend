@@ -19,6 +19,7 @@ export type UserDropdownProps = {
   name: string
   email?: string | null
   image?: string | null
+  compactTrigger?: boolean
   children: ReactNode
 }
 
@@ -26,13 +27,19 @@ export function UserDropdown({
   name,
   email,
   image,
+  compactTrigger = false,
   children,
 }: UserDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Open user menu for ${name}`}
-        render={<Button variant="ghost" />}
+        render={
+          <Button
+            className={compactTrigger ? "px-0 sm:px-2.5" : undefined}
+            variant="ghost"
+          />
+        }
       >
         <Avatar size="lg">
           {image && <AvatarImage src={image} alt="" />}
