@@ -1,5 +1,8 @@
 "use client"
 
+import "react-pdf/dist/Page/AnnotationLayer.css"
+import "react-pdf/dist/Page/TextLayer.css"
+
 import { Button } from "@vaad/ui/components/button"
 import { cn } from "@vaad/ui/lib/utils"
 import {

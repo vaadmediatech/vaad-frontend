@@ -15,7 +15,7 @@ export function CommandPaletteTrigger(props: ComponentProps<typeof Button>) {
       variant="outline"
       aria-label="Search pages and actions"
       aria-haspopup="dialog"
-      className="size-9 justify-center border-border bg-muted/40 text-muted-foreground after:absolute after:-inset-1 hover:bg-muted sm:h-10 sm:w-60 sm:justify-start sm:gap-2.5 sm:px-3 sm:after:hidden"
+      className="relative size-9 justify-center border-border bg-muted/40 text-muted-foreground after:absolute after:-inset-1 hover:bg-muted sm:h-10 sm:w-60 sm:justify-start sm:gap-2.5 sm:px-3 sm:after:hidden"
       {...props}
     >
       <SearchIcon aria-hidden="true" className="size-4" />
