@@ -39,14 +39,12 @@ export function PortableContent({
   if (!value?.length) return null
   return (
     <div
-      data-portable-content
-      data-variant={variant}
       className={
         variant === "article"
-          ? "prose prose-neutral max-w-none"
+          ? "prose prose-neutral prose-p:my-3 prose-p:leading-relaxed prose-headings:my-5 prose-headings:font-semibold prose-headings:leading-snug prose-h2:text-lg prose-h3:text-lg prose-h4:text-lg prose-li:my-0.5 max-w-none text-foreground [--tw-prose-body:var(--foreground)] [--tw-prose-bold:var(--foreground)] [--tw-prose-bullets:var(--muted-foreground)] [--tw-prose-counters:var(--muted-foreground)] [--tw-prose-headings:var(--foreground)] [--tw-prose-links:var(--primary)] [--tw-prose-quotes:var(--foreground)] [&>:first-child]:mt-0 [&>:last-child]:mb-0"
           : variant === "legal"
-            ? "prose prose-neutral prose-sm prose-headings:mt-5 prose-headings:mb-2 prose-headings:font-semibold prose-p:my-2 prose-p:leading-relaxed prose-ul:my-2 prose-li:my-0.5 max-w-none"
-            : "prose prose-neutral prose-sm max-w-none"
+            ? "prose prose-neutral prose-sm prose-headings:mt-5 prose-headings:mb-2 prose-headings:font-semibold prose-p:my-2 prose-p:leading-relaxed prose-ul:my-2 prose-li:my-0.5 max-w-none text-foreground [--tw-prose-body:var(--foreground)] [--tw-prose-headings:var(--foreground)] [--tw-prose-links:var(--primary)]"
+            : "prose prose-neutral prose-sm max-w-none text-foreground [--tw-prose-body:var(--foreground)] [--tw-prose-headings:var(--foreground)] [--tw-prose-links:var(--primary)]"
       }
     >
       <PortableText value={value} components={components} />

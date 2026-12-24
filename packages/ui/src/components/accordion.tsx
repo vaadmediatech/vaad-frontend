@@ -1,22 +1,38 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { cn } from "cn"
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronUpIcon, type LucideIcon } from "lucide-react"
 
-function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
+function Accordion({
+  className,
+  variant = "default",
+  ...props
+}: AccordionPrimitive.Root.Props & { variant?: "default" | "cards" }) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={cn("flex w-full flex-col", className)}
+      className={cn(
+        "flex w-full flex-col",
+        variant === "cards" && "gap-4",
+        className
+      )}
       {...props}
     />
   )
 }
 
-function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
+function AccordionItem({
+  className,
+  variant = "default",
+  ...props
+}: AccordionPrimitive.Item.Props & { variant?: "default" | "card" }) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("not-last:border-b", className)}
+      className={cn(
+        "not-last:border-b",
+        variant === "card" && "rounded-2xl border-0 bg-muted px-5 shadow-sm",
+        className
+      )}
       {...props}
     />
   )
@@ -25,24 +41,32 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 function AccordionTrigger({
   className,
   children,
+  icons = [ChevronDownIcon, ChevronUpIcon],
+  variant = "default",
   ...props
-}: AccordionPrimitive.Trigger.Props) {
+}: AccordionPrimitive.Trigger.Props & {
+  icons?: [LucideIcon, LucideIcon]
+  variant?: "default" | "card"
+}) {
+  const [ClosedIcon, OpenIcon] = icons
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
           "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          variant === "card" &&
+            "items-center gap-4 rounded-none py-4 text-base font-normal no-underline hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0 **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-primary data-[state=open]:font-semibold",
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon
+        <ClosedIcon
           data-slot="accordion-trigger-icon"
           className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
         />
-        <ChevronUpIcon
+        <OpenIcon
           data-slot="accordion-trigger-icon"
           className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
         />

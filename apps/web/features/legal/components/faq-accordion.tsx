@@ -15,18 +15,11 @@ export function FaqAccordion({
   items: { id: string; question: string; answer: ReactNode }[]
 }) {
   return (
-    <Accordion
-      data-faq-accordion=""
-      defaultValue={items[0] ? [items[0].id] : []}
-    >
+    <Accordion variant="cards" defaultValue={items[0] ? [items[0].id] : []}>
       {items.map(({ id, question, answer }) => (
-        <AccordionItem key={id} value={id}>
-          <AccordionTrigger>
+        <AccordionItem key={id} value={id} variant="card">
+          <AccordionTrigger icons={[Plus, Minus]} variant="card">
             {question}
-            <span className="ml-auto shrink-0 text-primary" aria-hidden="true">
-              <Plus className="size-5 group-aria-expanded/accordion-trigger:hidden" />
-              <Minus className="hidden size-5 group-aria-expanded/accordion-trigger:block" />
-            </span>
           </AccordionTrigger>
           <AccordionContent>{answer}</AccordionContent>
         </AccordionItem>
