@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { billboardKeys } from "../../constants/queries"
-import { fetchPublicBoardAssets } from "../../services/get-board-assets"
+import { fetchPublicBoardAssets } from "../../services/actions/get-board-assets"
 
 export function useBoardAssets() {
   return useQuery({

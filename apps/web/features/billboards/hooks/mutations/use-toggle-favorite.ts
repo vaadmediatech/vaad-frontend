@@ -7,7 +7,7 @@ import type { PaginatedResponse } from "@vaad/types"
 import { usePathname, useRouter } from "next/navigation"
 
 import { billboardKeys } from "../../constants/queries"
-import { toggleBoardFavorite } from "../../services/toggle-favorite"
+import { toggleBoardFavorite } from "../../services/actions/toggle-favorite"
 
 function updateFavorite(
   data: LandingBoards | undefined,

@@ -26,6 +26,7 @@ import { usePathname } from "next/navigation"
 import { useState } from "react"
 
 import { icons } from "@/constants/icons"
+import { CartNavigation } from "@/features/cart/components/cart-navigation"
 import { useScrollThreshold } from "@/hooks/use-scroll-threshold"
 
 import { siteNavigation, type SiteNavigationItem } from "./navigation"
@@ -37,11 +38,17 @@ export type SiteHeaderProps = {
 export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   const pathname = usePathname()
   const { data: session, status } = useSession()
-  const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
+  const { logout, isPending } = useLogout({
+    loginHref: pathname.startsWith("/dashboard") ? "/auth/login" : "/",
+  })
   const scrolled = useScrollThreshold(12)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const overlayHeader = appearance === "transparent" && pathname === "/"
+  const overlayHeader =
+    appearance === "transparent" &&
+    (pathname === "/" ||
+      pathname.startsWith("/checkout") ||
+      pathname.startsWith("/billboards/"))
   const transparent = overlayHeader && !scrolled && !mobileOpen
   const user = session?.user
 
@@ -68,10 +75,17 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <DesktopNavItem item={siteNavigation.outdoor} />
+                <DesktopNavItem
+                  item={siteNavigation.outdoor}
+                  inverse={transparent}
+                />
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>Services</NavigationMenuTrigger>
+                <NavigationMenuTrigger
+                  appearance={transparent ? "inverse" : "default"}
+                >
+                  Services
+                </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <div className="grid w-52 gap-1">
                     {siteNavigation.services.map((item) => (
@@ -82,7 +96,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
               </NavigationMenuItem>
               {siteNavigation.primary.map((item) => (
                 <NavigationMenuItem key={item.href}>
-                  <DesktopNavItem item={item} />
+                  <DesktopNavItem item={item} inverse={transparent} />
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>
@@ -91,14 +105,6 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
         <div className="flex items-center justify-end gap-2">
           {status === "authenticated" && user ? (
             <>
-              <Button
-                nativeButton={false}
-                variant="ghost"
-                size="icon"
-                render={<Link href="/cart" aria-label="Cart" />}
-              >
-                <icons.ShoppingCart />
-              </Button>
               <UserDropdown
                 name={user.name || "Account"}
                 email={user.email}
@@ -131,6 +137,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
               </Button>
             </div>
           ) : null}
+          <CartNavigation inverse={transparent} />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               render={
@@ -217,9 +224,18 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   )
 }
 
-function DesktopNavItem({ item }: { item: SiteNavigationItem }) {
+function DesktopNavItem({
+  item,
+  inverse = false,
+}: {
+  item: SiteNavigationItem
+  inverse?: boolean
+}) {
   return (
-    <NavigationMenuLink render={<Link href={item.href} />}>
+    <NavigationMenuLink
+      appearance={inverse ? "inverse" : "default"}
+      render={<Link href={item.href} />}
+    >
       {item.label}
     </NavigationMenuLink>
   )

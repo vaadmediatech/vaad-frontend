@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "@vaad/auth/client"
 
 import { billboardKeys } from "../../constants/queries"
-import { fetchLandingBoards } from "../../services/get-landing-boards"
+import { fetchLandingBoards } from "../../services/actions/get-landing-boards"
 
 export function useLandingBoards() {
   const { data: session, status } = useSession()

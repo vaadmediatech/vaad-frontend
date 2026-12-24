@@ -59,14 +59,23 @@ const navigationMenuTriggerStyle = cva(
 )
 
 function NavigationMenuTrigger({
+  appearance = "default",
   className,
   children,
   ...props
-}: NavigationMenuPrimitive.Trigger.Props) {
+}: NavigationMenuPrimitive.Trigger.Props & {
+  appearance?: "default" | "inverse"
+}) {
   return (
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
-      className={cn(navigationMenuTriggerStyle(), "group", className)}
+      className={cn(
+        navigationMenuTriggerStyle(),
+        "group",
+        appearance === "inverse" &&
+          "text-white hover:bg-white/10 focus:bg-white/10 focus-visible:ring-white/70 data-popup-open:bg-white/10 data-popup-open:hover:bg-white/15 data-open:bg-white/10 data-open:hover:bg-white/15 data-open:focus:bg-white/10",
+        className
+      )}
       {...props}
     >
       {children}{" "}
@@ -124,14 +133,19 @@ function NavigationMenuPositioner({
 }
 
 function NavigationMenuLink({
+  appearance = "default",
   className,
   ...props
-}: NavigationMenuPrimitive.Link.Props) {
+}: NavigationMenuPrimitive.Link.Props & {
+  appearance?: "default" | "inverse"
+}) {
   return (
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
         "flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted [&_svg:not([class*='size-'])]:size-4",
+        appearance === "inverse" &&
+          "text-white hover:bg-white/10 focus:bg-white/10 focus-visible:ring-white/70 data-active:bg-white/10 data-active:hover:bg-white/15 data-active:focus:bg-white/10",
         className
       )}
       {...props}

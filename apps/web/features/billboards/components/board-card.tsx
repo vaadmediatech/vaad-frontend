@@ -3,9 +3,12 @@ import { formatCurrency } from "@vaad/lib"
 import { ShimmerImage } from "@vaad/ui/components/image"
 import { Skeleton } from "@vaad/ui/components/skeleton"
 import { cn } from "@vaad/ui/lib/utils"
+import { Route } from "next"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { BoardActionButton } from "./board-action-button"
+import { BoardActionButton } from "@/features/billboards/components/board-action-button"
+
 import { BoardAvailability } from "./board-availability"
 import { BoardFavorite } from "./board-favorite"
 
@@ -59,7 +62,9 @@ export function BoardCard({ board, variant = "grid", action }: BoardCardProps) {
         )}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="text-lg font-semibold">{board.productType}</h3>
+          <h3 className="text-lg font-semibold">
+            <Link href={`/billboards/${board._id}`}>{board.productType}</Link>
+          </h3>
           {list && <BoardAvailability board={board} />}
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -77,7 +82,12 @@ export function BoardCard({ board, variant = "grid", action }: BoardCardProps) {
               /mo
             </span>
           </p>
-          {action ?? <BoardActionButton status={board.status} />}
+          {action ?? (
+            <BoardActionButton
+              path={`/billboards/${board._id}` as Route}
+              status={board.status}
+            />
+          )}
         </div>
       </div>
     </article>

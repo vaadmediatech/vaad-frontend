@@ -19,7 +19,7 @@ export function HeroBackground({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden bg-black text-white",
+        "relative isolate overflow-hidden bg-black pt-20 text-white md:pt-40",
         className
       )}
     >

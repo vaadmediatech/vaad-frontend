@@ -31,6 +31,7 @@
     "@vaad/auth": "workspace:*",
     "@vaad/constants": "workspace:*",
     "@vaad/lib": "workspace:*",
+    "@vaad/hooks": "workspace:*",
     "@vaad/providers": "workspace:*",
     "@vaad/types": "workspace:*",
     "@vaad/ui": "workspace:*",
