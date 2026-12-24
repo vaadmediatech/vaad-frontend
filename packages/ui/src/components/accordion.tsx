@@ -24,13 +24,17 @@ function AccordionItem({
   className,
   variant = "default",
   ...props
-}: AccordionPrimitive.Item.Props & { variant?: "default" | "card" }) {
+}: AccordionPrimitive.Item.Props & {
+  variant?: "default" | "card" | "filter"
+}) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
       className={cn(
         "not-last:border-b",
         variant === "card" && "rounded-2xl border-0 bg-muted px-5 shadow-sm",
+        variant === "filter" &&
+          "overflow-hidden rounded-md border bg-background",
         className
       )}
       {...props}
@@ -46,7 +50,7 @@ function AccordionTrigger({
   ...props
 }: AccordionPrimitive.Trigger.Props & {
   icons?: [LucideIcon, LucideIcon]
-  variant?: "default" | "card"
+  variant?: "default" | "card" | "filter"
 }) {
   const [ClosedIcon, OpenIcon] = icons
   return (
@@ -57,6 +61,8 @@ function AccordionTrigger({
           "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
           variant === "card" &&
             "items-center gap-4 rounded-none py-4 text-base font-normal no-underline hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0 **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-primary data-[state=open]:font-semibold",
+          variant === "filter" &&
+            "items-center rounded-none border-b bg-muted/40 px-3 py-2.5 text-sm font-semibold",
           className
         )}
         {...props}
@@ -76,10 +82,11 @@ function AccordionTrigger({
 }
 
 function AccordionContent({
+  variant = "default",
   className,
   children,
   ...props
-}: AccordionPrimitive.Panel.Props) {
+}: AccordionPrimitive.Panel.Props & { variant?: "default" | "filter" }) {
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
@@ -89,6 +96,7 @@ function AccordionContent({
       <div
         className={cn(
           "h-(--accordion-panel-height) pt-0 pb-2.5 data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          variant === "filter" && "px-3 py-2",
           className
         )}
       >

@@ -1,19 +1,36 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
+import { useSession } from "@vaad/auth/client"
 import type { ExploreBoardParams, PublicBoard } from "@vaad/billboards"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@vaad/ui/components/accordion"
 import { Button } from "@vaad/ui/components/button"
+import { Checkbox } from "@vaad/ui/components/checkbox"
 import { EmptyState } from "@vaad/ui/components/empty-state"
 import { PaginationControls } from "@vaad/ui/components/pagination-controls"
-import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { Grid2X2, List, X } from "lucide-react"
 import Image from "next/image"
+import { useState } from "react"
 
 import emptyStateImage from "@/assets/images/empty-state.png"
 import { HeroBackground } from "@/components/hero-background"
 import { images } from "@/constants/images"
 import { BillboardSearch } from "@/features/billboards/components/billboard-search"
-import { BoardCard } from "@/features/billboards/components/board-card"
+import {
+  BoardCard,
+  BoardCardSkeleton,
+} from "@/features/billboards/components/board-card"
+import {
+  ExploreBoardActions,
+  ExploreBoardListCard,
+  ExploreBoardListCardSkeleton,
+} from "@/features/billboards/components/explore-board-list-card"
+import { SearchableFilterList } from "@/features/billboards/components/searchable-filter-list"
 import { billboardKeys } from "@/features/billboards/constants/queries"
 import { useBoardAssets } from "@/features/billboards/hooks/queries/use-board-assets"
 import { useExploreParams } from "@/features/billboards/hooks/use-explore-params"
@@ -26,37 +43,39 @@ const priceBands = [
   { label: "₦1,000,000 – ₦2,000,000", value: "1000000-2000000" },
   { label: "₦2,000,000 – ₦5,000,000", value: "2000000-5000000" },
 ]
-const audienceOptions = [
-  "Mass Market Consumers",
-  "Households",
-  "Individuals",
-  "Key Decision Makers",
-]
+const filterGroups = ["price", "landmark", "markets", "availability"]
 
 export function ExplorePage() {
+  const { data: session, status } = useSession()
+  const userId = session?.user.id ?? "guest"
   const [params, setParams] = useExploreParams()
+  const [filtersVisible, setFiltersVisible] = useState(false)
+  const [openFilters, setOpenFilters] = useState<string[]>(filterGroups)
   const assets = useBoardAssets()
   const request: ExploreBoardParams = {
     ...(params.city ? { city: params.city } : {}),
-    ...(params.state?.length ? { state: params.state } : {}),
-    ...(params.landmark?.length ? { landmark: params.landmark } : {}),
-    ...(params.price?.length ? { priceRanges: params.price } : {}),
-    ...(params.availability?.length
+    ...(params.state?.[0] ? { state: [params.state[0]] } : {}),
+    ...(params.landmark?.[0] ? { landmark: [params.landmark[0]] } : {}),
+    ...(params.price?.[0] ? { priceRanges: [params.price[0]] } : {}),
+    ...(params.availability?.[0]
       ? {
-          availability: params.availability.filter(
-            (v): v is "available" | "unavailable" =>
-              v === "available" || v === "unavailable"
-          ),
+          availability: params.availability
+            .slice(0, 1)
+            .filter(
+              (v): v is "available" | "unavailable" =>
+                v === "available" || v === "unavailable"
+            ),
         }
       : {}),
     ...(params.media ? { mediaTypes: [params.media] } : {}),
     ...(params.product ? { productTypes: [params.product] } : {}),
     page: params.page,
-    limit: 10,
+    limit: params.pageSize,
   }
   const results = useQuery({
-    queryKey: [...billboardKeys.exploreLists("guest"), request],
+    queryKey: [...billboardKeys.exploreLists(userId), request],
     queryFn: () => searchPublicBoards(request),
+    enabled: status !== "loading",
   })
   const found = results.data?.foundItems ?? []
   const selectedType = params.product || params.media || "Outdoor Advertising"
@@ -65,8 +84,8 @@ export function ExplorePage() {
     : selectedType
   const location = params.city
     ? `${params.city}, Nigeria`
-    : params.state?.length
-      ? `${params.state.join(", ")}, Nigeria`
+    : params.state?.[0]
+      ? `${params.state[0]}, Nigeria`
       : "Nigeria"
   const title = `${typeTitle} in ${location}`
 
@@ -111,7 +130,7 @@ export function ExplorePage() {
             city: params.city ?? "",
           }}
           onSubmit={(filters) =>
-            void setParams({
+            setParams({
               media: filters.mediaType || null,
               product: filters.productType || null,
               city: filters.city || null,
@@ -119,132 +138,144 @@ export function ExplorePage() {
             })
           }
         />
-        <div className="mt-8 grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-          <aside className="space-y-3" aria-label="Filter billboards">
-            <h2 className="text-sm font-semibold">Filter by</h2>
-            <FilterPanel title="Pricing">
-              {priceBands.map((band) => (
-                <label
-                  key={band.value}
-                  className="flex items-center gap-2 py-1.5 text-xs"
+        <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 lg:gap-x-5">
+          <aside
+            className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:flex lg:h-[calc(100vh-7rem)] lg:flex-col lg:space-y-2"
+            aria-label="Filter billboards"
+          >
+            <h2 className="hidden shrink-0 text-sm font-semibold lg:block">
+              Filter by
+            </h2>
+            <Button
+              variant="outline"
+              className="w-full lg:hidden"
+              aria-expanded={filtersVisible}
+              aria-controls="explore-options"
+              onClick={() => setFiltersVisible(!filtersVisible)}
+            >
+              {filtersVisible ? "Hide filters" : "Filter by"}
+            </Button>
+            <div
+              id="explore-options"
+              className={`${filtersVisible ? "block" : "hidden"} min-h-0 lg:block lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1`}
+            >
+              <div className="[&>*]:gap-1.5 lg:[&>*]:gap-1">
+                <Accordion
+                  multiple
+                  value={openFilters}
+                  onValueChange={(value) => setOpenFilters(value)}
                 >
-                  <input
-                    type="checkbox"
-                    checked={params.price?.includes(band.value) ?? false}
-                    onChange={(e) =>
-                      update({
-                        price: e.target.checked
-                          ? [...(params.price ?? []), band.value]
-                          : (params.price ?? []).filter(
-                              (v) => v !== band.value
-                            ),
-                      })
-                    }
-                  />
-                  {band.label}
-                </label>
-              ))}
-            </FilterPanel>
-            <FilterPanel title="Landmark">
-              <SearchableSelect
-                value={params.landmark?.[0] ?? ""}
-                options={(assets.data?.landmarks ?? []).map((value) => ({
-                  value,
-                  label: value,
-                }))}
-                placeholder="Search landmark"
-                searchPlaceholder="Search landmark"
-                onChange={(value) => {
-                  if (!value) return
-                  const selected = params.landmark ?? []
-                  update({
-                    landmark: selected.includes(value)
-                      ? selected.filter((item) => item !== value)
-                      : [...selected, value],
-                  })
-                }}
-                loading={assets.isPending}
-                error={assets.isError ? "Could not load landmarks." : undefined}
-                onRetry={() => void assets.refetch()}
-              />
-            </FilterPanel>
-            <FilterPanel title="Major Markets">
-              <SearchableSelect
-                value={params.state?.[0] ?? ""}
-                options={Object.keys(assets.data?.statesAndCites ?? {}).map(
-                  (value) => ({ value, label: value })
-                )}
-                placeholder="Major markets"
-                searchPlaceholder="Search states"
-                onChange={(value) => {
-                  if (!value) return
-                  const selected = params.state ?? []
-                  update({
-                    state: selected.includes(value)
-                      ? selected.filter((item) => item !== value)
-                      : [...selected, value],
-                    city: null,
-                  })
-                }}
-                loading={assets.isPending}
-                error={assets.isError ? "Could not load markets." : undefined}
-                onRetry={() => void assets.refetch()}
-              />
-              {params.state?.[0] && (
-                <SearchableSelect
-                  value={params.city ?? ""}
-                  options={(
-                    assets.data?.statesAndCites[params.state[0]] ?? []
-                  ).map((value) => ({ value, label: value }))}
-                  placeholder="Select city"
-                  searchPlaceholder="Search cities"
-                  onChange={(city) => update({ city: city || null })}
-                />
-              )}
-            </FilterPanel>
-            <FilterPanel title="Availability">
-              {(
-                [
-                  { label: "Available Now", value: "available" },
-                  { label: "Unavailable", value: "unavailable" },
-                ] as const
-              ).map((item) => (
-                <label
-                  key={item.value}
-                  className="flex items-center gap-2 py-1.5 text-xs"
-                >
-                  <input
-                    type="checkbox"
-                    checked={params.availability?.includes(item.value) ?? false}
-                    onChange={(e) =>
-                      update({
-                        availability: e.target.checked
-                          ? [...(params.availability ?? []), item.value]
-                          : (params.availability ?? []).filter(
-                              (v) => v !== item.value
-                            ),
-                      })
-                    }
-                  />
-                  {item.label}
-                </label>
-              ))}
-            </FilterPanel>
-            <FilterPanel title="Target Audience">
-              <input
-                aria-label="Target audience filter is not available yet"
-                placeholder="Target audience"
-                disabled
-                className="h-9 w-full rounded-md border bg-muted/20 px-3 text-xs text-muted-foreground"
-              />
-              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                {audienceOptions.map((audience) => (
-                  <li key={audience} className="px-1 py-1">
-                    {audience}
-                  </li>
-                ))}
-              </ul>
-            </FilterPanel>
+                  <AccordionItem value="price" variant="filter">
+                    <AccordionTrigger variant="filter">
+                      Pricing
+                    </AccordionTrigger>
+                    <AccordionContent variant="filter">
+                      {priceBands.map((band) => (
+                        <FilterCheckbox
+                          key={band.value}
+                          label={band.label}
+                          checked={params.price?.[0] === band.value}
+                          onChange={(checked) =>
+                            update({
+                              price: checked ? [band.value] : null,
+                            })
+                          }
+                        />
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="landmark" variant="filter">
+                    <AccordionTrigger variant="filter">
+                      Landmark
+                    </AccordionTrigger>
+                    <AccordionContent variant="filter">
+                      <SearchableFilterList
+                        label="Landmark"
+                        placeholder="Search landmark"
+                        options={(assets.data?.landmarks ?? []).map(
+                          (value) => ({
+                            value,
+                            label: value,
+                          })
+                        )}
+                        selected={params.landmark?.[0] ?? null}
+                        loading={assets.isPending}
+                        onSelect={(value) =>
+                          update({
+                            landmark: value ? [value] : null,
+                          })
+                        }
+                      />
+                      {assets.isError && (
+                        <FilterError onRetry={() => void assets.refetch()} />
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="markets" variant="filter">
+                    <AccordionTrigger variant="filter">
+                      Major Markets
+                    </AccordionTrigger>
+                    <AccordionContent variant="filter">
+                      <SearchableFilterList
+                        label="Major markets"
+                        placeholder="Major markets"
+                        options={Object.keys(
+                          assets.data?.statesAndCites ?? {}
+                        ).map((value) => ({ value, label: value }))}
+                        selected={params.state?.[0] ?? null}
+                        loading={assets.isPending}
+                        onSelect={(value) =>
+                          update({
+                            state: value ? [value] : null,
+                            city: null,
+                          })
+                        }
+                      />
+                      {assets.isError && (
+                        <FilterError onRetry={() => void assets.refetch()} />
+                      )}
+                      {params.state?.[0] && (
+                        <div className="mt-3 border-t pt-2">
+                          <SearchableFilterList
+                            label={`Cities in ${params.state[0]}`}
+                            placeholder="Search cities"
+                            options={(
+                              assets.data?.statesAndCites[params.state[0]] ?? []
+                            ).map((value) => ({ value, label: value }))}
+                            selected={params.city ?? null}
+                            onSelect={(value) => update({ city: value })}
+                          />
+                        </div>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="availability" variant="filter">
+                    <AccordionTrigger variant="filter">
+                      Availability
+                    </AccordionTrigger>
+                    <AccordionContent variant="filter">
+                      {(
+                        [
+                          { label: "Available Now", value: "available" },
+                          { label: "Unavailable", value: "unavailable" },
+                        ] as const
+                      ).map((item) => (
+                        <FilterCheckbox
+                          key={item.value}
+                          label={item.label}
+                          checked={params.availability?.[0] === item.value}
+                          onChange={(checked) =>
+                            update({
+                              availability: checked ? [item.value] : null,
+                            })
+                          }
+                        />
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+            </div>
           </aside>
 
           <section className="min-w-0">
@@ -291,7 +322,7 @@ export function ExplorePage() {
                   onRemove={() => update({ product: null })}
                 />
               )}
-              {(params.availability ?? []).map((value) => (
+              {(params.availability ?? []).slice(0, 1).map((value) => (
                 <FilterChip
                   key={value}
                   label={
@@ -305,7 +336,7 @@ export function ExplorePage() {
                   }
                 />
               ))}
-              {(params.price ?? []).map((value) => (
+              {(params.price ?? []).slice(0, 1).map((value) => (
                 <FilterChip
                   key={value}
                   label={
@@ -319,7 +350,7 @@ export function ExplorePage() {
                   }
                 />
               ))}
-              {(params.landmark ?? []).map((value) => (
+              {(params.landmark ?? []).slice(0, 1).map((value) => (
                 <FilterChip
                   key={value}
                   label={value}
@@ -331,7 +362,7 @@ export function ExplorePage() {
                   }
                 />
               ))}
-              {(params.state ?? []).map((value) => (
+              {(params.state ?? []).slice(0, 1).map((value) => (
                 <FilterChip
                   key={value}
                   label={value}
@@ -349,9 +380,23 @@ export function ExplorePage() {
                 />
               )}
             </div>
-            {results.isPending ? (
-              <div className="py-20 text-center text-sm text-muted-foreground">
-                Loading billboards…
+            {results.isPending || results.isFetching ? (
+              <div
+                aria-label="Loading billboards"
+                aria-busy="true"
+                className={
+                  params.view === "grid"
+                    ? "grid auto-rows-max content-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                    : "space-y-6"
+                }
+              >
+                {Array.from({ length: 6 }, (_, index) =>
+                  params.view === "grid" ? (
+                    <BoardCardSkeleton key={index} />
+                  ) : (
+                    <ExploreBoardListCardSkeleton key={index} />
+                  )
+                )}
               </div>
             ) : results.isError ? (
               <EmptyState
@@ -375,27 +420,37 @@ export function ExplorePage() {
                 <div
                   className={
                     params.view === "grid"
-                      ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-                      : "space-y-3"
+                      ? "grid auto-rows-max content-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                      : "space-y-6"
                   }
                 >
-                  {found.map((board) => (
-                    <BoardCard
-                      key={board._id}
-                      board={board as PublicBoard}
-                      variant={params.view === "grid" ? "grid" : "list"}
-                    />
-                  ))}
+                  {found.map((board) =>
+                    params.view === "grid" ? (
+                      <BoardCard
+                        key={board._id}
+                        board={board as PublicBoard}
+                        action={
+                          <ExploreBoardActions board={board as PublicBoard} />
+                        }
+                      />
+                    ) : (
+                      <ExploreBoardListCard
+                        key={board._id}
+                        board={board as PublicBoard}
+                      />
+                    )
+                  )}
                 </div>
                 <PaginationControls
                   className="mt-6"
                   page={params.page}
-                  pageSize={10}
+                  pageSize={params.pageSize}
                   total={results.data?.count ?? 0}
                   onPageChange={(page) => void setParams({ page })}
-                  onPageSizeChange={() => undefined}
+                  onPageSizeChange={(pageSize) => update({ pageSize })}
                 />
                 <SimilarResults
+                  userId={userId}
                   boards={found}
                   media={params.media}
                   product={params.product}
@@ -409,20 +464,34 @@ export function ExplorePage() {
   )
 }
 
-function FilterPanel({
-  title,
-  children,
+function FilterCheckbox({
+  label,
+  checked,
+  onChange,
 }: {
-  title: string
-  children: React.ReactNode
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
 }) {
   return (
-    <section className="rounded-md border bg-background">
-      <h3 className="border-b bg-muted/40 px-3 py-2 text-sm font-semibold">
-        {title}
-      </h3>
-      <div className="p-3">{children}</div>
-    </section>
+    <label className="flex min-h-8 cursor-pointer items-center gap-2 py-1 text-xs">
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(value) => onChange(value === true)}
+      />
+      <span>{label}</span>
+    </label>
+  )
+}
+
+function FilterError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mt-2 rounded-md bg-destructive/5 px-2 py-2 text-xs text-muted-foreground">
+      Could not load options.{" "}
+      <button className="font-medium text-primary" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
   )
 }
 
@@ -437,7 +506,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onRemove}
-      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs"
+      className="inline-flex items-center gap-1 rounded-full border border-primary px-2.5 py-1 text-xs"
     >
       <span className="sr-only">Remove </span>
       {label}
@@ -447,10 +516,12 @@ function FilterChip({
 }
 
 function SimilarResults({
+  userId,
   boards,
   media,
   product,
 }: {
+  userId: string
   boards: PublicBoard[]
   media: string | null
   product: string | null
@@ -463,7 +534,7 @@ function SimilarResults({
   }
   const related = useQuery({
     queryKey: [
-      ...billboardKeys.exploreLists("guest"),
+      ...billboardKeys.exploreLists(userId),
       "similar",
       params,
       boards.map((board) => board._id),

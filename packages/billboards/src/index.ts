@@ -13,6 +13,7 @@ export type PublicBoard = BoardCore & {
   favorite?: boolean
   availableInDays?: number
   hotDeal?: boolean
+  discount?: BoardDiscount | null
   discountedPrice?: number | null
   currentPrice?: number
   bookable?: boolean

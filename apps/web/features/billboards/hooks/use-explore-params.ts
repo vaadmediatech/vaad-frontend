@@ -37,6 +37,11 @@ export const exploreParsers = {
   landmark: parseAsArrayOf(parseAsString),
   price: parseAsArrayOf(priceParser),
   availability: parseAsArrayOf(availabilityParser),
+  pageSize: createParser<number>({
+    parse: (value) =>
+      [8, 10, 20, 50].includes(Number(value)) ? Number(value) : null,
+    serialize: String,
+  }).withDefault(8),
   page: pageParser.withDefault(1),
   view: viewParser.withDefault("list"),
 }
