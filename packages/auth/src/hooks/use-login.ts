@@ -28,7 +28,10 @@ export function useLogin(redirectTo: Route) {
       }
     },
     onError(error) {
-      toast.error(error.message)
+      if (!(
+        error instanceof SignInFailure && error.code === "verification_required"
+      ))
+        toast.error(error.message)
     },
     onSuccess() {
       router.replace(destination)
