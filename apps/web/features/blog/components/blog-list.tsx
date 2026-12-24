@@ -1,7 +1,12 @@
 "use client"
 
 import { Button } from "@vaad/ui/components/button"
-import { Input } from "@vaad/ui/components/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@vaad/ui/components/input-group"
 import { Search, X } from "lucide-react"
 import { parseAsString, useQueryState } from "nuqs"
 import { useState } from "react"
@@ -64,28 +69,28 @@ export function BlogList({
             </button>
           ))}
         </div>
-        <div data-blog-search className="relative w-full md:max-w-xs">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
+        <InputGroup className="w-full md:max-w-xs">
+          <InputGroupAddon>
+            <Search aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
             aria-label="Search posts by title or author"
             placeholder="Search posts..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
           {search && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setSearch("")}
-              className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <X className="size-4" />
-            </button>
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                aria-label="Clear search"
+                onClick={() => setSearch("")}
+              >
+                <X aria-hidden="true" />
+              </InputGroupButton>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
       </div>
       {!filtering && featured.length > 0 && (
         <section className="space-y-4">
