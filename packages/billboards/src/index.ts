@@ -13,6 +13,7 @@ export type PublicBoard = BoardCore & {
   favorite?: boolean
   availableInDays?: number
   hotDeal?: boolean
+  discount?: BoardDiscount | null
   discountedPrice?: number | null
   currentPrice?: number
   bookable?: boolean
@@ -21,6 +22,20 @@ export type PublicBoard = BoardCore & {
 
 export type LandingBoards = {
   landingPageBillboards: Record<string, PublicBoard[]>
+}
+
+export type ExploreBoardParams = {
+  locationAddress?: string
+  state?: string[]
+  city?: string
+  landmark?: string[]
+  priceRanges?: string[]
+  availability?: Array<"available" | "unavailable">
+  mediaTypes?: string[]
+  productTypes?: string[]
+  serviceTypes?: string[]
+  page?: number
+  limit?: number
 }
 
 /** Fetch filter options using the caller's transport and authentication policy. */
@@ -40,13 +55,17 @@ export async function getLandingBoards(
 /** Fetch a page of public boards for a specific media type. */
 export async function getExploreBoards(
   client: ReturnType<typeof createApiClient>,
-  mediaType: string,
+  params: ExploreBoardParams | string,
   limit = 6
 ) {
+  const query =
+    typeof params === "string"
+      ? { mediaTypes: [params], limit, page: 1 }
+      : params
   const { data } = await client.get<{ result: PaginatedResponse<PublicBoard> }>(
     boardEndpoints.explore,
     {
-      params: { mediaTypes: [mediaType], limit, page: 1 },
+      params: query,
       paramsSerializer: { indexes: null },
     }
   )

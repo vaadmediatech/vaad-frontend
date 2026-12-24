@@ -7,7 +7,9 @@ import {
   GroupedSelectList,
   GroupedSelectSearch,
 } from "@vaad/ui/components/grouped-select"
+import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { SearchableSelect } from "@vaad/ui/components/searchable-select"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { icons } from "@/constants/icons"
@@ -31,25 +33,40 @@ export function BillboardSearch({
   onSubmit,
 }: {
   initialFilters?: BillboardFilters
-  onSubmit?: (filters: BillboardFilters) => void
+  onSubmit?: (filters: BillboardFilters) => void | Promise<unknown>
 }) {
+  const router = useRouter()
   const assets = useBoardAssets()
   const [filters, setFilters] = useState(initialFilters)
+  const [searching, setSearching] = useState(false)
 
   const options = assets.data
   const mediaTypes = Object.keys(options?.mediaAndProductsTypes ?? {})
   const products = options?.mediaAndProductsTypes[filters.mediaType] ?? []
   const states = options?.statesAndCites ?? {}
 
-  function submit() {
-    onSubmit?.(filters)
+  async function submit() {
+    setSearching(true)
+    if (onSubmit) {
+      try {
+        await onSubmit(filters)
+      } finally {
+        setSearching(false)
+      }
+      return
+    }
+    const query = new URLSearchParams()
+    if (filters.mediaType) query.set("media", filters.mediaType)
+    if (filters.productType) query.set("product", filters.productType)
+    if (filters.city) query.set("city", filters.city)
+    router.push(`/explore?${query.toString()}`)
   }
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault()
-        submit()
+        void submit()
       }}
       className="grid min-w-0 gap-3 rounded-lg bg-background p-4 text-foreground shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_7.5rem] lg:items-end"
     >
@@ -98,14 +115,15 @@ export function BillboardSearch({
           onChange={(city) => setFilters({ ...filters, city })}
         />
       </div>
-      <Button
+      <LoadingButton
         type="submit"
         className="w-full sm:self-end"
-        disabled={!onSubmit || assets.isPending || assets.isError}
-        title={!onSubmit ? "Search results are coming soon" : undefined}
+        disabled={assets.isPending || assets.isError}
+        pending={searching}
+        loadingText="Searching…"
       >
         Search
-      </Button>
+      </LoadingButton>
     </form>
   )
 }

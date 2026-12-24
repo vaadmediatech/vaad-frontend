@@ -20,7 +20,7 @@ export function BoardFavorite({
       type="button"
       className={cn(
         buttonVariants({ variant: "outline", size: "icon-sm" }),
-        "absolute right-2 bottom-2 rounded-full bg-background/90"
+        "absolute right-2 bottom-2 z-10 rounded-full bg-background/90"
       )}
       aria-label={favorite ? "Remove from watchlist" : "Save to watchlist"}
       aria-pressed={favorite}
