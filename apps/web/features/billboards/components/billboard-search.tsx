@@ -8,6 +8,7 @@ import {
   GroupedSelectSearch,
 } from "@vaad/ui/components/grouped-select"
 import { SearchableSelect } from "@vaad/ui/components/searchable-select"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { icons } from "@/constants/icons"
@@ -33,6 +34,7 @@ export function BillboardSearch({
   initialFilters?: BillboardFilters
   onSubmit?: (filters: BillboardFilters) => void
 }) {
+  const router = useRouter()
   const assets = useBoardAssets()
   const [filters, setFilters] = useState(initialFilters)
 
@@ -42,7 +44,12 @@ export function BillboardSearch({
   const states = options?.statesAndCites ?? {}
 
   function submit() {
-    onSubmit?.(filters)
+    if (onSubmit) return onSubmit(filters)
+    const query = new URLSearchParams()
+    if (filters.mediaType) query.set("media", filters.mediaType)
+    if (filters.productType) query.set("product", filters.productType)
+    if (filters.city) query.set("city", filters.city)
+    router.push(`/explore?${query.toString()}`)
   }
 
   return (
@@ -101,8 +108,7 @@ export function BillboardSearch({
       <Button
         type="submit"
         className="w-full sm:self-end"
-        disabled={!onSubmit || assets.isPending || assets.isError}
-        title={!onSubmit ? "Search results are coming soon" : undefined}
+        disabled={assets.isPending || assets.isError}
       >
         Search
       </Button>
