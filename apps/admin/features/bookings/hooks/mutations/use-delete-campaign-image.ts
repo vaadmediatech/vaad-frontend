@@ -12,6 +12,7 @@ export function useDeleteCampaignImage(id: string) {
     mutationFn: (imageId: string) => deleteCampaignImage(id, imageId),
     onSuccess: (report) => {
       client.setQueryData(bookingKeys.report(id), report)
+      void client.invalidateQueries({ queryKey: bookingKeys.detail(id) })
       toast.success("Campaign image deleted")
     },
   })

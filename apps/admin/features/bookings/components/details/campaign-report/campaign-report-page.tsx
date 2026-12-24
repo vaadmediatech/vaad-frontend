@@ -18,6 +18,7 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { SectionError } from "@vaad/ui/components/section-error"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import { format, isValid, parseISO } from "date-fns"
+import Link from "next/link"
 import { useState } from "react"
 
 import { campaignStatusDefinitions } from "@/constants/campaign-status"
@@ -106,6 +107,17 @@ export function CampaignReportPage({ id }: { id: string }) {
                           status={value}
                           definitions={campaignStatusDefinitions}
                         />
+                      ) : label === "Media partner ID" &&
+                        value &&
+                        report.campaign.mediaPartnerId ? (
+                        <Link
+                          className="text-primary underline"
+                          href={adminRoutes.mediaPartnerDetails(
+                            report.campaign.mediaPartnerId
+                          )}
+                        >
+                          {value}
+                        </Link>
                       ) : (
                         value || "—"
                       )}

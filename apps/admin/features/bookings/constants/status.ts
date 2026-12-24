@@ -1,6 +1,6 @@
 import type { StatusDefinition } from "@vaad/ui/components/status-badge"
 
-import type { BookingStatus } from "../types"
+import type { BookingStatus, PaymentStatus } from "../types"
 
 export const bookingStatuses: { value: BookingStatus; label: string }[] = [
   { value: "PENDING", label: "Pending" },
@@ -18,7 +18,14 @@ export const bookingStatusDefinitions = {
   CANCELLED: { label: "Cancelled", tone: "danger" },
 } satisfies Record<BookingStatus, StatusDefinition>
 
-export function getEditableBookingStatuses(status: BookingStatus) {
+export function getEditableBookingStatuses(
+  status: BookingStatus,
+  paymentStatus?: PaymentStatus
+) {
   if (status === "CANCELLED" || status === "CONFIRMED") return []
-  return bookingStatuses.filter((option) => option.value !== "CANCELLED")
+  return bookingStatuses.filter(
+    (option) =>
+      option.value !== "CANCELLED" &&
+      !(option.value === "CONFIRMED" && paymentStatus === "AWAITING_PAYMENT")
+  )
 }

@@ -225,7 +225,7 @@ export function MediaPartnerDetails({ code: id }: { code: string }) {
               onOpenChange={(open) => !open && setAction(null)}
               title="Approve application?"
               icon={<CheckIcon />}
-              description="Approve this application and activate the partner's business registration. The backend will assign a partner code if needed."
+              description="Approve this application and activate the partner's business registration."
               confirmLabel="Approve application"
               destructive={false}
               onConfirm={async () => {

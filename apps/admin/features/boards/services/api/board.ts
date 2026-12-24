@@ -3,6 +3,7 @@ import type { PaginatedResponse } from "@vaad/types"
 
 import type { toCreateBoardPayload } from "@/features/boards/schemas/create-board"
 import type { BoardEditPayload } from "@/features/boards/schemas/edit-board"
+import type { ReviewBoardInput } from "@/features/boards/schemas/review-board"
 import type {
   Board,
   BoardParams,
@@ -58,4 +59,8 @@ export async function deleteBoard(id: string) {
   )
   if (!data.deleted) throw new Error("The board could not be deleted.")
   return data
+}
+
+export async function reviewBoard(id: string, input: ReviewBoardInput) {
+  return (await apiClient.post<Board>(boardEndpoints.review(id), input)).data
 }

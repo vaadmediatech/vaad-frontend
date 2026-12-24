@@ -8,4 +8,5 @@ export const bookingKeys = {
   stats: ["admin-bookings", "stats"] as const,
   chart: (period: BookingPeriod) =>
     ["admin-bookings", "chart", period] as const,
+  cancellationReasons: ["admin-bookings", "cancellation-reasons"] as const,
 }

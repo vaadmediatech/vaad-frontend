@@ -3,6 +3,7 @@ import type { PaginatedResponse } from "@vaad/types"
 import { apiClient } from "@/lib/api"
 
 import type {
+  BookingCancellationReasonOption,
   BookingChart,
   BookingDetails,
   BookingParams,
@@ -12,6 +13,8 @@ import type {
   BookingStatus,
   CampaignDeploymentAction,
   CampaignReport,
+  CancelBookingInput,
+  CompleteCampaignDeploymentResponse,
 } from "../types"
 import { bookingEndpoints } from "./endpoints"
 
@@ -39,6 +42,20 @@ export async function updateBookingStatus(id: string, status: BookingStatus) {
       bookingEndpoints.status(id),
       { status }
     )
+  ).data
+}
+
+export async function getBookingCancellationReasons() {
+  return (
+    await apiClient.get<BookingCancellationReasonOption[]>(
+      bookingEndpoints.cancellationReasons
+    )
+  ).data
+}
+
+export async function cancelBooking(id: string, input: CancelBookingInput) {
+  return (
+    await apiClient.patch<BookingDetails>(bookingEndpoints.cancel(id), input)
   ).data
 }
 
@@ -78,5 +95,13 @@ export async function updateCampaignDeploymentStatus(
     await apiClient.patch(bookingEndpoints.deploymentStatus(id), {
       deploymentStatus,
     })
+  ).data
+}
+
+export async function completeCampaignDeployment(id: string) {
+  return (
+    await apiClient.post<CompleteCampaignDeploymentResponse>(
+      bookingEndpoints.completeDeployment(id)
+    )
   ).data
 }

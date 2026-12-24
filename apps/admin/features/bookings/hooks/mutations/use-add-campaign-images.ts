@@ -13,6 +13,7 @@ export function useAddCampaignImages(id: string) {
       addCampaignImages(id, input),
     onSuccess: (report) => {
       client.setQueryData(bookingKeys.report(id), report)
+      void client.invalidateQueries({ queryKey: bookingKeys.detail(id) })
       toast.success("Campaign images added")
     },
   })

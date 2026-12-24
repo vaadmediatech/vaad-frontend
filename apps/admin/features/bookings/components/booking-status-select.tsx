@@ -19,7 +19,10 @@ export function BookingStatusSelect({
 }) {
   const mutation = useUpdateBookingStatus(booking.bookingId)
   useAutoReset({ active: mutation.isSuccess, onReset: mutation.reset })
-  const options = getEditableBookingStatuses(booking.bookingStatus)
+  const options = getEditableBookingStatuses(
+    booking.bookingStatus,
+    booking.paymentStatus
+  )
 
   return (
     <StatusSelect

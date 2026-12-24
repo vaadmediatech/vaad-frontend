@@ -43,4 +43,7 @@ export function transactionReceiptData(payment: TransactionDetails) {
   }
 }
 
-export type TransactionReceiptData = ReturnType<typeof transactionReceiptData>
+export type TransactionReceiptData = Omit<
+  ReturnType<typeof transactionReceiptData>,
+  "paymentReference"
+> & { paymentReference: string | null }

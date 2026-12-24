@@ -4,4 +4,5 @@ export const boardEndpoints = {
   boardStats: "/billboards/admins/stats",
   assets: "/billboards/assets",
   create: "/billboards/admins",
+  review: (id: string) => `/billboards/admins/${encodeURIComponent(id)}/review`,
 } as const

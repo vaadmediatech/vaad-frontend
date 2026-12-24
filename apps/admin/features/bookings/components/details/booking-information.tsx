@@ -32,6 +32,12 @@ function dateLabel(value?: string) {
   return isValid(date) ? format(date, "dd MMM yyyy") : "—"
 }
 
+function dateTimeLabel(value?: string | null) {
+  if (!value) return "—"
+  const date = parseISO(value)
+  return isValid(date) ? format(date, "dd MMM yyyy, h:mm a") : "—"
+}
+
 function InformationList({ entries }: { entries: [string, ReactNode][] }) {
   return (
     <DescriptionList className="grid-cols-1 sm:grid-cols-1">
@@ -46,7 +52,8 @@ function InformationList({ entries }: { entries: [string, ReactNode][] }) {
 }
 
 export function BookingInformation({ booking }: { booking: BookingDetails }) {
-  const { customer, board, order } = booking
+  const { customer, board, order, payment } = booking
+  const paymentStatus = payment?.status ?? order?.paymentStatus
   const money = (value?: number) =>
     value == null ? "—" : formatCurrency(value)
   return (
@@ -64,15 +71,15 @@ export function BookingInformation({ booking }: { booking: BookingDetails }) {
               ],
               [
                 "Payment status",
-                order?.paymentStatus ? (
+                paymentStatus ? (
                   <span
                     className={
-                      order.paymentStatus === "PAID"
+                      paymentStatus === "PAID"
                         ? "text-success-600"
                         : "text-muted-foreground"
                     }
                   >
-                    {order.paymentStatus
+                    {paymentStatus
                       .replaceAll("_", " ")
                       .toLowerCase()
                       .replace(/^./, (letter) => letter.toUpperCase())}
@@ -111,14 +118,18 @@ export function BookingInformation({ booking }: { booking: BookingDetails }) {
                 ["Board location", board?.location],
                 [
                   "Media partner ID",
-                  board?.partnerId ? (
+                  board?.partnerId && board.mediaPartnerId ? (
                     <Link
                       className="text-primary underline"
-                      href={adminRoutes.mediaPartnerDetails(board.partnerId)}
+                      href={adminRoutes.mediaPartnerDetails(
+                        board.mediaPartnerId
+                      )}
                     >
                       {board.partnerId}
                     </Link>
-                  ) : null,
+                  ) : (
+                    (board?.partnerId ?? null)
+                  ),
                 ],
               ]}
             />
@@ -167,8 +178,11 @@ export function BookingInformation({ booking }: { booking: BookingDetails }) {
             </CalculationSummary>
             <InformationList
               entries={[
-                ["Payment status", order?.paymentStatus?.replaceAll("_", " ")],
+                ["Payment status", paymentStatus?.replaceAll("_", " ")],
                 ["Payment type", order?.paymentType?.replaceAll("_", " ")],
+                ["Payment method", payment?.method?.replaceAll("_", " ")],
+                ["Transaction ID", payment?.transactionId],
+                ["Paid at", dateTimeLabel(payment?.paidAt)],
               ]}
             />
           </div>
