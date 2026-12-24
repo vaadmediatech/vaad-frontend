@@ -1,3 +1,4 @@
+import "../content.css"
 import "@vaad/ui/globals.css"
 
 import { poppins } from "@vaad/providers/fonts"

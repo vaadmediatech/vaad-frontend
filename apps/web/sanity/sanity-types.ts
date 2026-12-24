@@ -15,11 +15,36 @@
 export declare const internalGroqTypeReferenceTo: unique symbol
 
 // Source: sanity/schema.json
-export type AuthorReference = {
+export type PostReference = {
   _ref: string
   _type: "reference"
   _weak?: boolean
-  [internalGroqTypeReferenceTo]?: "author"
+  [internalGroqTypeReferenceTo]?: "post"
+}
+
+export type BlogSettings = {
+  _id: string
+  _type: "blogSettings"
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  featuredPosts?: Array<
+    {
+      _key: string
+    } & PostReference
+  >
+}
+
+export type LegalPage = {
+  _id: string
+  _type: "legalPage"
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  slug?: Slug
+  body?: BlockContent
+  effectiveDate?: string
 }
 
 export type SanityImageAssetReference = {
@@ -27,6 +52,60 @@ export type SanityImageAssetReference = {
   _type: "reference"
   _weak?: boolean
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset"
+}
+
+export type BlockContent = Array<
+  | {
+      children?: Array<{
+        marks?: Array<string>
+        text?: string
+        _type: "span"
+        _key: string
+      }>
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "blockquote"
+      listItem?: "bullet"
+      markDefs?: Array<{
+        href?: string
+        _type: "link"
+        _key: string
+      }>
+      level?: number
+      _type: "block"
+      _key: string
+    }
+  | {
+      asset?: SanityImageAssetReference
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      _type: "image"
+      _key: string
+    }
+>
+
+export type Slug = {
+  _type: "slug"
+  current?: string
+  source?: string
+}
+
+export type Faq = {
+  _id: string
+  _type: "faq"
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  question?: string
+  answer?: BlockContent
+  order?: number
+}
+
+export type AuthorReference = {
+  _ref: string
+  _type: "reference"
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: "author"
 }
 
 export type CategoryReference = {
@@ -61,36 +140,6 @@ export type Post = {
   publishedAt?: string
   body?: BlockContent
 }
-
-export type BlockContent = Array<
-  | {
-      children?: Array<{
-        marks?: Array<string>
-        text?: string
-        _type: "span"
-        _key: string
-      }>
-      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "blockquote"
-      listItem?: "bullet"
-      markDefs?: Array<{
-        href?: string
-        _type: "link"
-        _key: string
-      }>
-      level?: number
-      _type: "block"
-      _key: string
-    }
-  | {
-      asset?: SanityImageAssetReference
-      media?: unknown
-      hotspot?: SanityImageHotspot
-      crop?: SanityImageCrop
-      alt?: string
-      _type: "image"
-      _key: string
-    }
->
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop"
@@ -141,12 +190,6 @@ export type Author = {
     _type: "block"
     _key: string
   }>
-}
-
-export type Slug = {
-  _type: "slug"
-  current?: string
-  source?: string
 }
 
 export type Category = {
@@ -296,15 +339,19 @@ export type Geopoint = {
 }
 
 export type AllSanitySchemaTypes =
-  | AuthorReference
+  | PostReference
+  | BlogSettings
+  | LegalPage
   | SanityImageAssetReference
+  | BlockContent
+  | Slug
+  | Faq
+  | AuthorReference
   | CategoryReference
   | Post
-  | BlockContent
   | SanityImageCrop
   | SanityImageHotspot
   | Author
-  | Slug
   | Category
   | SanityReleaseMetadata
   | SystemRelease
@@ -317,9 +364,29 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint
 
+// Source: sanity/queries/content-queries.ts
+// Variable: faqsQuery
+// Query: *[_type == "faq" && !(_id in path("drafts.**"))] | order(order asc, _createdAt asc) {    _id, question, answer  }
+export type FaqsQueryResult = Array<{
+  _id: string
+  question: string | null
+  answer: BlockContent | null
+}>
+
+// Source: sanity/queries/content-queries.ts
+// Variable: legalPageQuery
+// Query: *[_type == "legalPage" && slug.current == $slug && !(_id in path("drafts.**"))][0] {    _id, title, body, effectiveDate, _updatedAt  }
+export type LegalPageQueryResult = {
+  _id: string
+  title: string | null
+  body: BlockContent | null
+  effectiveDate: string | null
+  _updatedAt: string
+} | null
+
 // Source: sanity/queries/post-queries.ts
 // Variable: postsQuery
-// Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {    _id,    title,    slug,    mainImage,    publishedAt,    "author": author->{name, image}  }
+// Query: *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))] | order(publishedAt desc, _id asc) {    _id, title, slug, mainImage, publishedAt,    "author": author->{name, image},    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),    "wordCount": count(string::split(pt::text(body), " "))  }
 export type PostsQueryResult = Array<{
   _id: string
   title: string | null
@@ -347,19 +414,34 @@ export type PostsQueryResult = Array<{
       _type: "image"
     } | null
   } | null
+  categories: Array<{
+    title: string
+    slug: {
+      _type: "slug"
+      current: string
+      source?: string
+    }
+  }> | null
+  text: string
+  wordCount: number
 }>
 
 // Source: sanity/queries/post-queries.ts
-// Variable: postBySlugQuery
-// Query: *[_type == "post" && slug.current == $slug][0] {    ...,    "author": author->{name, image},    "categories": categories[]->{title, slug}  }
-export type PostBySlugQueryResult = {
+// Variable: featuredPostsQuery
+// Query: (*[_type == "blogSettings" && _id == "blogSettings"][0].featuredPosts[]->)[defined(_id) && !(_id in path("drafts.**"))]{    _id, title, slug, mainImage, publishedAt,    "author": author->{name, image},    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),    "wordCount": count(string::split(pt::text(body), " "))  }
+export type FeaturedPostsQueryResult = Array<{
   _id: string
-  _type: "post"
-  _createdAt: string
-  _updatedAt: string
-  _rev: string
-  title?: string
-  slug?: Slug
+  title: string | null
+  slug: Slug | null
+  mainImage: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: "image"
+  } | null
+  publishedAt: string | null
   author: {
     name: string | null
     image: {
@@ -370,27 +452,116 @@ export type PostBySlugQueryResult = {
       _type: "image"
     } | null
   } | null
-  mainImage?: {
+  categories: Array<{
+    title: string
+    slug: {
+      _type: "slug"
+      current: string
+      source?: string
+    }
+  }> | null
+  text: string
+  wordCount: number
+}> | null
+
+// Source: sanity/queries/post-queries.ts
+// Variable: postBySlugQuery
+// Query: *[_type == "post" && slug.current == $slug && !(_id in path("drafts.**"))][0] {    _id, title, slug, mainImage, publishedAt, body,    "author": author->{name, image},    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),    "wordCount": count(string::split(pt::text(body), " "))  }
+export type PostBySlugQueryResult = {
+  _id: string
+  title: string | null
+  slug: Slug | null
+  mainImage: {
     asset?: SanityImageAssetReference
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
     alt?: string
     _type: "image"
-  }
+  } | null
+  publishedAt: string | null
+  body: BlockContent | null
+  author: {
+    name: string | null
+    image: {
+      asset?: SanityImageAssetReference
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      _type: "image"
+    } | null
+  } | null
   categories: Array<{
-    title: string | null
-    slug: Slug | null
+    title: string
+    slug: {
+      _type: "slug"
+      current: string
+      source?: string
+    }
   }> | null
-  publishedAt?: string
-  body?: BlockContent
+  text: string
+  wordCount: number
 } | null
+
+// Source: sanity/queries/post-queries.ts
+// Variable: postSlugsQuery
+// Query: *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) &&    !(_id in path("versions.**"))]{"slug": slug.current}
+export type PostSlugsQueryResult = Array<{
+  slug: string
+}>
+
+// Source: sanity/queries/post-queries.ts
+// Variable: relatedPostsQuery
+// Query: *[_type == "post" && defined(slug.current) && slug.current != $slug &&    !(_id in path("drafts.**")) && !(_id in path("versions.**"))]    | order(publishedAt desc, _id asc)[0...4] {    _id, title, slug, mainImage, publishedAt,    "author": author->{name, image},    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),    "wordCount": count(string::split(pt::text(body), " "))  }
+export type RelatedPostsQueryResult = Array<{
+  _id: string
+  title: string | null
+  slug: {
+    _type: "slug"
+    current: string
+    source?: string
+  }
+  mainImage: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: "image"
+  } | null
+  publishedAt: string | null
+  author: {
+    name: string | null
+    image: {
+      asset?: SanityImageAssetReference
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      _type: "image"
+    } | null
+  } | null
+  categories: Array<{
+    title: string
+    slug: {
+      _type: "slug"
+      current: string
+      source?: string
+    }
+  }> | null
+  text: string
+  wordCount: number
+}>
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {\n    _id,\n    title,\n    slug,\n    mainImage,\n    publishedAt,\n    "author": author->{name, image}\n  }\n': PostsQueryResult
-    '\n  *[_type == "post" && slug.current == $slug][0] {\n    ...,\n    "author": author->{name, image},\n    "categories": categories[]->{title, slug}\n  }\n': PostBySlugQueryResult
+    '\n  *[_type == "faq" && !(_id in path("drafts.**"))] | order(order asc, _createdAt asc) {\n    _id, question, answer\n  }\n': FaqsQueryResult
+    '\n  *[_type == "legalPage" && slug.current == $slug && !(_id in path("drafts.**"))][0] {\n    _id, title, body, effectiveDate, _updatedAt\n  }\n': LegalPageQueryResult
+    '\n  *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))] | order(publishedAt desc, _id asc) {\n    _id, title, slug, mainImage, publishedAt,\n    "author": author->{name, image},\n    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},\n    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),\n    "wordCount": count(string::split(pt::text(body), " "))\n  }\n': PostsQueryResult
+    '\n  (*[_type == "blogSettings" && _id == "blogSettings"][0].featuredPosts[]->)[defined(_id) && !(_id in path("drafts.**"))]{\n    _id, title, slug, mainImage, publishedAt,\n    "author": author->{name, image},\n    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},\n    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),\n    "wordCount": count(string::split(pt::text(body), " "))\n  }\n': FeaturedPostsQueryResult
+    '\n  *[_type == "post" && slug.current == $slug && !(_id in path("drafts.**"))][0] {\n    _id, title, slug, mainImage, publishedAt, body,\n    "author": author->{name, image},\n    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},\n    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),\n    "wordCount": count(string::split(pt::text(body), " "))\n  }\n': PostBySlugQueryResult
+    '\n  *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) &&\n    !(_id in path("versions.**"))]{"slug": slug.current}\n': PostSlugsQueryResult
+    '\n  *[_type == "post" && defined(slug.current) && slug.current != $slug &&\n    !(_id in path("drafts.**")) && !(_id in path("versions.**"))]\n    | order(publishedAt desc, _id asc)[0...4] {\n    _id, title, slug, mainImage, publishedAt,\n    "author": author->{name, image},\n    "categories": (categories[]->)[defined(title) && defined(slug.current)]{title, slug},\n    "text": array::join(string::split(pt::text(body), " ")[0...35], " "),\n    "wordCount": count(string::split(pt::text(body), " "))\n  }\n': RelatedPostsQueryResult
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

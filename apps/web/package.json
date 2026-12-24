@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "catalog:",
+    "@portabletext/react": "^8.0.3",
     "@sanity/client": "^7.28.0",
     "@sanity/icons": "^5.4.1",
     "@sanity/image-url": "^2.2.0",
@@ -29,6 +30,7 @@
     "@vaad/api-client": "workspace:*",
     "@vaad/assets": "workspace:*",
     "@vaad/auth": "workspace:*",
+    "@vaad/billboards": "workspace:*",
     "@vaad/constants": "workspace:*",
     "@vaad/lib": "workspace:*",
     "@vaad/hooks": "workspace:*",
@@ -36,6 +38,7 @@
     "@vaad/types": "workspace:*",
     "@vaad/ui": "workspace:*",
     "lucide-react": "catalog:",
+    "motion": "catalog:",
     "next": "catalog:",
     "next-sanity": "^13.5.2",
     "nuqs": "catalog:",
@@ -45,12 +48,11 @@
     "sanity": "^7.1.0",
     "styled-components": "^6.7.0",
     "zod": "catalog:",
-    "zustand": "catalog:",
-    "@vaad/billboards": "workspace:*",
-    "motion": "catalog:"
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
+    "@tailwindcss/typography": "^0.5.20",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
