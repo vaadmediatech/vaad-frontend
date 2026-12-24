@@ -1,19 +1,14 @@
 "use client"
 
 import { Button } from "@vaad/ui/components/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@vaad/ui/components/input-group"
-import { Search, X } from "lucide-react"
+import { Search } from "lucide-react"
 import { parseAsString, useQueryState } from "nuqs"
 import { useState } from "react"
 
 import type { BlogCardData } from "../types"
 import { BlogCard } from "./blog-card"
 import { BlogCarousel } from "./blog-carousel"
+import { BlogSearchInput } from "./blog-search-input"
 
 export function BlogList({
   posts,
@@ -69,28 +64,12 @@ export function BlogList({
             </button>
           ))}
         </div>
-        <InputGroup className="w-full md:max-w-xs">
-          <InputGroupAddon>
-            <Search aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label="Search posts by title or author"
-            placeholder="Search posts..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {search && (
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                aria-label="Clear search"
-                onClick={() => setSearch("")}
-              >
-                <X aria-hidden="true" />
-              </InputGroupButton>
-            </InputGroupAddon>
-          )}
-        </InputGroup>
+        <BlogSearchInput
+          className="w-full md:max-w-xs"
+          value={search}
+          onValueChange={setSearch}
+          placeholder="Search posts by title or author"
+        />
       </div>
       {!filtering && featured.length > 0 && (
         <section className="space-y-4">

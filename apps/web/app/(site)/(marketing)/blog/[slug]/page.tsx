@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { BlogMeta } from "@/features/blog/components/blog-card"
+import { BlogSearchInput } from "@/features/blog/components/blog-search-input"
 import { BlogShare } from "@/features/blog/components/blog-share"
 import { toBlogCard } from "@/features/blog/lib"
 import {
@@ -98,11 +99,10 @@ export default async function Page({ params }: Props) {
               <label className="sr-only" htmlFor="blog-search">
                 Search blog
               </label>
-              <input
+              <BlogSearchInput
                 id="blog-search"
                 name="q"
-                placeholder="Type to search..."
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                placeholder="Search posts..."
               />
             </form>
             <h2 className="font-semibold">Featured posts</h2>
