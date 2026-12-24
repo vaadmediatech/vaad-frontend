@@ -31,5 +31,5 @@ export function checkPassword(value: string) {
 
 /** Checks the shared international phone-number format used by auth forms. */
 export function checkPhoneNumber(value: string): boolean {
-  return /^(?:0[789][0-9]{9}|\+?[1-9][0-9]{6,14})$/.test(value.trim())
+  return /^\+?[1-9][0-9]{6,14}$/.test(value.trim())
 }

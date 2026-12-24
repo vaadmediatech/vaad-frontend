@@ -14,7 +14,6 @@ export type UploadFile = {
   status: UploadStatus
   progress: number
   url?: string
-  previewUrl?: string
   error?: string
 }
 
@@ -81,11 +80,7 @@ export function useMultipleFileUpload({
         !controller.signal.aborted &&
         controllers.current.get(id) === controller
       )
-        patch(id, {
-          status: "complete",
-          progress: 100,
-          ...(typeof url === "string" ? { url } : url),
-        })
+        patch(id, { status: "complete", progress: 100, url })
     } catch (error) {
       if (
         !controller.signal.aborted &&

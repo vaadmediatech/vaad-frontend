@@ -110,19 +110,6 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
                 email={user.email}
                 image={user.image}
               >
-                {(
-                  [
-                    ["Dashboard", "/dashboard"],
-                    ["My Bookings", "/dashboard/bookings"],
-                    ["Transactions", "/dashboard/transactions"],
-                    ["Watchlist", "/dashboard/watchlist"],
-                    ["My Account", "/settings/profile"],
-                  ] as const
-                ).map(([label, href]) => (
-                  <DropdownMenuItem key={href} render={<Link href={href} />}>
-                    {label}
-                  </DropdownMenuItem>
-                ))}
                 <DropdownMenuItem
                   disabled={isPending}
                   onClick={() => void logout()}

@@ -6,7 +6,7 @@ export function createFileUploader(client: AxiosInstance) {
     file: File,
     signal: AbortSignal,
     onProgress: (percent: number) => void
-  ): Promise<{ url: string; previewUrl?: string }> => {
+  ): Promise<string> => {
     const data = new FormData()
     data.append("files", file)
     const response = await client.post<{
@@ -21,6 +21,6 @@ export function createFileUploader(client: AxiosInstance) {
     })
     const url = response.data.fileUrls?.[0]
     if (!url) throw new Error("The upload response did not contain a file URL.")
-    return { url, previewUrl: response.data.previewUrls?.[0] }
+    return url
   }
 }

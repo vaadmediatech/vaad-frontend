@@ -71,7 +71,6 @@ export function MultiFileUpload({
   const [previewPdfId, setPreviewPdfId] = useState<string | null>(null)
   const images = files.flatMap((file) => {
     const src =
-      file.previewUrl ||
       file.url ||
       localUrls[file.id] ||
       (typeof file.source === "string" ? file.source : undefined)
@@ -81,7 +80,6 @@ export function MultiFileUpload({
   })
   const pdf = files.find((file) => file.id === previewPdfId)
   const pdfUrl =
-    pdf?.previewUrl ||
     pdf?.url ||
     (pdf && localUrls[pdf.id]) ||
     (typeof pdf?.source === "string" ? pdf.source : undefined)

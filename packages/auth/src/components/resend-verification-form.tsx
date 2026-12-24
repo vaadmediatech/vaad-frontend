@@ -13,21 +13,13 @@ import { forgotPasswordSchema } from "../schemas/forgot-password"
 import type { ForgotPasswordInput } from "../types/password-recovery"
 import { EmailConfirmation } from "./email-confirmation"
 
-export function ResendVerificationForm({
-  config,
-  email = "",
-  onBack,
-}: {
-  config: SignUpConfig
-  email?: string
-  onBack?: () => void
-}) {
+export function ResendVerificationForm({ config }: { config: SignUpConfig }) {
   const id = useId()
   const [sentEmail, setSentEmail] = useState<string>()
   const resend = useResendVerification(config)
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { email },
+    defaultValues: { email: "" },
   })
   if (sentEmail)
     return (
@@ -48,12 +40,6 @@ export function ResendVerificationForm({
       )}
       className="mt-6 text-left"
     >
-      {onBack && (
-        <p className="mb-4 text-sm text-muted-foreground">
-          Verify your email before logging in. Request a new verification link
-          below.
-        </p>
-      )}
       <Controller
         name="email"
         control={form.control}
@@ -83,15 +69,6 @@ export function ResendVerificationForm({
       >
         Send a verification link
       </LoadingButton>
-      {onBack && (
-        <button
-          type="button"
-          className="mt-4 text-sm text-primary underline"
-          onClick={onBack}
-        >
-          Back to login
-        </button>
-      )}
     </form>
   )
 }

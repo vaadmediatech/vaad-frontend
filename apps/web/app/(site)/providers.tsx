@@ -1,21 +1,13 @@
 "use client"
 
-import { createFileUploader } from "@vaad/api-client"
 import { SessionProvider } from "@vaad/auth/client"
-import { UploadProvider } from "@vaad/hooks/upload-provider"
 import { AppProviders } from "@vaad/providers"
 import type { ReactNode } from "react"
-
-import { apiClient } from "@/lib/api"
-
-const uploadFile = createFileUploader(apiClient)
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
-      <AppProviders>
-        <UploadProvider upload={uploadFile}>{children}</UploadProvider>
-      </AppProviders>
+      <AppProviders>{children}</AppProviders>
     </SessionProvider>
   )
 }

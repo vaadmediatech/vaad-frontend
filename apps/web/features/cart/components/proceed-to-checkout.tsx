@@ -1,27 +1,12 @@
 "use client"
 
-import { useSession } from "@vaad/auth/client"
-import { LoadingButton } from "@vaad/ui/components/loading-button"
-import { useRouter } from "next/navigation"
+import { Button } from "@vaad/ui/components/button"
 
-import { useCartStore } from "../store/cart-store"
-
-export function ProceedToCheckout() {
-  const router = useRouter()
-  const { status } = useSession()
-  const count = useCartStore((state) => state.items.length)
-  function proceed() {
-    router.push(
-      status === "authenticated" ? "/checkout" : "/auth/login?next=%2Fcheckout"
-    )
-  }
+/** Checkout is introduced by the stacked payment PR. */
+export function ProceedToCheckout({ onProceed }: { onProceed?: () => void }) {
   return (
-    <LoadingButton
-      pending={status === "loading"}
-      disabled={!count}
-      onClick={proceed}
-    >
-      Proceed to Pay
-    </LoadingButton>
+    <Button disabled onClick={onProceed}>
+      Checkout coming soon
+    </Button>
   )
 }
