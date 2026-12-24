@@ -14,7 +14,11 @@ export function BoardFavorite({
   id: string
   favorite?: boolean
 }) {
-  const { toggle, pending } = useToggleFavorite(id, favorite)
+  const {
+    toggle,
+    pending,
+    favorite: selected,
+  } = useToggleFavorite(id, favorite)
   return (
     <button
       type="button"
@@ -22,13 +26,13 @@ export function BoardFavorite({
         buttonVariants({ variant: "outline", size: "icon-sm" }),
         "absolute right-2 bottom-2 z-10 rounded-full bg-background/90"
       )}
-      aria-label={favorite ? "Remove from watchlist" : "Save to watchlist"}
-      aria-pressed={favorite}
+      aria-label={selected ? "Remove from watchlist" : "Save to watchlist"}
+      aria-pressed={selected}
       disabled={pending}
       onClick={toggle}
     >
       <icons.Heart
-        className={favorite ? "fill-primary text-primary" : undefined}
+        className={selected ? "fill-primary text-primary" : undefined}
       />
     </button>
   )
