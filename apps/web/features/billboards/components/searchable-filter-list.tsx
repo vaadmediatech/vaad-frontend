@@ -1,6 +1,7 @@
 "use client"
 
 import { Checkbox } from "@vaad/ui/components/checkbox"
+import { Loading } from "@vaad/ui/components/loading"
 import { SearchInput } from "@vaad/ui/components/search-input"
 import { useState } from "react"
 
@@ -54,9 +55,7 @@ export function SearchableFilterList({
         aria-label={`${label} options`}
       >
         {loading ? (
-          <p className="px-1 py-2 text-xs text-muted-foreground">
-            Loading options…
-          </p>
+          <Loading label="   Loading options…" className="mx-auto my-4" />
         ) : filtered.length ? (
           <ul className="space-y-0.5">
             {filtered.map((option) => (
