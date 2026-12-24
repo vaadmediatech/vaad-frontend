@@ -70,3 +70,7 @@
 [data-portable-content][data-variant="article"] :last-child {
   margin-bottom: 0;
 }
+
+[data-blog-search] [data-slot="input"] {
+  padding-inline: 2.25rem;
+}
