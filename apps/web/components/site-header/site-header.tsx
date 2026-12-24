@@ -44,11 +44,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   const scrolled = useScrollThreshold(12)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const overlayHeader =
-    appearance === "transparent" &&
-    (pathname === "/" ||
-      pathname.startsWith("/checkout") ||
-      pathname.startsWith("/billboards/"))
+  const overlayHeader = appearance === "transparent"
   const transparent = overlayHeader && !scrolled && !mobileOpen
   const user = session?.user
 
