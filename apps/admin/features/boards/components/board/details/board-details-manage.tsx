@@ -42,12 +42,16 @@ export function BoardDetailsManage({ board }: { board: Board }) {
                 },
               ]
             : []),
-          {
-            id: "review",
-            label: "Review board",
-            icon: <ScanEyeIcon />,
-            onSelect: () => setReviewOpen(true),
-          },
+          ...(board.approvalStatus === "Pending"
+            ? [
+                {
+                  id: "review",
+                  label: "Review board",
+                  icon: <ScanEyeIcon />,
+                  onSelect: () => setReviewOpen(true),
+                },
+              ]
+            : []),
           {
             id: "delete",
             label: "Delete board",

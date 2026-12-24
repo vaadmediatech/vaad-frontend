@@ -12,17 +12,19 @@ import { CheckIcon, ChevronRightIcon, RocketIcon } from "lucide-react"
 
 import { getEditableBookingStatuses } from "@/features/bookings/constants/status"
 import { useUpdateBookingStatus } from "@/features/bookings/hooks/mutations/use-update-booking-status"
-import type { BookingStatus } from "@/features/bookings/types"
+import type { BookingStatus, PaymentStatus } from "@/features/bookings/types"
 
 export function BookingStatusMenu({
   id,
   status,
+  paymentStatus,
 }: {
   id: string
   status: BookingStatus
+  paymentStatus?: PaymentStatus
 }) {
   const mutation = useUpdateBookingStatus(id)
-  const options = getEditableBookingStatuses(status)
+  const options = getEditableBookingStatuses(status, paymentStatus)
 
   return (
     <DropdownMenu>

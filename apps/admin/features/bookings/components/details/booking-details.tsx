@@ -15,6 +15,7 @@ import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 import { useBookingDetails } from "@/features/bookings/hooks/queries/use-bookings"
 
 import { BookingInformation } from "./booking-information"
+import { BookingPaymentDialog } from "./booking-payment-dialog"
 import { BookingStatusMenu } from "./booking-status-menu"
 import { CampaignDeploymentTracker } from "./campaign-deployment-tracker"
 import { CancelBookingDialog } from "./cancel-booking-dialog"
@@ -23,6 +24,7 @@ export function BookingDetailsPage({ id }: { id: string }) {
   const router = useRouter()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [boardOpen, setBoardOpen] = useState(false)
+  const [paymentOpen, setPaymentOpen] = useState(false)
   const query = useBookingDetails(id)
   const booking = query.data
   return (
@@ -58,6 +60,10 @@ export function BookingDetailsPage({ id }: { id: string }) {
                         <BookingStatusMenu
                           id={id}
                           status={booking.bookingStatus}
+                          paymentStatus={
+                            booking.payment?.status ??
+                            booking.order?.paymentStatus
+                          }
                         />
                       ),
                     },
@@ -87,8 +93,10 @@ export function BookingDetailsPage({ id }: { id: string }) {
                       id: "transaction",
                       label: "View transaction",
                       icon: <WalletIcon />,
-                      disabled: true,
-                      onSelect: () => {},
+                      disabled:
+                        (booking.payment?.status ??
+                          booking.order?.paymentStatus) !== "PAID",
+                      onSelect: () => setPaymentOpen(true),
                     },
                     {
                       id: "cancel",
@@ -110,10 +118,15 @@ export function BookingDetailsPage({ id }: { id: string }) {
                 open={cancelOpen}
                 onOpenChange={setCancelOpen}
               />
+              <BookingPaymentDialog
+                booking={booking}
+                open={paymentOpen}
+                onOpenChange={setPaymentOpen}
+              />
             </aside>
             <div className="flex min-w-0 flex-col gap-4">
               <BookingInformation booking={booking} />
-              <CampaignDeploymentTracker />
+              <CampaignDeploymentTracker booking={booking} id={id} />
             </div>
           </div>
         )

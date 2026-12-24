@@ -14,6 +14,39 @@ import type { campaignImageSchema } from "./schemas/campaign-image"
 
 export type CampaignImageFormValues = z.infer<typeof campaignImageSchema>
 export type CampaignDeploymentAction = "LIVE" | "COMPLETED"
+export type DeploymentTrackerAction = "COMPLETE" | "GIVE_REPORT"
+export type DeploymentTrackerStage = {
+  status: DeploymentStatus
+  label: string
+  state: "COMPLETED" | "CURRENT"
+  date: string | null
+  action: DeploymentTrackerAction | null
+  nextStatus: DeploymentStatus | null
+  blockedReason: string | null
+}
+export type DeploymentTracker = {
+  available: boolean
+  currentStatus: DeploymentStatus | null
+  stages: DeploymentTrackerStage[]
+}
+
+export type BookingCancellationReason =
+  | "CUSTOMER_REQUESTED"
+  | "BOARD_UNAVAILABLE"
+  | "PAYMENT_ISSUE"
+  | "BOOKING_ERROR"
+  | "CUSTOM"
+
+export type BookingCancellationReasonOption = {
+  value: BookingCancellationReason
+  label: string
+  needsNote: boolean
+}
+
+export type CancelBookingInput = {
+  reason: BookingCancellationReason
+  note?: string
+}
 
 export type CampaignImageDraft = {
   urls: CampaignImageFormValues["photos"]
@@ -63,6 +96,13 @@ export type BookingDetails = Omit<
   BookingRow,
   "mediaType" | "productType" | "size" | "paymentStatus" | "amount"
 > & {
+  deploymentTracker?: DeploymentTracker
+  payment?: {
+    status?: BookingPaymentStatus | null
+    method?: string | null
+    transactionId?: string | null
+    paidAt?: string | null
+  } | null
   customer:
     (NonNullable<BookingRow["customer"]> & { phoneNumber?: string }) | null
   durationInMonths: number
@@ -76,6 +116,7 @@ export type BookingDetails = Omit<
     location: string
     city?: string
     partnerId?: string
+    mediaPartnerId?: string | null
     photos: string[]
   } | null
   order: {
@@ -92,6 +133,12 @@ export type BookingDetails = Omit<
     serviceFee?: number
     vat?: number
   } | null
+}
+
+export type CompleteCampaignDeploymentResponse = {
+  bookingId: string
+  deploymentStatus: DeploymentStatus
+  deploymentTracker: DeploymentTracker
 }
 
 export type CampaignReportImage = {
@@ -115,6 +162,7 @@ export type CampaignReport = {
     boardType: string
     boardLocation: string
     partnerId: string
+    mediaPartnerId?: string | null
   }
   nextAction: "GO_LIVE" | "COMPLETE" | null
   canGoLive: boolean

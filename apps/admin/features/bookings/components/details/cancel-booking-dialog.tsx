@@ -1,9 +1,14 @@
 "use client"
 
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
+import { Dialog, DialogContent, DialogTitle } from "@vaad/ui/components/dialog"
+import { Loading } from "@vaad/ui/components/loading"
+import { SectionError } from "@vaad/ui/components/section-error"
 import { XIcon } from "lucide-react"
 
-import { useUpdateBookingStatus } from "@/features/bookings/hooks/mutations/use-update-booking-status"
+import { useCancelBooking } from "@/features/bookings/hooks/mutations/use-cancel-booking"
+import { useBookingCancellationReasons } from "@/features/bookings/hooks/queries/use-bookings"
+import type { BookingCancellationReason } from "@/features/bookings/types"
 
 export function CancelBookingDialog({
   id,
@@ -14,30 +19,47 @@ export function CancelBookingDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const mutation = useUpdateBookingStatus(id)
+  const reasons = useBookingCancellationReasons(open)
+  const mutation = useCancelBooking(id)
+
+  if (!reasons.data) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Cancel booking?</DialogTitle>
+          {reasons.isError ? (
+            <SectionError onRetry={() => void reasons.refetch()} />
+          ) : (
+            <Loading variant="spinner" label="Loading cancellation reasons…" />
+          )}
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
       title="Cancel booking?"
-      description="Are you sure you want to cancel this booking? This action will release the board for new bookings. The cancellation reason is currently for reference only and will not be saved."
+      description="Cancelling releases the board for new bookings. This action is final and does not refund any payment."
       icon={<XIcon />}
       confirmLabel="Cancel booking"
       reason={{
         label: "Reason for cancellation",
-        options: [
-          {
-            value: "Customer requested cancellation",
-            label: "Customer requested cancellation",
-          },
-          { value: "Board unavailable", label: "Board unavailable" },
-          { value: "Payment issue", label: "Payment issue" },
-          { value: "Booking error", label: "Booking error" },
-        ],
+        options: reasons.data
+          .filter((reason) => !reason.needsNote && reason.value !== "CUSTOM")
+          .map(({ value, label }) => ({ value, label })),
         required: true,
+        customReasonValue: "CUSTOM",
+        customLabel: "Custom (specify)",
       }}
-      onConfirm={async () => {
-        await mutation.mutateAsync("CANCELLED")
+      onConfirm={async ({ reasonValue, note }) => {
+        if (!reasonValue) throw new Error("A cancellation reason is required.")
+        await mutation.mutateAsync({
+          reason: reasonValue as BookingCancellationReason,
+          ...(note ? { note } : {}),
+        })
       }}
     />
   )

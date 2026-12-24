@@ -26,10 +26,11 @@ function fittedText(value: string, width: number) {
 export function receiptSvg(data: TransactionReceiptData, logo: string) {
   const rows: [string, string][] = [
     ["Transaction ID", data.reference],
-    ["Payment reference", data.paymentReference],
     ["Payment method", data.method],
     ["Payment date", data.date],
   ]
+  if (data.paymentReference)
+    rows.splice(1, 0, ["Payment reference", data.paymentReference])
   return `<svg xmlns="http://www.w3.org/2000/svg" width="490" height="556" viewBox="0 0 490 556" role="img" aria-label="${escapeXml(`Payment receipt. ${data.reference}. ${data.amount}. ${data.paymentReference}. ${data.method}. ${data.date}. ${data.status}.`)}">
     <rect width="490" height="556" fill="#f7f7f9"/>
     <image href="${escapeXml(logo)}" x="-65" y="255" width="600" height="180" opacity=".045" transform="rotate(-49 245 345)"/>

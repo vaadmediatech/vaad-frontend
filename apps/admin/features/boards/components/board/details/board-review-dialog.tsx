@@ -12,37 +12,26 @@ import {
 } from "@vaad/ui/components/dialog"
 import { FieldError } from "@vaad/ui/components/field"
 import { FormField } from "@vaad/ui/components/form-field"
+import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { ScrollIndicator } from "@vaad/ui/components/scroll-indicator"
 import { Textarea } from "@vaad/ui/components/textarea"
-import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
-import { z } from "zod"
 
+import { useReviewBoard } from "@/features/boards/hooks/mutations/use-review-board"
+import {
+  type ReviewBoardFormValues,
+  type ReviewBoardInput,
+  reviewBoardSchema,
+} from "@/features/boards/schemas/review-board"
 import type { Board } from "@/features/boards/types"
 
 import { BoardDetailsAssets } from "./board-details-assets"
 import { BoardDetailsInformation } from "./board-details-information"
 
-const reviewSchema = z
-  .object({
-    action: z.enum(["approve", "request_changes", "cancel"]).nullable(),
-    note: z.string(),
-  })
-  .superRefine((values, context) => {
-    if (!values.action)
-      context.addIssue({
-        code: "custom",
-        path: ["action"],
-        message: "Select a review action.",
-      })
-  })
-
-type ReviewValues = z.infer<typeof reviewSchema>
-
 const reviewActions = [
-  { value: "approve", label: "Approve & publish" },
-  { value: "request_changes", label: "Request changes" },
-  { value: "cancel", label: "Cancel board request" },
+  { value: "APPROVE", label: "Approve & publish" },
+  { value: "REQUEST_CHANGES", label: "Request changes" },
+  { value: "CANCEL", label: "Cancel board request" },
 ] as const
 
 export function BoardReviewDialog({
@@ -70,10 +59,14 @@ function BoardReviewForm({
   board: Board
   onClose: () => void
 }) {
-  const [submissionUnavailable, setSubmissionUnavailable] = useState(false)
-  const form = useForm<ReviewValues>({
-    resolver: zodResolver(reviewSchema),
-    defaultValues: { action: null, note: "" },
+  const mutation = useReviewBoard(board._id)
+  const form = useForm<ReviewBoardFormValues, unknown, ReviewBoardInput>({
+    resolver: zodResolver(reviewBoardSchema),
+    defaultValues: { decision: null, note: "" },
+  })
+
+  const submit = form.handleSubmit((input) => {
+    mutation.mutate(input, { onSuccess: onClose })
   })
 
   return (
@@ -86,10 +79,7 @@ function BoardReviewForm({
           </DialogDescription>
         </DialogHeader>
       </div>
-      <form
-        className="space-y-4"
-        onSubmit={form.handleSubmit(() => setSubmissionUnavailable(true))}
-      >
+      <form className="space-y-4" onSubmit={submit}>
         <ScrollIndicator label="Review details" className="max-h-[70dvh]">
           <div className="space-y-4">
             <BoardDetailsAssets
@@ -99,7 +89,7 @@ function BoardReviewForm({
             <BoardDetailsInformation board={board} title="Billboard Summary" />
             <Controller
               control={form.control}
-              name="action"
+              name="decision"
               render={({ field, fieldState }) => (
                 <div
                   className="space-y-2"
@@ -143,18 +133,28 @@ function BoardReviewForm({
                 )}
               />
             </div>
-            {submissionUnavailable && (
+            {form.formState.errors.note && (
+              <FieldError>{form.formState.errors.note.message}</FieldError>
+            )}
+            {mutation.error && (
               <FieldError>
-                Review submission is awaiting backend integration.
+                {mutation.error.message || "Could not submit the board review."}
               </FieldError>
             )}
           </div>
         </ScrollIndicator>
         <div className="flex justify-end gap-2 border-t pt-4">
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={mutation.isPending}
+          >
             Cancel
           </Button>
-          <Button type="submit">Done</Button>
+          <LoadingButton type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? "Submitting…" : "Done"}
+          </LoadingButton>
         </div>
       </form>
     </DialogContent>

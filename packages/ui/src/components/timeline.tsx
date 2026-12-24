@@ -85,7 +85,7 @@ function TimelineContent({
 }
 
 // TimelineDate
-interface TimelineDateProps extends React.HTMLAttributes<HTMLTimeElement> {
+interface TimelineDateProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
   asChild?: boolean
 }
 
@@ -126,6 +126,7 @@ const timelineIndicatorTones = {
   yellow: "bg-warning-400 text-white",
   green: "bg-success-500 text-white",
   blue: "bg-info-500 text-white",
+  red: "bg-destructive text-white",
 } as const
 
 const TimelineItemState = React.createContext<
@@ -137,6 +138,8 @@ export type TimelineIndicatorTone = keyof typeof timelineIndicatorTones
 interface TimelineIndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: TimelineIndicatorTone
   variant?: "default" | "filled"
+  animate?: boolean
+  animation?: "spin" | "pulse"
   asChild?: boolean
 }
 
@@ -144,6 +147,8 @@ function TimelineIndicator({
   asChild = false,
   variant = "default",
   tone = "primary",
+  animate = true,
+  animation = "spin",
   className,
   children,
   ...props
@@ -166,7 +171,16 @@ function TimelineIndicator({
       data-slot="timeline-indicator"
       {...props}
     >
-      {children}
+      {state === "current" && animate && animation === "pulse" ? (
+        <span className="relative flex size-full items-center justify-center">
+          <span className="absolute size-3 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite] rounded-full bg-primary/35 motion-reduce:animate-none" />
+          <span className="relative size-2 rounded-full bg-primary" />
+        </span>
+      ) : state === "current" && animate ? (
+        <span className="size-4.5 animate-[spin_1.6s_linear_infinite] rounded-full border-2 border-primary/30 border-t-primary" />
+      ) : (
+        children
+      )}
     </Comp>
   )
 }
@@ -189,7 +203,7 @@ function TimelineItem({ step, className, ...props }: TimelineItemProps) {
     <TimelineItemState.Provider value={state}>
       <div
         className={cn(
-          "group/timeline-item relative flex flex-1 flex-col gap-0.5 group-data-[orientation=horizontal]/timeline:mt-8 group-data-[orientation=horizontal]/timeline:not-last:pe-8 group-data-[orientation=vertical]/timeline:ms-8 group-data-[orientation=vertical]/timeline:min-h-[66px] group-data-[orientation=vertical]/timeline:flex-none",
+          "group/timeline-item relative flex flex-1 flex-col gap-0.5 group-data-[orientation=horizontal]/timeline:mt-8 group-data-[orientation=horizontal]/timeline:not-last:pe-8 group-data-[orientation=vertical]/timeline:ms-8 group-data-[orientation=vertical]/timeline:min-h-[70px] group-data-[orientation=vertical]/timeline:flex-none",
           className
         )}
         data-completed={step < activeStep || undefined}
@@ -211,7 +225,7 @@ function TimelineSeparator({
     <div
       aria-hidden="true"
       className={cn(
-        "absolute self-start bg-border group-last/timeline-item:hidden group-data-[orientation=horizontal]/timeline:-top-6 group-data-[orientation=horizontal]/timeline:h-0.5 group-data-[orientation=horizontal]/timeline:w-[calc(100%-1rem-0.25rem)] group-data-[orientation=horizontal]/timeline:translate-x-4.5 group-data-[orientation=horizontal]/timeline:-translate-y-1/2 group-data-[orientation=vertical]/timeline:-left-6 group-data-[orientation=vertical]/timeline:h-[46px] group-data-[orientation=vertical]/timeline:w-0.5 group-data-[orientation=vertical]/timeline:-translate-x-1/2 group-data-[orientation=vertical]/timeline:translate-y-5",
+        "absolute self-start bg-border group-last/timeline-item:hidden group-data-[orientation=horizontal]/timeline:-top-6 group-data-[orientation=horizontal]/timeline:h-0.5 group-data-[orientation=horizontal]/timeline:w-[calc(100%-1rem-0.25rem)] group-data-[orientation=horizontal]/timeline:translate-x-4.5 group-data-[orientation=horizontal]/timeline:-translate-y-1/2 group-data-[orientation=vertical]/timeline:-left-6 group-data-[orientation=vertical]/timeline:h-10 group-data-[orientation=vertical]/timeline:w-0.5 group-data-[orientation=vertical]/timeline:-translate-x-1/2 group-data-[orientation=vertical]/timeline:translate-y-6",
         className
       )}
       data-slot="timeline-separator"
