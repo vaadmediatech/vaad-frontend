@@ -1,6 +1,11 @@
 "use client"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { useSession } from "@vaad/auth/client"
 import type { LandingBoards, PublicBoard } from "@vaad/billboards"
 import type { PaginatedResponse } from "@vaad/types"
@@ -47,42 +52,44 @@ export function useToggleFavorite(id: string, favorite: boolean) {
   const queryClient = useQueryClient()
   const router = useRouter()
   const pathname = usePathname()
-  const key = billboardKeys.landing(session?.user.id ?? "guest")
+  const userId = session?.user.id ?? "guest"
+  const key = billboardKeys.landing(userId)
+  const exploreKey = billboardKeys.exploreLists(userId)
+  const favoriteKey = billboardKeys.favorite(userId, id)
+  // Server-rendered cards also subscribe to the latest toggle for this board.
+  const { data: saved } = useQuery<boolean>({
+    queryKey: favoriteKey,
+    queryFn: skipToken,
+  })
+  const selected = saved ?? favorite
 
-  const exploreKey = billboardKeys.exploreLists(session?.user.id ?? "guest")
-
-  function setExploreFavorite(value: boolean) {
+  function setFavorite(value: boolean) {
+    queryClient.setQueryData(favoriteKey, value)
     queryClient.setQueriesData<PaginatedResponse<PublicBoard>>(
       { queryKey: exploreKey },
       (data) => updateExploreFavorite(data, id, value)
     )
+    queryClient.setQueryData<LandingBoards>(key, (data) =>
+      updateFavorite(data, id, value)
+    )
   }
 
+  const mutationKey = billboardKeys.toggleFavorite(userId, id)
   const mutation = useMutation({
-    mutationKey: billboardKeys.toggleFavorite(id),
+    mutationKey,
     mutationFn: () => toggleBoardFavorite(id),
     onMutate: async () => {
-      await Promise.all([
+      const cancelling = Promise.all([
         queryClient.cancelQueries({ queryKey: key }),
         queryClient.cancelQueries({ queryKey: exploreKey }),
       ])
-      setExploreFavorite(!favorite)
-      queryClient.setQueryData<LandingBoards>(key, (data) =>
-        updateFavorite(data, id, !favorite)
-      )
+      setFavorite(!selected)
+      await cancelling
+      return selected
     },
-    onError: () => {
-      setExploreFavorite(favorite)
-      queryClient.setQueryData<LandingBoards>(key, (data) =>
-        updateFavorite(data, id, favorite)
-      )
-    },
-    onSuccess: (saved) => {
-      setExploreFavorite(saved)
-      queryClient.setQueryData<LandingBoards>(key, (data) =>
-        updateFavorite(data, id, saved)
-      )
-    },
+    onError: (_error, _variables, previous) =>
+      setFavorite(previous ?? selected),
+    onSuccess: setFavorite,
   })
 
   function toggle() {
@@ -92,8 +99,12 @@ export function useToggleFavorite(id: string, favorite: boolean) {
       router.push(`/auth/login?${new URLSearchParams({ next })}`)
       return
     }
-    mutation.mutate()
+    if (!queryClient.isMutating({ mutationKey })) mutation.mutate()
   }
 
-  return { toggle, pending: mutation.isPending || status === "loading" }
+  return {
+    toggle,
+    favorite: selected,
+    pending: mutation.isPending || status === "loading",
+  }
 }

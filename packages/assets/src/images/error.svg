@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="678" height="375" viewBox="0 0 678 375" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#54ACD5"/>
+      <stop offset="1" stop-color="#B1DEEF"/>
+    </linearGradient>
+    <linearGradient id="eyes" x2="0" y2="1">
+      <stop stop-color="#E5F4FA"/>
+      <stop offset="1" stop-color="#54ACD5"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-20%" width="140%" height="155%">
+      <feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#163E55" flood-opacity=".1"/>
+    </filter>
+  </defs>
+  <!-- Brush strokes behind the character -->
+  <path fill="#E6F9F3" d="M178 152q15-32 48-25l264-8-23 6 37 1 4 20-77 4-7-5-128 7z"/>
+  <path fill="#EFFAF7" d="M169 181l6-25 114-1 23 8 184-12-6 25-209 2-14-5z"/>
+  <!-- Disconnected cable -->
+  <g stroke="#171415" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 244h33q32 0 32-32v-38q0-26 26-26h11M650 138h-25q-34 0-34 34v32q0 25-25 25h-14"/>
+    <path d="M166 135h28m-28 26h28"/>
+    <path fill="#171415" d="M128 124h34v48h-34q-20-24 0-48ZM553 205h-32v48h32q20-24 0-48Z"/>
+  </g>
+  <path d="M331 187c-35-29-94-16-128 6M350 188c42-30 100-7 139 20" stroke="#B3E6D9" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 11"/>
+  <path d="M214 193a125 125 0 0 1 250 0" fill="#EFF8FC" stroke="url(#sky)" stroke-width="6"/>
+  <path fill="url(#eyes)" d="M279 151q23 10 46 0c-6 24-40 24-46 0Zm73 0q23 10 46 0c-6 24-40 24-46 0Z"/>
+  <g filter="url(#shadow)">
+    <rect x="224" y="229" width="288" height="96" rx="8" fill="#EFF7FA"/>
+    <rect x="205" y="210" width="288" height="96" rx="8" fill="#AFE7D8"/>
+    <rect x="185" y="190" width="288" height="96" rx="8" fill="#FFF6E8"/>
+  </g>
+  <text x="329" y="249" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="31" fill="#171415">Try again</text>
+  <path d="m446 254 34 34-15 1 10 21-10 5-10-21-11 11z" fill="#FFF6E8" stroke="#171415" stroke-width="3" stroke-linejoin="round"/>
+</svg>

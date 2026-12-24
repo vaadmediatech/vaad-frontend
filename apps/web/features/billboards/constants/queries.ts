@@ -3,8 +3,10 @@ export const billboardKeys = {
   assets: ["public", "billboards", "assets"] as const,
   exploreLists: (userId: string) =>
     ["public", "billboards", "explore", userId] as const,
-  toggleFavorite: (id: string) =>
-    ["public", "billboards", "toggle-favorite", id] as const,
+  favorite: (userId: string, id: string) =>
+    ["public", "billboards", "favorite", userId, id] as const,
+  toggleFavorite: (userId: string, id: string) =>
+    ["public", "billboards", "toggle-favorite", userId, id] as const,
   explore: (userId: string, mediaType: string) =>
     ["public", "billboards", "explore", userId, mediaType] as const,
   landing: (userId: string) =>
