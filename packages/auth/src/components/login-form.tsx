@@ -12,7 +12,7 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { PasswordInput } from "@vaad/ui/components/password-input"
 import { cn } from "@vaad/ui/lib/utils"
 import Link from "next/link"
-import { useId } from "react"
+import { useId, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import { useAuthDestination } from "../hooks/use-auth-destination"
@@ -34,10 +34,25 @@ export function LoginForm({
   const { authHref } = useAuthDestination(redirectTo)
   const id = useId()
   const login = useLogin(redirectTo)
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null
+  )
   const form = useForm<LoginCredentials>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   })
+
+  if (verificationConfig && verificationEmail)
+    return (
+      <div className="w-full max-w-md">
+        <h1 className="text-heading-3 font-semibold">Verify your email</h1>
+        <ResendVerificationForm
+          config={verificationConfig}
+          email={verificationEmail}
+          onBack={() => setVerificationEmail(null)}
+        />
+      </div>
+    )
 
   return (
     <div className="w-full max-w-md">
@@ -51,7 +66,18 @@ export function LoginForm({
       </header>
       <form
         noValidate
-        onSubmit={form.handleSubmit((values) => login.mutate(values))}
+        onSubmit={form.handleSubmit((values) =>
+          login.mutate(values, {
+            onError: (error) => {
+              if (
+                verificationConfig &&
+                error instanceof SignInFailure &&
+                error.code === "verification_required"
+              )
+                setVerificationEmail(values.email)
+            },
+          })
+        )}
       >
         <FieldGroup>
           <Controller
@@ -131,11 +157,6 @@ export function LoginForm({
           Login
         </LoadingButton>
       </form>
-      {verificationConfig &&
-        login.error instanceof SignInFailure &&
-        login.error.code === "verification_required" && (
-          <ResendVerificationForm config={verificationConfig} />
-        )}
       {onGoogleSignIn && (
         <GoogleSignIn
           onSignIn={onGoogleSignIn}
