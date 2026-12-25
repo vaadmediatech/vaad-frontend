@@ -1,12 +1,4 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
-import { adminRoutes } from "@/constants/navigation"
-
+import { RolesTeamPage } from "@/features/settings/components/roles-team-page"
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Roles & permissions"
-      description="Manage roles and access permissions."
-      backHref={adminRoutes.settings}
-    />
-  )
+  return <RolesTeamPage />
 }
