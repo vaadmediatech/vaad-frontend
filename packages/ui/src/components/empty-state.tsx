@@ -33,7 +33,7 @@ export function EmptyState({
     <Empty className={cn("gap-6 py-8", className)} {...props}>
       <EmptyHeader className="max-w-md gap-3">
         {media != null && (
-          <EmptyMedia className="mb-3 max-w-full">{media}</EmptyMedia>
+          <EmptyMedia className="max-w-full">{media}</EmptyMedia>
         )}
         <EmptyTitle className="text-base font-medium">{title}</EmptyTitle>
         {description != null && (

@@ -2,21 +2,13 @@
 
 import { useEffect, useRef, useState } from "react"
 
-import { useUploadTransport } from "./upload-provider"
+import { type UploadFile, useUploadTransport } from "./upload-provider"
 
-export type { UploadFileRequest } from "./upload-provider"
-
-export type UploadStatus = "uploading" | "complete" | "error" | "cancelled"
-
-export type UploadFile = {
-  id: string
-  source: File | string
-  status: UploadStatus
-  progress: number
-  url?: string
-  previewUrl?: string
-  error?: string
-}
+export type {
+  UploadFile,
+  UploadFileRequest,
+  UploadStatus,
+} from "./upload-provider"
 
 export type MultipleFileUploadOptions = {
   initialUrls?: string[]
@@ -38,6 +30,7 @@ export function useMultipleFileUpload({
   )
   const filesRef = useRef(files)
   const controllers = useRef(new Map<string, AbortController>())
+  const previewUrls = useRef(new Map<string, string>())
   const sequence = useRef(0)
   const mounted = useRef(true)
 
@@ -48,6 +41,8 @@ export function useMultipleFileUpload({
       mounted.current = false
       active.forEach((controller) => controller.abort())
       active.clear()
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url))
+      previewUrls.current.clear()
     }
   }, [])
 
@@ -102,12 +97,18 @@ export function useMultipleFileUpload({
   }
 
   function addFiles(incoming: File[]) {
-    const added = incoming.map((source) => ({
-      id: `file-${++sequence.current}`,
-      source,
-      status: "uploading" as const,
-      progress: 0,
-    }))
+    const added = incoming.map((source) => {
+      const id = `file-${++sequence.current}`
+      const previewUrl = URL.createObjectURL(source)
+      previewUrls.current.set(id, previewUrl)
+      return {
+        id,
+        source,
+        previewUrl,
+        status: "uploading" as const,
+        progress: 0,
+      }
+    })
     update((current) => [...current, ...added])
     added.forEach((file) => void start(file.id, file.source))
   }
@@ -132,12 +133,17 @@ export function useMultipleFileUpload({
 
   function remove(id: string) {
     cancel(id)
+    const previewUrl = previewUrls.current.get(id)
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    previewUrls.current.delete(id)
     update((current) => current.filter((file) => file.id !== id))
   }
 
   function replaceUrls(urls: string[]) {
     controllers.current.forEach((controller) => controller.abort())
     controllers.current.clear()
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url))
+    previewUrls.current.clear()
     update(() =>
       urls.map((url) => ({
         id: `file-${++sequence.current}`,
