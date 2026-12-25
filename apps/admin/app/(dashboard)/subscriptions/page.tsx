@@ -1,7 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
+import { SubscriptionsPage } from "@/features/subscriptions/components/subscriptions-page"
 
 export default function Page() {
-  return (
-    <FeaturePage title="Subscriptions" description="Manage subscriptions." />
-  )
+  return <SubscriptionsPage />
 }
