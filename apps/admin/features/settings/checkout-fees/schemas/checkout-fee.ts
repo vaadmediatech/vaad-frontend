@@ -30,21 +30,28 @@ function invertRecord<Key extends string, Value extends string>(
 const feeTypeFromApi = invertRecord(feeTypeToApi)
 const payerFromApi = invertRecord(payerToApi)
 
-export const apiCheckoutFeeResponseSchema = z
-  .object({
-    enabled: z.boolean(),
-    feeType: apiCheckoutFeeTypeSchema,
-    feeValue: z.number(),
-    paidBy: apiCheckoutFeePayerSchema,
-    maxFee: z.number().nullable(),
-  })
-  .transform((data) => ({
+const apiCheckoutFeePayloadSchema = z.object({
+  enabled: z.boolean(),
+  feeType: apiCheckoutFeeTypeSchema,
+  feeValue: z.number(),
+  paidBy: apiCheckoutFeePayerSchema,
+  maxFee: z.number().nullable(),
+})
+
+export type ApiCheckoutFeeResponse = z.infer<typeof apiCheckoutFeePayloadSchema>
+
+export function checkoutFeeResponseFromApi(data: ApiCheckoutFeeResponse) {
+  return {
     enabled: data.enabled,
     feeType: feeTypeFromApi[data.feeType],
     feeValue: data.feeValue,
     payer: payerFromApi[data.paidBy],
     maximumFee: data.maxFee,
-  }))
+  }
+}
+
+export const apiCheckoutFeeResponseSchema =
+  apiCheckoutFeePayloadSchema.transform(checkoutFeeResponseFromApi)
 
 export const checkoutFeeSchema = z
   .object({

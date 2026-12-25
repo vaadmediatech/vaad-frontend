@@ -1,33 +1,39 @@
 import { apiClient } from "@/lib/api"
 
 import {
-  apiDeactivationReasonsSchema,
   apiInviteTeamResponseSchema,
   apiMemberResponseSchema,
   apiRoleResponseSchema,
-  apiRolesResponseSchema,
-  apiSectionsResponseSchema,
-  apiTeamActivityResponseSchema,
-  apiTeamResponseSchema,
-  apiTeamStatsSchema,
+  mapApiMemberResponse,
+  mapApiRoleResponse,
+  mapApiSectionsResponse,
+  mapApiTeamActivityResponse,
+  mapApiTeamStatsResponse,
   roleInputToApiPayload,
 } from "../schemas/api"
 import type {
+  ApiMemberResponse,
+  ApiRolesResponse,
+  ApiSectionsResponse,
+  ApiTeamActivityResponse,
+  ApiTeamResponse,
+  ApiTeamStatsResponse,
   CreateRoleInput,
   DeactivateTeamMemberInput,
+  DeactivationReason,
   InviteTeamInput,
   UpdateTeamMemberInput,
 } from "../types"
 import { settingsEndpoints as ep } from "./endpoints"
 
 export async function getRoles() {
-  const { data } = await apiClient.get<unknown>(ep.roles)
-  return apiRolesResponseSchema.parse(data).roles
+  const { data } = await apiClient.get<ApiRolesResponse>(ep.roles)
+  return data.roles.map(mapApiRoleResponse)
 }
 
 export async function getSections() {
-  const { data } = await apiClient.get<unknown>(ep.sections)
-  return apiSectionsResponseSchema.parse(data)
+  const { data } = await apiClient.get<ApiSectionsResponse>(ep.sections)
+  return mapApiSectionsResponse(data)
 }
 
 export async function createRole(input: CreateRoleInput) {
@@ -51,13 +57,13 @@ export async function deleteRole(id: string) {
 }
 
 export async function getTeamStats() {
-  const { data } = await apiClient.get<unknown>(ep.teamStats)
-  return apiTeamStatsSchema.parse(data)
+  const { data } = await apiClient.get<ApiTeamStatsResponse>(ep.teamStats)
+  return mapApiTeamStatsResponse(data)
 }
 
 export async function getTeam(params: Record<string, string | number>) {
-  const { data } = await apiClient.get<unknown>(ep.team, { params })
-  return apiTeamResponseSchema.parse(data)
+  const { data } = await apiClient.get<ApiTeamResponse>(ep.team, { params })
+  return { ...data, foundItems: data.foundItems.map(mapApiMemberResponse) }
 }
 
 export async function inviteTeamMember(input: InviteTeamInput) {
@@ -66,15 +72,18 @@ export async function inviteTeamMember(input: InviteTeamInput) {
 }
 
 export async function getMember(id: string) {
-  const { data } = await apiClient.get<unknown>(ep.member(id))
-  return apiMemberResponseSchema.parse(data)
+  const { data } = await apiClient.get<ApiMemberResponse>(ep.member(id))
+  return mapApiMemberResponse(data)
 }
 
 export async function getMemberActivity(id: string, page: number, limit = 10) {
-  const { data } = await apiClient.get<unknown>(ep.activity(id), {
-    params: { page, limit },
-  })
-  return apiTeamActivityResponseSchema.parse(data)
+  const { data } = await apiClient.get<ApiTeamActivityResponse>(
+    ep.activity(id),
+    {
+      params: { page, limit },
+    }
+  )
+  return mapApiTeamActivityResponse(data)
 }
 
 export async function updateMember(id: string, input: UpdateTeamMemberInput) {
@@ -87,8 +96,8 @@ export async function resendInvitation(id: string) {
 }
 
 export async function getDeactivationReasons() {
-  const { data } = await apiClient.get<unknown>(ep.reasons)
-  return apiDeactivationReasonsSchema.parse(data)
+  const { data } = await apiClient.get<DeactivationReason[]>(ep.reasons)
+  return data
 }
 
 export async function deactivateMember(

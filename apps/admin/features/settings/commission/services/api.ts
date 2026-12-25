@@ -1,12 +1,18 @@
 import { apiClient } from "@/lib/api"
 
 import { commissionSettingsSchema } from "../schemas/commission"
-import type { BookingCommissionInput, ReferralRewardInput } from "../types"
+import type {
+  BookingCommissionInput,
+  CommissionSettings,
+  ReferralRewardInput,
+} from "../types"
 import { commissionEndpoints } from "./endpoints"
 
 export async function getCommissionSettings() {
-  const { data } = await apiClient.get<unknown>(commissionEndpoints.settings)
-  return commissionSettingsSchema.parse(data)
+  const { data } = await apiClient.get<CommissionSettings>(
+    commissionEndpoints.settings
+  )
+  return data
 }
 
 export async function updateBookingCommission(input: BookingCommissionInput) {
