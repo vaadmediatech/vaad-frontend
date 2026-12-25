@@ -1,4 +1,4 @@
-const mediaPartner = "/media-partners/admins"
+export const mediaPartner = "/media-partners/admins"
 
 const mediaPartnerId = (id: string) =>
   `${mediaPartner}/${encodeURIComponent(id)}`

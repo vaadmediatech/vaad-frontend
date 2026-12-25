@@ -15,8 +15,8 @@ import type {
   PartnerRegistration,
   PartnerRow,
   PartnerStats,
-} from "../types"
-import { partnerEndpoints } from "./endpoint"
+} from "../../types"
+import { partnerEndpoints } from "../endpoints"
 
 export async function getPartnerOptions() {
   return (await apiClient.get<PartnerOption[]>(partnerEndpoints.options)).data
