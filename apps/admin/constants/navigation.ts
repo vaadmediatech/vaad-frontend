@@ -33,6 +33,7 @@ export const adminRoutes = {
   revenue: "/transaction" as Route,
   expenses: "/transactions/expenses" as Route,
   mediaPartners: "/media-partners" as Route,
+  mediaPartnerIds: "/media-partners/ids" as Route,
   mediaPartnerDetails: (id: string) =>
     `/media-partners/${encodeURIComponent(id)}` as Route,
   customers: "/customers" as Route,
@@ -77,8 +78,11 @@ export const adminNavigation = {
     },
     {
       title: "Media Partners",
-      href: adminRoutes.mediaPartners,
       icon: UsersRoundIcon,
+      children: [
+        { title: "Partners", href: adminRoutes.mediaPartners },
+        { title: "Partner IDs", href: adminRoutes.mediaPartnerIds },
+      ],
     },
     { title: "Customers", href: adminRoutes.customers, icon: UserRoundCogIcon },
     {

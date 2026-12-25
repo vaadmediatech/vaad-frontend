@@ -9,6 +9,39 @@ export type PartnerOption = {
   verificationStatus?: string
 }
 
+export type PartnerIdStatus = "ASSIGNED" | "UNASSIGNED"
+
+export type PartnerIdPartner = Pick<PartnerOption, "_id" | "email"> &
+  Partial<Pick<PartnerOption, "fullName" | "businessName">>
+
+export type PartnerId = {
+  _id: string
+  code: string
+  status: PartnerIdStatus
+  partner: PartnerIdPartner | null
+  boardCount: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type PartnerIdOption = {
+  _id: string
+  code: string
+  mediaPartnerId?: string | null
+}
+
+export type PartnerIdParams = {
+  page: number
+  limit: number
+  search?: string
+  status?: PartnerIdStatus
+}
+
+export type PartnerIdOptionsParams = {
+  search?: string
+  exclude?: string
+}
+
 export type PartnerDetails = PartnerOption & {
   partnerId: string
   address?: string
