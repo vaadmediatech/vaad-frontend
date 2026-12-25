@@ -6,9 +6,10 @@ export const checkoutFeeKeys = {
   all: ["settings", "checkout-fee"] as const,
 }
 
-export function useCheckoutFeeSettings() {
+export function useCheckoutFeeSettings(enabled = true) {
   return useQuery({
     queryKey: checkoutFeeKeys.all,
     queryFn: getCheckoutFeeSettings,
+    enabled,
   })
 }

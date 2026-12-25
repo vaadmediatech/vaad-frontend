@@ -29,6 +29,7 @@ import type { ReactNode } from "react"
 import { adminNavigation, adminRoutes } from "@/constants/navigation"
 import { initialNotifications } from "@/constants/notification-preview"
 import { AdminCommandPalette } from "@/features/command-palette/admin-command-palette"
+import { useAdminProfile } from "@/features/settings/profile/hooks/queries/use-admin-profile"
 
 import { renderNotificationAction } from "./dashboard-notifications"
 
@@ -39,9 +40,15 @@ export function AdminDashboard({
   children: ReactNode
   defaultOpen: boolean
 }) {
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
+  const profile = useAdminProfile(status === "authenticated")
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
-  const name = session?.user?.name || "Account"
+  const name = profile.data
+    ? `${profile.data.firstName} ${profile.data.lastName}`.trim()
+    : session?.user?.name || "Account"
+  const image = profile.data
+    ? (profile.data.avatar ?? profile.data.avatarUrl)
+    : session?.user?.image
 
   return (
     <>
@@ -81,7 +88,7 @@ export function AdminDashboard({
                   <UserDropdown
                     name={name}
                     email={session?.user?.email}
-                    image={session?.user?.image}
+                    image={image}
                   >
                     <DropdownMenuItem
                       render={<Link href={adminRoutes.settings} />}

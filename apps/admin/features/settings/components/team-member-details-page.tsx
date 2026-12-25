@@ -1,33 +1,39 @@
 "use client"
-import { useSession } from "@vaad/auth/client"
+
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@vaad/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@vaad/ui/components/card"
+import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@vaad/ui/components/dialog"
+import { FormField } from "@vaad/ui/components/form-field"
 import { Input } from "@vaad/ui/components/input"
+import { Loading } from "@vaad/ui/components/loading"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
+import { SectionError } from "@vaad/ui/components/section-error"
 import {
-  ArrowLeft,
-  MoreHorizontal,
-  RotateCcw,
-  Shield,
-  Trash2,
-  UserRoundCheck,
-  UserRoundX,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@vaad/ui/components/select"
+import {
+  PencilIcon,
+  RotateCcwIcon,
+  Trash2Icon,
+  UserRoundCheckIcon,
+  UserRoundXIcon,
 } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
+
+import { adminRoutes } from "@/constants/navigation"
 
 import {
   useActivateMember,
@@ -39,425 +45,316 @@ import {
 import {
   useDeactivationReasons,
   useRoles,
-  useTeam,
-  useTeamActivity,
   useTeamMember,
 } from "../hooks/queries/use-team-settings"
+import { useSettingsAccess } from "../hooks/use-settings-access"
+import { useAdminProfile } from "../profile/hooks/queries/use-admin-profile"
+import { editMemberSchema } from "../schemas/team"
+import { TeamMemberActivity } from "./team-member-details/activity-table"
+import { TeamMemberInformation } from "./team-member-details/member-information"
+import { TeamMemberProfile } from "./team-member-details/member-profile"
 
 export function TeamMemberDetailsPage({ id }: { id: string }) {
-  const [page, setPage] = useState(1),
-    [reason, setReason] = useState(""),
-    [note, setNote] = useState(""),
-    [confirmDelete, setConfirmDelete] = useState(false),
-    [manageOpen, setManageOpen] = useState(false),
-    [deactivateOpen, setDeactivateOpen] = useState(false),
-    [editing, setEditing] = useState(false),
-    [firstName, setFirstName] = useState(""),
-    [lastName, setLastName] = useState(""),
-    [roleId, setRoleId] = useState("")
   const router = useRouter()
-  const { data: session } = useSession()
-  const selfQ = useTeam(
-    { page: 1, limit: 1, search: session?.user?.email ?? "" },
-    !!session?.user?.email
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deactivateOpen, setDeactivateOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const editForm = useForm({
+    resolver: zodResolver(editMemberSchema),
+    mode: "onChange",
+    defaultValues: { firstName: "", lastName: "", roleId: "" },
+  })
+  const selectedRoleId = useWatch({
+    control: editForm.control,
+    name: "roleId",
+  })
+
+  const profileQuery = useAdminProfile()
+  const access = useSettingsAccess()
+  const memberQuery = useTeamMember(id, access.canView)
+  const rolesQuery = useRoles(access.canManage)
+  const reasonsQuery = useDeactivationReasons(
+    access.canManage && memberQuery.data?.status === "ACTIVE" && deactivateOpen
   )
-  const memberQ = useTeamMember(id),
-    activityQ = useTeamActivity(id, page),
-    rolesQ = useRoles(),
-    reasonsQ = useDeactivationReasons(memberQ.data?.status === "ACTIVE")
-  const deactivate = useDeactivateMember(),
-    activate = useActivateMember(),
-    remove = useDeleteMember(),
-    resend = useResendInvitation(),
-    update = useUpdateMember()
-  const m = memberQ.data
+  const deactivate = useDeactivateMember()
+  const activate = useActivateMember()
+  const remove = useDeleteMember()
+  const resend = useResendInvitation()
+  const update = useUpdateMember()
+
+  const member = memberQuery.data
   const isSelf =
-    !!session?.user?.email &&
-    session.user.email.toLowerCase() === m?.email.toLowerCase()
-  const currentRole = rolesQ.data?.find(
-    (role) => role.id === selfQ.data?.foundItems[0]?.role.id
-  )
-  const canManage =
-    currentRole?.permissions.some(
-      (permission) =>
-        permission.section === "SETTINGS" && permission.permission === "MANAGE"
-    ) ?? false
-  const canView =
-    canManage ||
-    (currentRole?.permissions.some(
-      (permission) =>
-        permission.section === "SETTINGS" && permission.permission === "VIEW"
-    ) ??
-      false)
-  const isSuperAdmin = currentRole?.isSystem === true
-  if (memberQ.isLoading)
-    return (
-      <main className="p-6">
-        <p className="text-muted-foreground">Loading team member…</p>
-      </main>
-    )
-  if (memberQ.isError || !m)
-    return (
-      <main className="space-y-4 p-6">
-        <Link
-          href="/settings/roles-permissions"
-          className="text-sm text-primary"
-        >
-          ← Back to roles &amp; permissions
-        </Link>
-        <p className="text-destructive">Unable to load this team member.</p>
-      </main>
-    )
-  if (!selfQ.isLoading && !rolesQ.isLoading && !canView)
-    return (
-      <main className="p-8">
+    !!profileQuery.data?.adminId && profileQuery.data.adminId === member?.id
+  const ownPermissions = profileQuery.data?.permissions ?? []
+  const isSuperAdmin = profileQuery.data?.superAdmin ?? false
+
+  function beginEdit() {
+    if (!member) return
+    editForm.reset({
+      firstName: member.firstName,
+      lastName: member.lastName,
+      roleId: member.role.id,
+    })
+    setEditing(true)
+  }
+
+  const saveMember = editForm.handleSubmit(async (values) => {
+    await update.mutateAsync({ id, ...values })
+    setEditing(false)
+  })
+
+  const manageActions =
+    member && access.canManage
+      ? [
+          ...(member.status === "PENDING"
+            ? [
+                {
+                  id: "resend",
+                  label: "Resend invitation",
+                  icon: <RotateCcwIcon />,
+                  disabled: resend.isPending,
+                  onSelect: () => resend.mutate(id),
+                },
+              ]
+            : [
+                {
+                  id: "edit",
+                  label: "Edit details",
+                  icon: <PencilIcon />,
+                  onSelect: beginEdit,
+                },
+              ]),
+          ...(member.status === "ACTIVE"
+            ? [
+                {
+                  id: "deactivate",
+                  label: "Deactivate account",
+                  icon: <UserRoundXIcon />,
+                  onSelect: () => setDeactivateOpen(true),
+                },
+              ]
+            : []),
+          ...(member.status === "DEACTIVATED"
+            ? [
+                {
+                  id: "reactivate",
+                  label: "Reactivate account",
+                  icon: <UserRoundCheckIcon />,
+                  onSelect: () => activate.mutate(id),
+                },
+              ]
+            : []),
+          ...(!isSelf
+            ? [
+                {
+                  id: "delete",
+                  label: "Delete account",
+                  icon: <Trash2Icon />,
+                  onSelect: () => setConfirmDelete(true),
+                },
+              ]
+            : []),
+        ]
+      : []
+
+  return (
+    <main className="min-w-0 space-y-6">
+      <DashboardPageHeader
+        title="Team member details"
+        backHref={adminRoutes.rolesPermissions}
+      />
+      {profileQuery.isPending ? (
+        <Loading
+          variant="spinner"
+          className="min-h-120"
+          label="Loading team member details…"
+        />
+      ) : profileQuery.isError ? (
+        <SectionError onRetry={() => void profileQuery.refetch()} />
+      ) : !access.canView ? (
         <p className="text-sm text-muted-foreground">
           You do not have permission to view Settings.
         </p>
-      </main>
-    )
-  const beginEdit = () => {
-    setFirstName(m.firstName)
-    setLastName(m.lastName)
-    setRoleId(m.role.id)
-    setEditing(true)
-  }
-  const save = async () => {
-    await update.mutateAsync({ id, firstName, lastName, roleId })
-    setEditing(false)
-  }
-  const needsNote = reasonsQ.data?.find((r) => r.value === reason)?.needsNote
-  return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
-      <Link
-        href="/settings/roles-permissions"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Roles &amp; permissions
-      </Link>
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Team member details</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            View and manage access for this team member.
-          </p>
+      ) : memberQuery.isPending ? (
+        <Loading
+          variant="spinner"
+          className="min-h-120"
+          label="Loading team member details…"
+        />
+      ) : memberQuery.isError || !member ? (
+        <SectionError onRetry={() => void memberQuery.refetch()} />
+      ) : (
+        <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">
+          <TeamMemberProfile member={member} actions={manageActions} />
+          <div className="flex min-w-0 flex-col gap-4">
+            <TeamMemberInformation member={member} />
+            <TeamMemberActivity id={id} enabled={access.canView} />
+          </div>
         </div>
-        <div className="flex gap-2">
-          {canManage && m.status === "PENDING" && (
-            <LoadingButton
-              variant="outline"
-              pending={resend.isPending}
-              onClick={() => resend.mutate(id)}
-            >
-              <RotateCcw className="size-4" /> Resend invite
-            </LoadingButton>
-          )}
-          {canManage && (
-            <Dialog open={manageOpen} onOpenChange={setManageOpen}>
-              <DialogTrigger
-                render={
-                  <Button variant="outline">
-                    <MoreHorizontal className="size-4" /> Manage
-                  </Button>
-                }
-              />
-              <DialogContent className="sm:max-w-sm">
-                <DialogHeader>
-                  <DialogTitle>Manage team member</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-2">
-                  {m.status !== "PENDING" && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setManageOpen(false)
-                        beginEdit()
-                      }}
-                    >
-                      Edit details
-                    </Button>
-                  )}
-                  {m.status === "ACTIVE" && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setManageOpen(false)
-                        setDeactivateOpen(true)
-                      }}
-                    >
-                      <UserRoundX className="size-4" /> Deactivate
-                    </Button>
-                  )}
-                  {m.status === "DEACTIVATED" && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setManageOpen(false)
-                        activate.mutate(id)
-                      }}
-                    >
-                      <UserRoundCheck className="size-4" /> Reactivate
-                    </Button>
-                  )}
-                  {m.status !== "PENDING" && !isSelf && (
-                    <Button
-                      variant="destructive"
-                      onClick={() => {
-                        setManageOpen(false)
-                        setConfirmDelete(true)
-                      }}
-                    >
-                      <Trash2 className="size-4" /> Delete member
-                    </Button>
-                  )}
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
-      </header>
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Personal information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <p className="text-lg font-semibold">
-                  {m.firstName} {m.lastName}
-                </p>
-                <p className="text-sm text-muted-foreground">{m.email}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Role</p>
-                  <p className="mt-1 inline-flex items-center gap-1">
-                    <Shield className="size-4 text-primary" />
-                    {m.role.name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Status</p>
-                  <p className="mt-1">{m.status}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Date added</p>
-                  <p className="mt-1">
-                    {m.dateAdded
-                      ? new Date(m.dateAdded).toLocaleDateString()
-                      : "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Last active</p>
-                  <p className="mt-1">
-                    {m.lastActive
-                      ? new Date(m.lastActive).toLocaleDateString()
-                      : "—"}
-                  </p>
-                </div>
-              </div>
-              {m.deactivation && (
-                <p className="rounded-lg bg-muted p-3 text-sm">
-                  Deactivation reason: {m.deactivation.reason}
-                  {m.deactivation.note ? ` — ${m.deactivation.note}` : ""}
-                </p>
-              )}
-              {editing && (
-                <div className="space-y-3 border-t pt-4">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input
-                      maxLength={50}
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      aria-label="First name"
-                    />
-                    <Input
-                      maxLength={50}
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      aria-label="Last name"
-                    />
-                  </div>
-                  <select
-                    className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
-                    value={roleId}
-                    disabled={isSelf}
-                    onChange={(e) => setRoleId(e.target.value)}
-                  >
-                    {(rolesQ.data ?? [])
-                      .filter(
-                        (role) =>
-                          (isSuperAdmin || role.name !== "Super Admin") &&
-                          (isSuperAdmin ||
-                            role.permissions.every((permission) =>
-                              currentRole?.permissions.some(
-                                (own) =>
-                                  own.section === permission.section &&
-                                  (own.permission === "MANAGE" ||
-                                    own.permission === permission.permission)
-                              )
-                            ))
-                      )
-                      .map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.name}
-                        </option>
-                      ))}
-                  </select>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setEditing(false)}>
-                      Cancel
-                    </Button>
-                    <LoadingButton pending={update.isPending} onClick={save}>
-                      Save changes
-                    </LoadingButton>
-                  </div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {activityQ.isLoading ? (
-              <p className="py-4 text-muted-foreground">Loading activity…</p>
-            ) : activityQ.isError ? (
-              <p className="py-4 text-destructive">Unable to load activity.</p>
-            ) : !activityQ.data?.foundItems.length ? (
-              <p className="py-8 text-center text-muted-foreground">
-                No activity recorded yet.
-              </p>
-            ) : (
-              <div className="divide-y">
-                {activityQ.data.foundItems.map((a) => (
-                  <div key={a.id} className="py-3">
-                    <p className="font-medium">{a.action}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {a.description}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {new Date(a.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-            <div className="mt-4 flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Previous
-              </Button>
-              <span className="px-2 py-1 text-sm">Page {page}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={
-                  !activityQ.data?.totalPages ||
-                  page >= activityQ.data.totalPages
-                }
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-      <Dialog
-        open={deactivateOpen}
-        onOpenChange={(v) => {
-          setDeactivateOpen(v)
-          if (!v) {
-            setReason("")
-            setNote("")
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Deactivate team member</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Choose a reason for deactivation.
-          </p>
-          <select
-            className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
+      )}
+
+      {member && (
+        <>
+          <Dialog
+            open={editing}
+            onOpenChange={(open) => {
+              if (!open) editForm.reset()
+              setEditing(open)
+            }}
           >
-            <option value="">Select reason</option>
-            {(reasonsQ.data ?? []).map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
+            <DialogContent className="sm:max-w-xl">
+              <DialogHeader>
+                <DialogTitle>Edit details</DialogTitle>
+              </DialogHeader>
+              <form noValidate onSubmit={saveMember} className="space-y-4">
+                <FormField
+                  label="First name"
+                  error={editForm.formState.errors.firstName?.message}
+                >
+                  {(id) => (
+                    <Input
+                      id={id}
+                      maxLength={50}
+                      {...editForm.register("firstName")}
+                      aria-invalid={!!editForm.formState.errors.firstName}
+                    />
+                  )}
+                </FormField>
+                <FormField
+                  label="Last name"
+                  error={editForm.formState.errors.lastName?.message}
+                >
+                  {(id) => (
+                    <Input
+                      id={id}
+                      maxLength={50}
+                      {...editForm.register("lastName")}
+                      aria-invalid={!!editForm.formState.errors.lastName}
+                    />
+                  )}
+                </FormField>
+                <FormField label="Email address">
+                  {(id) => <Input id={id} value={member.email} readOnly />}
+                </FormField>
+                <FormField
+                  label="Role assigned"
+                  error={editForm.formState.errors.roleId?.message}
+                >
+                  {(id) => (
+                    <Select
+                      value={selectedRoleId}
+                      disabled={isSelf}
+                      onValueChange={(value) =>
+                        editForm.setValue("roleId", value ?? "", {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      <SelectTrigger id={id} className="w-full">
+                        <SelectValue placeholder="Select role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(rolesQuery.data ?? [])
+                          .filter(
+                            (role) =>
+                              (isSuperAdmin || role.name !== "Super Admin") &&
+                              (isSuperAdmin ||
+                                role.permissions.every((permission) =>
+                                  ownPermissions.some(
+                                    (own) =>
+                                      own.section === permission.section &&
+                                      (own.access === "MANAGE" ||
+                                        own.access === permission.permission)
+                                  )
+                                ))
+                          )
+                          .map((role) => (
+                            <SelectItem key={role.id} value={role.id}>
+                              {role.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </FormField>
+                <div className="flex justify-end gap-2 border-t pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditing(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <LoadingButton
+                    type="submit"
+                    pending={update.isPending}
+                    disabled={!editForm.formState.isValid}
+                  >
+                    Save
+                  </LoadingButton>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          {deactivateOpen &&
+            (reasonsQuery.data ? (
+              <ConfirmDialog
+                open
+                onOpenChange={setDeactivateOpen}
+                title="Deactivate account?"
+                icon={<UserRoundXIcon />}
+                description={`${member.firstName} ${member.lastName} will lose access to their account. Their activity history will be retained, and an admin can reactivate the account later.`}
+                confirmLabel="Deactivate account"
+                reason={{
+                  label: "Reason for deactivation",
+                  options: reasonsQuery.data
+                    .filter(
+                      (item) => !item.needsNote && item.value !== "CUSTOM"
+                    )
+                    .map(({ value, label }) => ({ value, label })),
+                  customReasonValue: "CUSTOM",
+                }}
+                onConfirm={async ({ reasonValue, note }) => {
+                  if (!reasonValue) throw new Error("A reason is required.")
+                  await deactivate.mutateAsync({
+                    id,
+                    reason: reasonValue,
+                    note,
+                  })
+                }}
+              />
+            ) : (
+              <Dialog open onOpenChange={setDeactivateOpen}>
+                <DialogContent>
+                  <DialogTitle>Deactivate account?</DialogTitle>
+                  {reasonsQuery.isError ? (
+                    <SectionError onRetry={() => void reasonsQuery.refetch()} />
+                  ) : (
+                    <Loading
+                      variant="spinner"
+                      label="Loading deactivation reasons…"
+                    />
+                  )}
+                </DialogContent>
+              </Dialog>
             ))}
-          </select>
-          {needsNote && (
-            <Input
-              maxLength={500}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note"
-            />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setReason("")}>
-              Cancel
-            </Button>
-            <LoadingButton
-              variant="destructive"
-              disabled={!reason || (needsNote && !note.trim())}
-              pending={deactivate.isPending}
-              onClick={async () => {
-                await deactivate.mutateAsync({
-                  id,
-                  reason,
-                  note: needsNote ? note : undefined,
-                })
-                setReason("")
-                setDeactivateOpen(false)
-              }}
-            >
-              Deactivate
-            </LoadingButton>
-          </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete team member?</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            This action permanently removes {m.firstName} {m.lastName} from the
-            team.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setConfirmDelete(false)}>
-              Cancel
-            </Button>
-            <LoadingButton
-              variant="destructive"
-              pending={remove.isPending}
-              onClick={async () => {
-                await remove.mutateAsync(id)
-                router.push("/settings/roles-permissions")
-              }}
-            >
-              Delete member
-            </LoadingButton>
-          </div>
-        </DialogContent>
-      </Dialog>
+
+          <ConfirmDialog
+            open={confirmDelete}
+            onOpenChange={setConfirmDelete}
+            title="Delete team member?"
+            icon={<Trash2Icon />}
+            description={`Permanently remove ${member.firstName} ${member.lastName} from the team? Their activity history will remain available.`}
+            confirmLabel="Delete member"
+            onConfirm={async () => {
+              await remove.mutateAsync(id)
+              router.push(adminRoutes.rolesPermissions)
+            }}
+          />
+        </>
+      )}
     </main>
   )
 }

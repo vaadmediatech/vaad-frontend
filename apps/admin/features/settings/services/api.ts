@@ -1,187 +1,109 @@
-import type { PaginatedResponse } from "@vaad/types"
-
 import { apiClient } from "@/lib/api"
 
+import {
+  apiDeactivationReasonsSchema,
+  apiInviteTeamResponseSchema,
+  apiMemberResponseSchema,
+  apiRoleResponseSchema,
+  apiRolesResponseSchema,
+  apiSectionsResponseSchema,
+  apiTeamActivityResponseSchema,
+  apiTeamResponseSchema,
+  apiTeamStatsSchema,
+  roleInputToApiPayload,
+} from "../schemas/api"
 import type {
-  AdminRole,
   CreateRoleInput,
+  DeactivateTeamMemberInput,
   InviteTeamInput,
-  RoleSection,
-  TeamActivity,
-  TeamDetail,
-  TeamList,
-  TeamMember,
-  TeamStats,
+  UpdateTeamMemberInput,
 } from "../types"
 import { settingsEndpoints as ep } from "./endpoints"
 
-type ApiRole = {
-  roleId: string
-  name: string
-  description: string | null
-  builtIn: boolean
-  permissions: { section: string; access: "VIEW" | "MANAGE" }[]
-  memberCount?: number
-}
-type ApiMember = {
-  memberId: string
-  name?: string
-  firstName?: string
-  lastName?: string
-  email: string
-  role: { roleId: string; name: string }
-  status: TeamMember["status"]
-  dateAdded?: string
-  lastActive?: string | null
-  deactivation?: TeamDetail["deactivation"]
-}
-function normalizeRole(role: ApiRole): AdminRole {
-  return {
-    id: role.roleId,
-    name: role.name,
-    description: role.description,
-    isSystem: role.builtIn,
-    permissions: role.permissions.map(({ section, access }) => ({
-      section,
-      permission: access,
-    })),
-    memberCount: role.memberCount,
-  }
-}
-function normalizeMember(member: ApiMember): TeamMember {
-  const [first = "", ...rest] = (member.name ?? "").split(" ")
-  return {
-    id: member.memberId,
-    firstName: member.firstName ?? first,
-    lastName: member.lastName ?? rest.join(" "),
-    email: member.email,
-    role: { id: member.role.roleId, name: member.role.name },
-    status: member.status,
-    dateAdded: member.dateAdded ?? "",
-    lastActive: member.lastActive ?? null,
-  }
-}
 export async function getRoles() {
-  const { data } = await apiClient.get<{ count: number; roles: ApiRole[] }>(
-    ep.roles
-  )
-  return data.roles.map(normalizeRole)
+  const { data } = await apiClient.get<unknown>(ep.roles)
+  return apiRolesResponseSchema.parse(data).roles
 }
+
 export async function getSections() {
-  const { data } = await apiClient.get<{
-    sections: { value: string; label: string; description: string }[]
-  }>(ep.sections)
-  return data.sections.map(({ value, label, description }): RoleSection => ({
-    key: value,
-    name: label,
-    description,
-  }))
+  const { data } = await apiClient.get<unknown>(ep.sections)
+  return apiSectionsResponseSchema.parse(data)
 }
+
 export async function createRole(input: CreateRoleInput) {
-  const { data } = await apiClient.post<ApiRole>(ep.roles, {
-    ...input,
-    permissions: input.permissions.map(({ section, permission }) => ({
-      section,
-      access: permission,
-    })),
-  })
-  return normalizeRole(data)
+  const { data } = await apiClient.post<unknown>(
+    ep.roles,
+    roleInputToApiPayload(input)
+  )
+  return apiRoleResponseSchema.parse(data)
 }
+
 export async function updateRole(id: string, input: CreateRoleInput) {
-  const { data } = await apiClient.patch<ApiRole>(ep.role(id), {
-    ...input,
-    permissions: input.permissions.map(({ section, permission }) => ({
-      section,
-      access: permission,
-    })),
-  })
-  return normalizeRole(data)
+  const { data } = await apiClient.patch<unknown>(
+    ep.role(id),
+    roleInputToApiPayload(input)
+  )
+  return apiRoleResponseSchema.parse(data)
 }
+
 export async function deleteRole(id: string) {
   return apiClient.delete(ep.role(id))
 }
+
 export async function getTeamStats() {
-  const { data } = await apiClient.get<{
-    totalTeamMembers: number
-    activeMembers: number
-    pendingInvitations: number
-  }>(ep.teamStats)
-  return {
-    totalMembers: data.totalTeamMembers,
-    activeMembers: data.activeMembers,
-    pendingInvites: data.pendingInvitations,
-  } satisfies TeamStats
+  const { data } = await apiClient.get<unknown>(ep.teamStats)
+  return apiTeamStatsSchema.parse(data)
 }
+
 export async function getTeam(params: Record<string, string | number>) {
-  const { data } = await apiClient.get<PaginatedResponse<ApiMember>>(ep.team, {
-    params,
-  })
-  return {
-    ...data,
-    foundItems: data.foundItems.map(normalizeMember),
-  } satisfies TeamList
+  const { data } = await apiClient.get<unknown>(ep.team, { params })
+  return apiTeamResponseSchema.parse(data)
 }
+
 export async function inviteTeamMember(input: InviteTeamInput) {
-  const { data } = await apiClient.post<{ member: ApiMember }>(ep.team, input)
-  return normalizeMember(data.member)
+  const { data } = await apiClient.post<unknown>(ep.team, input)
+  return apiInviteTeamResponseSchema.parse(data)
 }
+
 export async function getMember(id: string) {
-  const { data } = await apiClient.get<ApiMember>(ep.member(id))
-  return {
-    ...normalizeMember(data),
-    activities: [],
-    deactivation: data.deactivation,
-  } satisfies TeamDetail
+  const { data } = await apiClient.get<unknown>(ep.member(id))
+  return apiMemberResponseSchema.parse(data)
 }
-export async function getMemberActivity(id: string, page: number) {
-  const { data } = await apiClient.get<
-    PaginatedResponse<{
-      id: string
-      activity: string
-      details: string
-      createdAt: string
-    }>
-  >(ep.activity(id), { params: { page, limit: 10 } })
-  return {
-    ...data,
-    foundItems: data.foundItems.map(
-      ({ id: activityId, activity, details, createdAt }): TeamActivity => ({
-        id: activityId,
-        action: activity,
-        description: details,
-        createdAt,
-      })
-    ),
-  }
+
+export async function getMemberActivity(id: string, page: number, limit = 10) {
+  const { data } = await apiClient.get<unknown>(ep.activity(id), {
+    params: { page, limit },
+  })
+  return apiTeamActivityResponseSchema.parse(data)
 }
-export async function updateMember(
-  id: string,
-  input: Pick<TeamMember, "firstName" | "lastName"> & { roleId: string }
-) {
-  const { data } = await apiClient.patch<ApiMember>(ep.member(id), input)
-  return normalizeMember(data)
+
+export async function updateMember(id: string, input: UpdateTeamMemberInput) {
+  const { data } = await apiClient.patch<unknown>(ep.member(id), input)
+  return apiMemberResponseSchema.parse(data)
 }
+
 export async function resendInvitation(id: string) {
   return apiClient.post(ep.resend(id))
 }
+
 export async function getDeactivationReasons() {
-  return (
-    await apiClient.get<{ value: string; label: string; needsNote: boolean }[]>(
-      ep.reasons
-    )
-  ).data
+  const { data } = await apiClient.get<unknown>(ep.reasons)
+  return apiDeactivationReasonsSchema.parse(data)
 }
+
 export async function deactivateMember(
   id: string,
-  input: { reason: string; note?: string }
+  input: DeactivateTeamMemberInput
 ) {
-  const { data } = await apiClient.patch<ApiMember>(ep.deactivate(id), input)
-  return normalizeMember(data)
+  const { data } = await apiClient.patch<unknown>(ep.deactivate(id), input)
+  return apiMemberResponseSchema.parse(data)
 }
+
 export async function activateMember(id: string) {
-  const { data } = await apiClient.patch<ApiMember>(ep.activate(id))
-  return normalizeMember(data)
+  const { data } = await apiClient.patch<unknown>(ep.activate(id))
+  return apiMemberResponseSchema.parse(data)
 }
+
 export async function deleteMember(id: string) {
   return apiClient.delete(ep.member(id))
 }

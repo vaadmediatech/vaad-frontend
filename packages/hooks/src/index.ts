@@ -9,3 +9,4 @@ export {
   type UploadStatus,
   useMultipleFileUpload,
 } from "./use-multiple-file-upload"
+export { useSingleFileUpload } from "./use-single-file-upload"

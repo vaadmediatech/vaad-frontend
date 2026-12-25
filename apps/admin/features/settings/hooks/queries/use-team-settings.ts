@@ -11,14 +11,23 @@ import {
   getTeam,
   getTeamStats,
 } from "../../services/api"
-export function useRoles() {
-  return useQuery({ queryKey: settingsKeys.roles, queryFn: getRoles })
+
+export function useRoles(enabled = true) {
+  return useQuery({ queryKey: settingsKeys.roles, queryFn: getRoles, enabled })
 }
-export function useRoleSections() {
-  return useQuery({ queryKey: settingsKeys.sections, queryFn: getSections })
+export function useRoleSections(enabled = true) {
+  return useQuery({
+    queryKey: settingsKeys.sections,
+    queryFn: getSections,
+    enabled,
+  })
 }
-export function useTeamStats() {
-  return useQuery({ queryKey: settingsKeys.stats, queryFn: getTeamStats })
+export function useTeamStats(enabled = true) {
+  return useQuery({
+    queryKey: settingsKeys.stats,
+    queryFn: getTeamStats,
+    enabled,
+  })
 }
 export function useTeam(
   params: { page: number; limit: number; search?: string; status?: string },
@@ -30,18 +39,23 @@ export function useTeam(
     enabled,
   })
 }
-export function useTeamMember(id: string) {
+export function useTeamMember(id: string, enabled = true) {
   return useQuery({
     queryKey: settingsKeys.member(id),
     queryFn: () => getMember(id),
-    enabled: !!id,
+    enabled: !!id && enabled,
   })
 }
-export function useTeamActivity(id: string, page: number) {
+export function useTeamActivity(
+  id: string,
+  page: number,
+  limit = 10,
+  enabled = true
+) {
   return useQuery({
-    queryKey: settingsKeys.activity(id, page),
-    queryFn: () => getMemberActivity(id, page),
-    enabled: !!id,
+    queryKey: settingsKeys.activity(id, page, limit),
+    queryFn: () => getMemberActivity(id, page, limit),
+    enabled: !!id && enabled,
   })
 }
 export function useDeactivationReasons(enabled: boolean) {

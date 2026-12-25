@@ -62,7 +62,7 @@ function AccordionTrigger({
           variant === "card" &&
             "items-center gap-4 rounded-none py-4 text-base font-normal no-underline hover:no-underline **:data-[slot=accordion-trigger-icon]:ml-0 **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-primary data-[state=open]:font-semibold",
           variant === "filter" &&
-            "items-center rounded-none border-b bg-muted/40 px-3 py-2.5 text-sm font-semibold",
+            "items-center rounded-none border-b border-border bg-muted/40 px-3 py-2.5 text-sm font-semibold",
           className
         )}
         {...props}

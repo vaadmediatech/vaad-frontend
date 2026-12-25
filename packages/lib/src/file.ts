@@ -1,3 +1,13 @@
+export const MAX_UPLOAD_FILE_SIZE_BYTES = 5 * 1024 * 1024
+
+/** Returns whether a file is within the shared upload-size limit. */
+export function isFileWithinSizeLimit(
+  file: Pick<File, "size">,
+  maxBytes = MAX_UPLOAD_FILE_SIZE_BYTES
+) {
+  return file.size <= maxBytes
+}
+
 /** Recognize PDF URLs and filenames, including those with query strings. */
 export function isPdfFile(name: string, contentType?: string | null) {
   return (

@@ -47,7 +47,7 @@ function DialogContent({
   ...props
 }: DialogPrimitive.Popup.Props & {
   variant?: "default" | "form" | "flush"
-  size?: "default" | "large"
+  size?: "default" | "large" | "scrollable"
   showCloseButton?: boolean
 }) {
   return (
@@ -68,6 +68,8 @@ function DialogContent({
           variant === "form" && "gap-5 p-6 sm:max-w-lg",
           variant === "flush" && "gap-0 p-0 sm:max-w-lg",
           size === "large" && "min-h-[min(720px,90dvh)] sm:max-w-[810px]",
+          size === "scrollable" &&
+            "h-[min(720px,calc(100dvh-2rem))] min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden",
           className
         )}
         {...props}

@@ -1,55 +1,33 @@
-export type PermissionLevel = "VIEW" | "MANAGE"
-export type RolePermission = { section: string; permission: PermissionLevel }
-export type RoleSection = { key: string; name: string; description?: string }
-export type AdminRole = {
-  id: string
-  name: string
-  description: string | null
-  isSystem: boolean
-  permissions: RolePermission[]
-  memberCount?: number
-}
-export type TeamMember = {
-  id: string
-  firstName: string
-  lastName: string
-  email: string
-  role: { id: string; name: string }
-  status: "ACTIVE" | "PENDING" | "DEACTIVATED"
-  dateAdded: string
-  lastActive: string | null
-}
-export type TeamStats = {
-  totalMembers: number
-  activeMembers: number
-  pendingInvites: number
-}
-export type TeamList = {
-  count: number
-  limit: number
-  totalPages: number
-  nextPage: number | null
-  currentPage: number
-  foundItems: TeamMember[]
-}
-export type TeamActivity = {
-  id: string
-  action: string
-  description: string
-  createdAt: string
-}
-export type TeamDetail = TeamMember & {
-  activities: TeamActivity[]
-  deactivation?: { reason: string; note?: string | null } | null
-}
-export type CreateRoleInput = {
-  name: string
-  description?: string
-  permissions: RolePermission[]
-}
-export type InviteTeamInput = {
-  firstName: string
-  lastName: string
-  email: string
-  roleId: string
-}
+import type { z } from "zod"
+
+import type {
+  apiMemberResponseSchema,
+  apiRoleResponseSchema,
+  apiSectionsResponseSchema,
+  apiTeamActivityResponseSchema,
+  apiTeamResponseSchema,
+  apiTeamStatsSchema,
+} from "./schemas/api"
+import type {
+  DeactivateMemberValues,
+  EditMemberValues,
+  InviteTeamValues,
+  roleSchema,
+} from "./schemas/team"
+
+export type { PermissionLevel, TeamMemberStatus } from "./schemas/team"
+
+export type RolePermission = z.infer<typeof roleSchema>["permissions"][number]
+export type RoleSection = z.output<typeof apiSectionsResponseSchema>[number]
+export type AdminRole = z.output<typeof apiRoleResponseSchema>
+export type TeamMember = z.output<typeof apiMemberResponseSchema>
+export type TeamStats = z.output<typeof apiTeamStatsSchema>
+export type TeamList = z.output<typeof apiTeamResponseSchema>
+export type TeamActivity = z.output<
+  typeof apiTeamActivityResponseSchema
+>["foundItems"][number]
+export type TeamDetail = TeamMember
+export type CreateRoleInput = z.infer<typeof roleSchema>
+export type InviteTeamInput = InviteTeamValues
+export type UpdateTeamMemberInput = EditMemberValues
+export type DeactivateTeamMemberInput = DeactivateMemberValues

@@ -1,21 +1,23 @@
 import { apiClient } from "@/lib/api"
 
-import type { CheckoutFeeSettings, UpdateCheckoutFeeSettings } from "../types"
+import {
+  apiCheckoutFeeResponseSchema,
+  checkoutFeeUpdateToApi,
+  type UpdateCheckoutFeeSettings,
+} from "../schemas/checkout-fee"
 import { checkoutFeeEndpoints } from "./endpoints"
 
 export async function getCheckoutFeeSettings() {
-  return (
-    await apiClient.get<CheckoutFeeSettings>(checkoutFeeEndpoints.settings)
-  ).data
+  const { data } = await apiClient.get<unknown>(checkoutFeeEndpoints.settings)
+  return apiCheckoutFeeResponseSchema.parse(data)
 }
 
 export async function updateCheckoutFeeSettings(
   input: UpdateCheckoutFeeSettings
 ) {
-  return (
-    await apiClient.patch<CheckoutFeeSettings>(
-      checkoutFeeEndpoints.settings,
-      input
-    )
-  ).data
+  const { data } = await apiClient.patch<unknown>(
+    checkoutFeeEndpoints.settings,
+    checkoutFeeUpdateToApi(input)
+  )
+  return apiCheckoutFeeResponseSchema.parse(data)
 }

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "@vaad/ui/components/notify"
 
 import { settingsKeys } from "../../constants/queries"
+import { profileKeys } from "../../profile/constants/queries"
 import {
   activateMember,
   createRole,
@@ -22,6 +23,7 @@ export function useSettingsMutation<TData, TVariables>(
     mutationFn,
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: settingsKeys.all })
+      await client.invalidateQueries({ queryKey: profileKeys.detail() })
       toast.success("Settings updated.")
     },
     onError: (error) =>

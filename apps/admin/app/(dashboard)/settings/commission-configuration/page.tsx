@@ -1,12 +1,5 @@
-import { FeaturePage } from "@/components/dashboard/feature-page"
-import { adminRoutes } from "@/constants/navigation"
+import { CommissionConfigurationPage } from "@/features/settings/commission/components/commission-configuration-page"
 
 export default function Page() {
-  return (
-    <FeaturePage
-      title="Commission configuration"
-      description="Manage booking commission settings."
-      backHref={adminRoutes.settings}
-    />
-  )
+  return <CommissionConfigurationPage />
 }

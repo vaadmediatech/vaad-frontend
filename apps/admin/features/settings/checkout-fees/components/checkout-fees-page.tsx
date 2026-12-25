@@ -10,6 +10,7 @@ import {
   InputGroupInput,
 } from "@vaad/ui/components/input-group"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
+import { SectionError } from "@vaad/ui/components/section-error"
 import {
   Select,
   SelectContent,
@@ -17,15 +18,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@vaad/ui/components/select"
+import { Skeleton } from "@vaad/ui/components/skeleton"
 import { Switch } from "@vaad/ui/components/switch"
+import { cn } from "@vaad/ui/lib/utils"
 import { AlertCircleIcon } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
+
+import { useSettingsAccess } from "@/features/settings/hooks/use-settings-access"
 
 import { useUpdateCheckoutFee } from "../hooks/mutations/use-update-checkout-fee"
 import { useCheckoutFeeSettings } from "../hooks/queries/use-checkout-fee-settings"
 import {
   type CheckoutFeeFormValues,
+  checkoutFeePayerSchema,
   checkoutFeeSchema,
+  checkoutFeeTypeSchema,
   type ValidCheckoutFeeValues,
 } from "../schemas/checkout-fee"
 import type { CheckoutFeeSettings } from "../types"
@@ -44,10 +51,20 @@ function feeAmount(
     settings.feeType === "percentage"
       ? (bookingAmount * settings.feeValue) / 100
       : settings.feeValue
-  return Math.min(computed, settings.maximumFee ?? Number.POSITIVE_INFINITY)
+  const cap =
+    settings.maximumFee && settings.maximumFee > 0
+      ? settings.maximumFee
+      : Number.POSITIVE_INFINITY
+  return Math.min(computed, cap)
 }
 
-function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
+function CheckoutFeeForm({
+  settings,
+  canManage,
+}: {
+  settings: CheckoutFeeSettings
+  canManage: boolean
+}) {
   const mutation = useUpdateCheckoutFee()
   const form = useForm<
     CheckoutFeeFormValues,
@@ -77,6 +94,7 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
   })
 
   async function toggleEnabled(enabled: boolean) {
+    if (!canManage) return
     if (enabled) {
       form.setValue("enabled", true, { shouldDirty: true })
       return
@@ -113,7 +131,12 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
   return (
     <Card>
       <CardContent>
-        <div className="flex items-center justify-between gap-4 border-b pb-4">
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4",
+            enabled && "border-border pb-4"
+          )}
+        >
           <div>
             <h2 className="font-medium">Enable checkout fee</h2>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -123,14 +146,17 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
           <Switch
             checked={enabled}
             onCheckedChange={toggleEnabled}
-            disabled={mutation.isPending}
+            disabled={!canManage || mutation.isPending}
             aria-label="Enable checkout fee"
           />
         </div>
 
         {enabled && (
           <form noValidate onSubmit={submit} className="pt-5">
-            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            <fieldset
+              disabled={!canManage || mutation.isPending}
+              className="grid gap-x-4 gap-y-5 sm:grid-cols-2"
+            >
               <FormField
                 label="Fee type"
                 error={form.formState.errors.feeType?.message}
@@ -138,13 +164,14 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
                 {(id) => (
                   <Select
                     value={feeType}
-                    onValueChange={(value) =>
-                      form.setValue(
-                        "feeType",
-                        value as "percentage" | "fixed",
-                        { shouldDirty: true, shouldValidate: true }
-                      )
-                    }
+                    onValueChange={(value) => {
+                      const parsed = checkoutFeeTypeSchema.safeParse(value)
+                      if (parsed.success)
+                        form.setValue("feeType", parsed.data, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                    }}
                   >
                     <SelectTrigger id={id} className="w-full">
                       <SelectValue />
@@ -184,11 +211,13 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
                 {(id) => (
                   <Select
                     value={payer}
-                    onValueChange={(value) =>
-                      form.setValue("payer", value as "customer" | "platform", {
-                        shouldDirty: true,
-                      })
-                    }
+                    onValueChange={(value) => {
+                      const parsed = checkoutFeePayerSchema.safeParse(value)
+                      if (parsed.success)
+                        form.setValue("payer", parsed.data, {
+                          shouldDirty: true,
+                        })
+                    }}
                   >
                     <SelectTrigger id={id} className="w-full">
                       <SelectValue />
@@ -227,7 +256,7 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
                   </InputGroup>
                 )}
               </FormField>
-            </div>
+            </fieldset>
 
             <section className="mt-7" aria-live="polite">
               <h3 className="font-medium">Checkout Preview</h3>
@@ -265,7 +294,7 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={mutation.isPending}
+                disabled={!canManage || mutation.isPending}
                 onClick={() => form.reset()}
               >
                 Cancel
@@ -273,7 +302,11 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
               <LoadingButton
                 type="submit"
                 pending={mutation.isPending}
-                disabled={!form.formState.isDirty || !form.formState.isValid}
+                disabled={
+                  !canManage ||
+                  !form.formState.isDirty ||
+                  !form.formState.isValid
+                }
               >
                 Save changes
               </LoadingButton>
@@ -286,7 +319,32 @@ function CheckoutFeeForm({ settings }: { settings: CheckoutFeeSettings }) {
 }
 
 export function CheckoutFeesPage() {
-  const query = useCheckoutFeeSettings()
+  const access = useSettingsAccess()
+  const query = useCheckoutFeeSettings(access.canView)
+  if (access.isPending) {
+    return (
+      <Card>
+        <CardContent>
+          <div role="status" aria-label="Loading settings access">
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+  if (access.isError)
+    return <SectionError onRetry={() => void access.refetch()} />
+  if (!access.canView) {
+    return (
+      <Card>
+        <CardContent>
+          <div className="py-8 text-center text-sm text-muted-foreground">
+            You don’t have permission to view checkout fee settings.
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
   if (query.isPending) {
     return (
       <Card>
@@ -296,16 +354,13 @@ export function CheckoutFeesPage() {
             role="status"
             aria-label="Loading checkout fee settings"
           >
-            <div className="h-10 animate-pulse rounded bg-muted" />
+            <Skeleton className="h-10 w-full" />
             <div className="grid gap-4 sm:grid-cols-2">
               {[0, 1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="h-14 animate-pulse rounded bg-muted"
-                />
+                <Skeleton key={item} className="h-14 w-full" />
               ))}
             </div>
-            <div className="h-24 animate-pulse rounded bg-muted" />
+            <Skeleton className="h-24 w-full" />
           </div>
         </CardContent>
       </Card>
@@ -337,5 +392,5 @@ export function CheckoutFeesPage() {
       </Card>
     )
   }
-  return <CheckoutFeeForm settings={query.data} />
+  return <CheckoutFeeForm settings={query.data} canManage={access.canManage} />
 }

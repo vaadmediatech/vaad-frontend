@@ -1,19 +1,23 @@
 import { apiClient } from "@/lib/api"
 
+import { adminProfileResponseSchema } from "../schemas/profile"
 import type {
-  AdminProfile,
   ChangeAdminPasswordInput,
   UpdateAdminProfileInput,
 } from "../types"
 import { profileEndpoints } from "./endpoints"
 
 export async function getAdminProfile() {
-  return (await apiClient.get<AdminProfile>(profileEndpoints.profile)).data
+  const { data } = await apiClient.get<unknown>(profileEndpoints.profile)
+  return adminProfileResponseSchema.parse(data)
 }
 
 export async function updateAdminProfile(input: UpdateAdminProfileInput) {
-  return (await apiClient.patch<AdminProfile>(profileEndpoints.profile, input))
-    .data
+  const { data } = await apiClient.patch<unknown>(
+    profileEndpoints.profile,
+    input
+  )
+  return adminProfileResponseSchema.parse(data)
 }
 
 export async function changeAdminPassword(input: ChangeAdminPasswordInput) {
