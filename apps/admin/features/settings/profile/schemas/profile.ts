@@ -1,7 +1,7 @@
 import { checkPhoneNumber, passwordSchema } from "@vaad/auth/schemas"
 import { z } from "zod"
 
-import { permissionLevelSchema } from "../../schemas/team"
+import { permissionGrantSchema } from "@/features/permission/schemas/permission"
 
 export const adminProfileSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name.").max(120),
@@ -30,9 +30,7 @@ export const adminProfileResponseSchema = z.object({
   avatar: z.string().nullable().optional(),
   role: z.object({ roleId: z.string(), name: z.string() }),
   superAdmin: z.boolean(),
-  permissions: z.array(
-    z.object({ section: z.string(), access: permissionLevelSchema })
-  ),
+  permissions: z.array(permissionGrantSchema),
   status: z.string(),
   lastActive: z.string().nullable(),
 })

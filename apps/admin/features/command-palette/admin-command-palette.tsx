@@ -3,24 +3,34 @@
 import { CommandPalette } from "@vaad/ui/components/command-palette"
 import { useTopLoader } from "@vaad/ui/components/top-loader"
 import { usePathname, useRouter } from "next/navigation"
+import { useMemo } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
+import { usePermission } from "@/features/permission/hooks/use-permission"
 
-import { adminCommands } from "./catalogue"
+import { adminCommands, getAccessibleAdminCommands } from "./catalogue"
 
 export function AdminCommandPalette() {
   const router = useRouter()
   const pathname = usePathname()
   const loader = useTopLoader()
+  const permission = usePermission()
+  const commands = useMemo(
+    () =>
+      permission.isPending
+        ? adminCommands
+        : getAccessibleAdminCommands(permission.can),
+    [permission.can, permission.isPending]
+  )
   const currentItemId = pathname.startsWith(`${adminRoutes.teamMembers}/`)
     ? adminRoutes.rolesPermissions
-    : adminCommands.find(
+    : commands.find(
         (command) => command.kind === "page" && command.href === pathname
       )?.id
 
   return (
     <CommandPalette
-      items={adminCommands}
+      items={commands}
       currentItemId={currentItemId}
       onSelect={(command) => {
         if (command.href === pathname) return

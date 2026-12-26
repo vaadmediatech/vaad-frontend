@@ -1,4 +1,3 @@
-import type { DashboardNavigationItem } from "@vaad/ui/components/dashboard"
 import {
   BellDotIcon,
   ClipboardIcon,
@@ -12,6 +11,12 @@ import {
   WalletIcon,
 } from "lucide-react"
 import type { Route } from "next"
+
+import { permissionSections } from "@/features/permission/constants/sections"
+import type {
+  PermissionedNavigation,
+  PermissionRequirement,
+} from "@/features/permission/types"
 
 /** Planned destinations remain explicit while their feature pages are implemented. */
 export const adminRoutes = {
@@ -52,55 +57,111 @@ export const adminRoutes = {
   commissionConfiguration: "/settings/commission-configuration" as Route,
 } as const
 
+const viewPermission = (
+  section: PermissionRequirement["section"]
+): PermissionRequirement => ({
+  section,
+  access: "VIEW",
+})
+
 export const adminNavigation = {
+  home: {
+    href: "/",
+    permission: viewPermission(permissionSections.dashboard),
+  },
   main: [
-    { title: "Dashboard", href: "/", exact: true, icon: LayoutDashboardIcon },
+    {
+      title: "Dashboard",
+      href: "/",
+      exact: true,
+      icon: LayoutDashboardIcon,
+      permission: viewPermission(permissionSections.dashboard),
+    },
     {
       title: "Boards",
       icon: ClipboardIcon,
       children: [
-        { title: "Boards", href: adminRoutes.boards },
-        { title: "Discounts", href: adminRoutes.boardDiscounts },
+        {
+          title: "Boards",
+          href: adminRoutes.boards,
+          permission: viewPermission(permissionSections.boards),
+        },
+        {
+          title: "Discounts",
+          href: adminRoutes.boardDiscounts,
+          permission: viewPermission(permissionSections.boards),
+        },
       ],
     },
     {
       title: "Bookings & Orders",
       href: adminRoutes.bookings,
       icon: CreditCardIcon,
+      permission: viewPermission(permissionSections.bookingsOrders),
     },
     {
       title: "Transactions",
       icon: WalletIcon,
       children: [
-        { title: "Revenue", href: adminRoutes.revenue },
-        { title: "Expenses", href: adminRoutes.expenses },
+        {
+          title: "Revenue",
+          href: adminRoutes.revenue,
+          permission: viewPermission(permissionSections.transactions),
+        },
+        {
+          title: "Expenses",
+          href: adminRoutes.expenses,
+          permission: viewPermission(permissionSections.transactions),
+        },
       ],
     },
     {
       title: "Media Partners",
       icon: UsersRoundIcon,
       children: [
-        { title: "Partners", href: adminRoutes.mediaPartners },
-        { title: "Partner IDs", href: adminRoutes.mediaPartnerIds },
+        {
+          title: "Partners",
+          href: adminRoutes.mediaPartners,
+          permission: viewPermission(permissionSections.mediaPartners),
+        },
+        {
+          title: "Partner IDs",
+          href: adminRoutes.mediaPartnerIds,
+          permission: viewPermission(permissionSections.mediaPartners),
+        },
       ],
     },
-    { title: "Customers", href: adminRoutes.customers, icon: UserRoundCogIcon },
+    {
+      title: "Customers",
+      href: adminRoutes.customers,
+      icon: UserRoundCogIcon,
+      permission: viewPermission(permissionSections.customers),
+    },
     {
       title: "Watch Billboard",
       href: adminRoutes.watchBillboard,
       icon: ScanEyeIcon,
+      permission: viewPermission(permissionSections.watchBoard),
     },
     {
       title: "Subscriptions",
       href: adminRoutes.subscriptions,
       icon: Repeat2Icon,
+      permission: viewPermission(permissionSections.subscriptions),
     },
   ],
   footer: [
-    { title: "Notifications", href: "/notifications", icon: BellDotIcon },
-    { title: "Settings", href: adminRoutes.settings, icon: SettingsIcon },
+    {
+      title: "Notifications",
+      href: "/notifications",
+      icon: BellDotIcon,
+      permission: null,
+    },
+    {
+      title: "Settings",
+      href: adminRoutes.settings,
+      icon: SettingsIcon,
+      permission: viewPermission(permissionSections.settings),
+    },
   ],
-} as const satisfies Record<
-  "main" | "footer",
-  readonly DashboardNavigationItem<`/${string}`>[]
->
+} as const satisfies PermissionedNavigation

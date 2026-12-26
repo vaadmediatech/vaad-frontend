@@ -18,7 +18,8 @@ import type {
   roleSchema,
 } from "./schemas/team"
 
-export type { PermissionLevel, TeamMemberStatus } from "./schemas/team"
+export type { TeamMemberStatus } from "./schemas/team"
+export type { PermissionLevel } from "@/features/permission/schemas/permission"
 
 export type RolePermission = z.infer<typeof roleSchema>["permissions"][number]
 export type RoleSection = z.output<typeof apiSectionsResponseSchema>[number]
