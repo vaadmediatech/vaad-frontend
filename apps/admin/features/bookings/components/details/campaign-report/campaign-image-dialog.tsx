@@ -92,7 +92,7 @@ export function CampaignImageDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent variant="form">
         <DialogHeader>
-          <DialogTitle>Upload image</DialogTitle>
+          <DialogTitle></DialogTitle>
         </DialogHeader>
         {open && (
           <CampaignImageForm

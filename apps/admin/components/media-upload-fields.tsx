@@ -88,6 +88,7 @@ export function MediaUploadFields({
             <Button
               key={item}
               type="button"
+              size={"sm"}
               variant={mode === item ? "default" : "outline"}
               onClick={() => changeMode(item)}
             >
