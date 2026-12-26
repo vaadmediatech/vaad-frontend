@@ -55,7 +55,11 @@ export function CampaignDeploymentTracker({
   const currentStep = currentIndex < 0 ? stages.length + 1 : currentIndex + 1
 
   return (
-    <DashboardSection variant="outlined">
+    <DashboardSection
+      id="campaign-deployment-tracker"
+      variant="outlined"
+      className="scroll-mt-24"
+    >
       <DashboardSectionHeader title="Campaign deployment tracker" />
       <DashboardSectionContent>
         {!tracker?.available ? (

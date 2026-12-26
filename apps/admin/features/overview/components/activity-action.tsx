@@ -13,9 +13,9 @@ function activityHref(activity: Activity) {
 
   if (type === "DEPLOYMENT_STATUS_CHANGED") {
     if (!id || entity !== "BOOKING") return adminRoutes.bookings
-    return activity.status === "LIVE" || activity.status === "COMPLETED"
-      ? adminRoutes.bookingCampaignReport(id)
-      : adminRoutes.bookingDetails(id)
+    if (activity.status === "LIVE" || activity.status === "COMPLETED")
+      return adminRoutes.bookingCampaignReport(id)
+    return `${adminRoutes.bookingDetails(id)}#campaign-deployment-tracker` as const
   }
   if (type.startsWith("CUSTOMER_"))
     return id && entity === "CUSTOMER"
