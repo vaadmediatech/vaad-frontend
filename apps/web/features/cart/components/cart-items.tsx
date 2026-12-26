@@ -3,12 +3,12 @@
 import { formatCurrency } from "@vaad/lib"
 import { Button } from "@vaad/ui/components/button"
 import { ShimmerImage } from "@vaad/ui/components/image"
+import { StartDatePicker } from "@vaad/ui/components/start-date-picker"
 import { Trash2Icon } from "lucide-react"
 import Link from "next/link"
 
 import { formatBookingDate, parseBookingDate } from "@/components/booking/date"
 import { DurationControl } from "@/components/booking/duration-control"
-import { StartDatePicker } from "@/components/booking/start-date-picker"
 import { getBoardPrice } from "@/features/billboards/lib/board-price"
 
 import { useCartBoards } from "../hooks/queries/use-cart-boards"
