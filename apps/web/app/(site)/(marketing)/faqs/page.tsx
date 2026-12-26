@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { ContentHero } from "@/components/content-hero"
 import { OfficeLocationMap } from "@/components/office-location-map"
-import { ContentHero } from "@/features/content/components/content-hero"
-import { PortableContent } from "@/features/content/components/portable-content"
 import { FaqAccordion } from "@/features/legal/components/faq-accordion"
 import { getFaqs } from "@/features/legal/services/api"
+import { PortableContent } from "@/sanity/components/portable-content"
 
 export const metadata: Metadata = { title: "Frequently Asked Questions" }
 

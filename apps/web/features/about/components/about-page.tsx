@@ -3,8 +3,8 @@ import { Eye, Goal } from "lucide-react"
 import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
 
+import { ContentHero } from "@/components/content-hero"
 import { images } from "@/constants/images"
-import { ContentHero } from "@/features/content/components/content-hero"
 import { QuoteSection } from "@/features/home/components/quote-section"
 
 const capabilities = [

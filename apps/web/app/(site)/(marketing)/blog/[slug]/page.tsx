@@ -3,6 +3,7 @@ import type { Metadata, Route } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { ContentHero } from "@/components/content-hero"
 import { BlogMeta } from "@/features/blog/components/blog-card"
 import { BlogSearchInput } from "@/features/blog/components/blog-search-input"
 import { BlogShare } from "@/features/blog/components/blog-share"
@@ -14,8 +15,7 @@ import {
   getRelatedPosts,
 } from "@/features/blog/services/api"
 import { selectFeatured } from "@/features/blog/utils"
-import { ContentHero } from "@/features/content/components/content-hero"
-import { PortableContent } from "@/features/content/components/portable-content"
+import { PortableContent } from "@/sanity/components/portable-content"
 
 type Props = { params: Promise<{ slug: string }> }
 

@@ -71,6 +71,8 @@ export const paymentLinkSchema = z.object({
   paymentReference: z.string().min(1),
 })
 
+export type PaymentLinkResponse = z.infer<typeof paymentLinkSchema>
+
 export const orderSchema = z.object({
   _id: orderIdSchema,
   status: z.string(),
@@ -107,6 +109,8 @@ export const verificationSchema = z.object({
   status: z.enum(["PAID", "PENDING", "FAILED"]),
   orderId: orderIdSchema,
 })
+
+export type PaymentVerificationResponse = z.infer<typeof verificationSchema>
 
 export type CheckoutForm = z.infer<typeof checkoutFormSchema>
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>

@@ -10,9 +10,10 @@ import {
   type Order,
   orderIdSchema,
   orderItemSchema,
-  paymentLinkSchema,
-  verificationSchema,
+  type PaymentLinkResponse,
+  type PaymentVerificationResponse,
 } from "../schemas/checkout"
+import type { SavedOrdersResponse } from "../types"
 import { checkoutEndpoints } from "./endpoints/checkout"
 
 export async function getBookingSummary(input: unknown) {
@@ -39,7 +40,7 @@ export async function getCheckoutOrder(input: string) {
 }
 
 export async function getSavedOrders() {
-  const { data } = await apiClient.get<{ orders: Order[] }>(
+  const { data } = await apiClient.get<SavedOrdersResponse>(
     checkoutEndpoints.saved
   )
   return data.orders
@@ -47,7 +48,7 @@ export async function getSavedOrders() {
 
 export async function payForOrder(input: string) {
   const id = orderIdSchema.parse(input)
-  const { data } = await apiClient.post<z.infer<typeof paymentLinkSchema>>(
+  const { data } = await apiClient.post<PaymentLinkResponse>(
     checkoutEndpoints.pay(id)
   )
   return data
@@ -60,7 +61,7 @@ export async function verifyPayment(input: string) {
     .max(200)
     .regex(/^[\w.-]+$/)
     .parse(input)
-  const { data } = await apiClient.get<z.infer<typeof verificationSchema>>(
+  const { data } = await apiClient.get<PaymentVerificationResponse>(
     checkoutEndpoints.verify,
     {
       params: { reference },

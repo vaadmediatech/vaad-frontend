@@ -1,8 +1,8 @@
 import { Clock4, Mail, MapPin, Phone } from "lucide-react"
 import type { Metadata } from "next"
 
+import { ContentHero } from "@/components/content-hero"
 import { OfficeLocationMap } from "@/components/office-location-map"
-import { ContentHero } from "@/features/content/components/content-hero"
 
 export const metadata: Metadata = { title: "Contact Us" }
 
