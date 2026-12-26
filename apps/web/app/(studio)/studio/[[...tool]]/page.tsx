@@ -7,13 +7,20 @@
  * https://github.com/sanity-io/next-sanity
  */
 
+import { createPageMetadata } from "@vaad/seo"
 import { NextStudio } from "next-sanity/studio"
 
 import config from "@/sanity.config"
 
 export const dynamic = "force-static"
 
-export { metadata, viewport } from "next-sanity/studio"
+export { viewport } from "next-sanity/studio"
+
+export const metadata = createPageMetadata({
+  title: "Content Studio",
+  description: "Manage VAAD+ website content.",
+  noIndex: true,
+})
 
 export default function StudioPage() {
   return <NextStudio config={config} />

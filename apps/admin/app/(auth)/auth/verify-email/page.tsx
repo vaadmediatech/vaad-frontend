@@ -1,6 +1,13 @@
+import { createPageMetadata } from "@vaad/seo"
 import { buttonVariants } from "@vaad/ui/components/button"
 import { Logo } from "@vaad/ui/components/logo"
 import Link from "next/link"
+
+export const metadata = createPageMetadata({
+  title: "Verify Admin Invitation",
+  description: "Complete setup for your VAAD Admin invitation.",
+  noIndex: true,
+})
 
 export default function AdminVerificationPage() {
   return (

@@ -33,16 +33,25 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getBlogPost((await params).slug)
+  const { slug } = await params
+  const post = await getBlogPost(slug)
   if (!post?.title) return { title: "Blog" }
   const card = toBlogCard(post)
   return {
     title: post.title,
     description: card?.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       title: post.title,
       description: card?.excerpt,
+      url: `/blog/${slug}`,
       images: card?.image ? [card.image] : [],
+    },
+    twitter: {
+      card: card?.image ? "summary_large_image" : "summary",
+      title: post.title,
+      description: card?.excerpt,
+      ...(card?.image ? { images: [card.image] } : {}),
     },
   }
 }

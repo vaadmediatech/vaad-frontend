@@ -12,6 +12,23 @@ const getCachedPublicBoardPage = cache((page: number) =>
   getPublicBoardPage(page)
 )
 
+/** Returns IDs for all publicly available boards for sitemap generation. */
+export const getPublicBoardIds = cache(async () => {
+  try {
+    const first = await getCachedPublicBoardPage(1)
+    const remaining = await Promise.all(
+      Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, index) =>
+        getCachedPublicBoardPage(index + 2)
+      )
+    )
+    return [first, ...remaining].flatMap((page) =>
+      page.foundItems.map((board) => board._id)
+    )
+  } catch {
+    return []
+  }
+})
+
 /** Resolve an approved public board for both metadata and page rendering. */
 export const getBoardDetails = cache(async (id: string) => {
   if (!/^[a-f\d]{24}$/i.test(id)) return null

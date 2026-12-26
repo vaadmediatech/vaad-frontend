@@ -23,7 +23,7 @@ export function DurationControl({
       >
         <MinusIcon />
       </Button>
-      <ButtonGroupText className="min-w-24 justify-center">
+      <ButtonGroupText variant="plain" className="min-w-24 justify-center">
         {months} {months === 1 ? "Month" : "Months"}
       </ButtonGroupText>
       <Button

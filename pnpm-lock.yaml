@@ -179,6 +179,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -276,6 +279,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -391,6 +397,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -805,6 +814,25 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      '@vaad/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@vaad/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  packages/seo:
+    dependencies:
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.19(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
       '@vaad/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

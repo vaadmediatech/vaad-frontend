@@ -36,6 +36,7 @@
     "@vaad/hooks": "workspace:*",
     "@vaad/location": "workspace:*",
     "@vaad/providers": "workspace:*",
+    "@vaad/seo": "workspace:*",
     "@vaad/types": "workspace:*",
     "@vaad/ui": "workspace:*",
     "lucide-react": "catalog:",

@@ -1,0 +1,22 @@
+{
+  "name": "@vaad/seo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "eslint": "catalog:",
+    "@vaad/eslint-config": "workspace:*",
+    "@vaad/typescript-config": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": "catalog:"
+  }
+}

@@ -1,3 +1,5 @@
+import { createPageMetadata } from "@vaad/seo"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { ArconVettingPage } from "@/features/marketing/components/arcon-vetting-page"
@@ -13,6 +15,27 @@ export function generateStaticParams() {
     ...Object.keys(marketingServices).map((service) => ({ service })),
     { service: "arcon-vetting" },
   ]
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ service: string }>
+}): Promise<Metadata> {
+  const { service } = await params
+  if (service === "arcon-vetting")
+    return createPageMetadata({
+      title: arconVettingService.title,
+      description: arconVettingService.description,
+      path: "/services/arcon-vetting",
+    })
+  if (!isMarketingService(service)) return { title: "Service not found" }
+  const details = marketingServices[service]
+  return createPageMetadata({
+    title: `${details.title} Advertising`,
+    description: details.description,
+    path: `/services/${service}`,
+  })
 }
 
 export default async function Page({

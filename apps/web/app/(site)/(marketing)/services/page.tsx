@@ -1,8 +1,16 @@
+import { createPageMetadata } from "@vaad/seo"
 import { Button } from "@vaad/ui/components/button"
 import Link from "next/link"
 
 import { MarketingPage } from "@/features/marketing/components/marketing-page"
 import { marketingServices } from "@/features/marketing/data/services"
+
+export const metadata = createPageMetadata({
+  title: "Advertising Services",
+  description:
+    "Explore print, television, radio, and digital marketing services from VAAD+.",
+  path: "/services",
+})
 
 export default function Page() {
   return (

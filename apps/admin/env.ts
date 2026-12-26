@@ -12,6 +12,7 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_API_URL: z.url().default("https://vaad-5qu4.onrender.com"),
+    NEXT_PUBLIC_SITE_URL: z.url(),
   },
   runtimeEnv: {
     GEOAPIFY_API_KEY: process.env.GEOAPIFY_API_KEY,
@@ -19,5 +20,6 @@ export const env = createEnv({
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_TRUST_HOST: process.env.AUTH_TRUST_HOST,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   },
 })

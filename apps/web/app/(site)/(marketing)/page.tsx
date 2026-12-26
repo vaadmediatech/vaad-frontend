@@ -1,3 +1,5 @@
+import { createPageMetadata } from "@vaad/seo"
+
 import { HeroBackground } from "@/components/hero-background"
 import { images } from "@/constants/images"
 import { BillboardSearch } from "@/features/billboards/components/billboard-search"
@@ -6,6 +8,13 @@ import { ClientSection } from "@/features/home/components/client-section"
 import { QuoteSection } from "@/features/home/components/quote-section"
 import { TestimonialSection } from "@/features/home/components/testimonial-section"
 import { TrafficSection } from "@/features/home/components/traffic-section"
+
+export const metadata = createPageMetadata({
+  title: "Outdoor Advertising in Nigeria",
+  description:
+    "Discover and book billboards across Nigeria. Find outdoor advertising for your campaign with VAAD+.",
+  path: "/",
+})
 
 export default function HomePage() {
   return (

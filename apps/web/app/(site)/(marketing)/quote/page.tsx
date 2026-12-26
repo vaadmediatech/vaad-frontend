@@ -1,8 +1,13 @@
-import type { Metadata } from "next"
+import { createPageMetadata } from "@vaad/seo"
 
 import { MarketingPage } from "@/features/marketing/components/marketing-page"
 
-export const metadata: Metadata = { title: "Get a Quick Quote" }
+export const metadata = createPageMetadata({
+  title: "Get a Quick Advertising Quote",
+  description:
+    "Tell us about your campaign and get help finding the right advertising options for your goals.",
+  path: "/quote",
+})
 
 export default function Page() {
   return (

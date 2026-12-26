@@ -28,6 +28,7 @@
     "zod": "catalog:",
     "react-hook-form": "catalog:",
     "@vaad/providers": "workspace:*",
+    "@vaad/seo": "workspace:*",
     "@vaad/api-client": "workspace:*",
     "@vaad/assets": "workspace:*",
     "@vaad/constants": "workspace:*",

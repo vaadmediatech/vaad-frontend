@@ -7,7 +7,11 @@ import { StartDatePicker } from "@vaad/ui/components/start-date-picker"
 import { Trash2Icon } from "lucide-react"
 import Link from "next/link"
 
-import { formatBookingDate, parseBookingDate } from "@/components/booking/date"
+import {
+  formatBookingDate,
+  isBookingDateInPast,
+  parseBookingDate,
+} from "@/components/booking/date"
 import { DurationControl } from "@/components/booking/duration-control"
 import { getBoardPrice } from "@/features/billboards/lib/board-price"
 
@@ -95,14 +99,22 @@ function CartItemRow({
               <Trash2Icon className="text-destructive" />
             </Button>
           </div>
-          <StartDatePicker
-            value={
-              item.startDate ? parseBookingDate(item.startDate) : undefined
-            }
-            onChange={(date) =>
-              updateItem(item.boardId, { startDate: formatBookingDate(date) })
-            }
-          />
+          <div className="space-y-1.5">
+            <StartDatePicker
+              value={
+                item.startDate ? parseBookingDate(item.startDate) : undefined
+              }
+              onChange={(date) =>
+                updateItem(item.boardId, { startDate: formatBookingDate(date) })
+              }
+              invalid={!!item.startDate && isBookingDateInPast(item.startDate)}
+            />
+            {item.startDate && isBookingDateInPast(item.startDate) && (
+              <p className="text-xs text-destructive">
+                This start date has passed. Choose a new date to continue.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </article>

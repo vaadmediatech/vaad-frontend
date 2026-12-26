@@ -23,10 +23,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: `/billboards/${board._id}` },
     openGraph: {
       title,
       description,
+      url: `/billboards/${board._id}`,
       images: board.photos?.[0] ? [board.photos[0]] : [],
+    },
+    twitter: {
+      card: board.photos?.[0] ? "summary_large_image" : "summary",
+      title,
+      description,
+      ...(board.photos?.[0] ? { images: [board.photos[0]] } : {}),
     },
   }
 }
