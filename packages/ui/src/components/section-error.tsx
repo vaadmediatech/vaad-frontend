@@ -30,7 +30,7 @@ export function SectionError({
             src={notFoundImage}
             alt=""
             unoptimized
-            className="h-auto w-28"
+            className="h-auto w-48"
           />
         }
         title={`${entityName} not found`}
@@ -38,10 +38,7 @@ export function SectionError({
         className="py-4"
         actions={
           backHref ? (
-            <Link
-              className={buttonVariants({ variant: "outline" })}
-              href={backHref}
-            >
+            <Link className={buttonVariants()} href={backHref}>
               {backLabel}
             </Link>
           ) : undefined
