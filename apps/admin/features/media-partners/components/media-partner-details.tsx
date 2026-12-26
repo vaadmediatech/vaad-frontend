@@ -84,6 +84,8 @@ export function MediaPartnerDetails({ code: id }: { code: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Media partner"
+          backHref={adminRoutes.mediaPartners}
+          backLabel="Back to media partners"
           onRetry={() => void query.refetch()}
         />
       ) : (

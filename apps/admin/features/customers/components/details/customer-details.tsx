@@ -41,6 +41,8 @@ export function CustomerDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Customer"
+          backHref={adminRoutes.customers}
+          backLabel="Back to customers"
           onRetry={() => void query.refetch()}
         />
       ) : (

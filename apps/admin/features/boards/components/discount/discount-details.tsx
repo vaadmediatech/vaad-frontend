@@ -191,6 +191,8 @@ function CoveredBoards({ id }: { id: string }) {
           <SectionError
             isNotFound={isNotFoundError(query.error)}
             entityName="Discount"
+            backHref={adminRoutes.boardDiscounts}
+            backLabel="Back to discounts"
             onRetry={() => void query.refetch()}
           />
         ) : (
@@ -233,6 +235,8 @@ export function DiscountDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Discount"
+          backHref={adminRoutes.boardDiscounts}
+          backLabel="Back to discounts"
           onRetry={() => void query.refetch()}
         />
       ) : (

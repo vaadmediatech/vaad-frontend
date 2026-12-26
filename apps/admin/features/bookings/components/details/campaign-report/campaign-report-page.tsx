@@ -94,6 +94,8 @@ export function CampaignReportPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Campaign report"
+          backHref={adminRoutes.bookings}
+          backLabel="Back to bookings"
           onRetry={() => void query.refetch()}
         />
       ) : report ? (

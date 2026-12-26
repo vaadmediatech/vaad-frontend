@@ -30,6 +30,8 @@ export function BoardDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Board"
+          backHref={adminRoutes.boards}
+          backLabel="Back to boards"
           onRetry={() => void query.refetch()}
         />
       ) : board ? (

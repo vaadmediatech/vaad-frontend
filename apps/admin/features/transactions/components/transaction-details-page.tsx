@@ -25,6 +25,8 @@ export function TransactionDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Transaction"
+          backHref={adminRoutes.revenue}
+          backLabel="Back to transactions"
           onRetry={() => void query.refetch()}
         />
       ) : (

@@ -41,6 +41,8 @@ export function BookingDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Booking"
+          backHref={adminRoutes.bookings}
+          backLabel="Back to bookings"
           onRetry={() => void query.refetch()}
         />
       ) : (

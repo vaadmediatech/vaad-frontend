@@ -55,6 +55,8 @@ export function WatchBoardDetailsPage({ id }: { id: string }) {
         <SectionError
           isNotFound={isNotFoundError(query.error)}
           entityName="Watch board record"
+          backHref={adminRoutes.watchBillboard}
+          backLabel="Back to watch boards"
           onRetry={() => void query.refetch()}
         />
       ) : (
