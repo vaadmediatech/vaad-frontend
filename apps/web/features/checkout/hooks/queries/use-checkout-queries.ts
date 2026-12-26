@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query"
 
+import { isBookingDateInPast } from "@/components/booking/date"
+
 import { checkoutKeys } from "../../constants/queries"
 import type { OrderItem } from "../../schemas/checkout"
 import {
@@ -15,7 +17,11 @@ export function useBookingSummary(userId: string, items: OrderItem[]) {
   return useQuery({
     queryKey: checkoutKeys.summary(userId, items),
     queryFn: () => getBookingSummary(items),
-    enabled: items.length > 0 && items.every((item) => !!item.startDate),
+    enabled:
+      items.length > 0 &&
+      items.every(
+        (item) => !!item.startDate && !isBookingDateInPast(item.startDate)
+      ),
     staleTime: 0,
   })
 }

@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
+import { isBookingDateInPast } from "@/components/booking/date"
 import { useCartStore } from "@/features/cart/store/cart-store"
 
 import {
@@ -131,6 +132,10 @@ function CheckoutFormContent({ userId }: { userId: string }) {
     durationInMonths: item.months,
     startDate: item.startDate,
   }))
+  const expiredItems = items.filter(
+    (item) => item.startDate && isBookingDateInPast(item.startDate)
+  )
+  const hasExpiredDates = expiredItems.length > 0
   const summary = useBookingSummary(userId, orderItems)
   const mutation = useSubmitCheckout(userId)
   const uncertain = mutation.isError && isAmbiguousCheckoutError(mutation.error)
@@ -191,6 +196,7 @@ function CheckoutFormContent({ userId }: { userId: string }) {
   function submit(type: "PAY_LATER" | "CONFIRMED") {
     if (
       blocked ||
+      hasExpiredDates ||
       (mutation.isError && isAmbiguousCheckoutError(mutation.error)) ||
       !summary.isSuccess ||
       summary.isFetching ||
@@ -222,6 +228,16 @@ function CheckoutFormContent({ userId }: { userId: string }) {
               Review cart
             </Link>
           </p>
+        ) : hasExpiredDates ? (
+          <div role="alert" className="space-y-2 text-destructive">
+            <p>
+              {expiredItems.map((item) => item.title).join(", ")}: start date
+              {expiredItems.length === 1 ? " has" : "s have"} passed.
+            </p>
+            <Link href="/cart" className="underline">
+              Review your cart and choose a new date.
+            </Link>
+          </div>
         ) : summary.isPending ? (
           <Loading label="Calculating booking summary…" />
         ) : summary.isError ? (
@@ -317,10 +333,22 @@ function CheckoutFormContent({ userId }: { userId: string }) {
       </div>
       <aside className="space-y-4 rounded-xl border border-border p-5 sm:p-6">
         <h2 className="text-xl font-semibold">Payment Information</h2>
-        {summary.isSuccess ? (
+        {hasExpiredDates ? (
+          <p role="alert" className="text-sm text-destructive">
+            Update the expired start date in your cart to calculate the total.
+          </p>
+        ) : summary.isSuccess ? (
           <PaymentBreakdown {...summary.data} />
-        ) : (
+        ) : summary.isPending ? (
           <Loading label="Calculating total…" />
+        ) : summary.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            We couldn’t calculate the total. Please try again.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Select a start date for every board to calculate the total.
+          </p>
         )}
         <div className="space-y-3 border-t border-border pt-4">
           <div className="flex items-start gap-3">
@@ -404,6 +432,7 @@ function CheckoutFormContent({ userId }: { userId: string }) {
             loadingText="Saving…"
             disabled={
               blocked ||
+              hasExpiredDates ||
               (mutation.isError && isAmbiguousCheckoutError(mutation.error)) ||
               mutation.isPending ||
               !summary.isSuccess ||
@@ -417,6 +446,7 @@ function CheckoutFormContent({ userId }: { userId: string }) {
             pending={mutation.isPending && paymentType === "CONFIRMED"}
             disabled={
               blocked ||
+              hasExpiredDates ||
               (mutation.isError && isAmbiguousCheckoutError(mutation.error)) ||
               mutation.isPending ||
               !summary.isSuccess ||

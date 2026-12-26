@@ -3,10 +3,6 @@
 import { formatNumber } from "@vaad/lib"
 import { Button, buttonVariants } from "@vaad/ui/components/button"
 import {
-  type DateRange,
-  DateRangePicker,
-} from "@vaad/ui/components/date-range-picker"
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -20,7 +16,6 @@ import { SectionError } from "@vaad/ui/components/section-error"
 import { Separator } from "@vaad/ui/components/separator"
 import { StatusIndicator } from "@vaad/ui/components/status-indicator"
 import Link from "next/link"
-import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
 
@@ -30,7 +25,7 @@ import { BookingSkeleton } from "./overview-skeletons"
 
 export function BookingOverviewDialog() {
   // UI-only until the booking overview endpoint supports date filters.
-  const [dateRange, setDateRange] = useState<DateRange>()
+  // const [dateRange, setDateRange] = useState<DateRange>()
   const query = useBookingOverview()
   const data = query.data
   return (
@@ -47,13 +42,6 @@ export function BookingOverviewDialog() {
         </DialogHeader>
         <Separator />
         <div className="grid min-w-0 gap-3 sm:flex sm:items-center sm:justify-end">
-          <div className="min-w-0">
-            <DateRangePicker
-              value={dateRange}
-              onValueChange={setDateRange}
-              placeholder="Date range"
-            />
-          </div>
           <Link
             href={adminRoutes.bookings}
             className={buttonVariants({ className: "w-full sm:w-auto" })}

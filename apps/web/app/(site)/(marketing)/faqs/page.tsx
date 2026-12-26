@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import { createPageMetadata } from "@vaad/seo"
 import Link from "next/link"
 
 import { ContentHero } from "@/components/content-hero"
@@ -7,7 +7,12 @@ import { FaqAccordion } from "@/features/legal/components/faq-accordion"
 import { getFaqs } from "@/features/legal/services/api"
 import { PortableContent } from "@/sanity/components/portable-content"
 
-export const metadata: Metadata = { title: "Frequently Asked Questions" }
+export const metadata = createPageMetadata({
+  title: "Frequently Asked Questions",
+  description:
+    "Find answers about VAAD+ advertising, billboard bookings, payments, and partnerships.",
+  path: "/faqs",
+})
 
 export default async function Page() {
   const faqs = await getFaqs()

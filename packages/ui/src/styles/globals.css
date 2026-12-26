@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./tokens.css";
 @import "./image.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";

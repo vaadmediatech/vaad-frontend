@@ -24,7 +24,7 @@ export function CartDrawer() {
         if (!open) router.back()
       }}
     >
-      <SheetContent className="w-full sm:max-w-2xl!">
+      <SheetContent bordered={false} className="w-full sm:max-w-2xl!">
         <div className="flex items-center gap-3 p-5 pr-12 sm:p-8 sm:pr-12">
           <SheetTitle>
             <span className="text-2xl font-semibold">My Cart</span>

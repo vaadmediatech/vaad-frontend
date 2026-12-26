@@ -1,10 +1,15 @@
+import { createPageMetadata } from "@vaad/seo"
 import { Clock4, Mail, MapPin, Phone } from "lucide-react"
-import type { Metadata } from "next"
 
 import { ContentHero } from "@/components/content-hero"
 import { OfficeLocationMap } from "@/components/office-location-map"
 
-export const metadata: Metadata = { title: "Contact Us" }
+export const metadata = createPageMetadata({
+  title: "Contact VAAD+",
+  description:
+    "Get in touch with VAAD+ for help with outdoor advertising, media services, and partnerships.",
+  path: "/contact",
+})
 
 export default function Page() {
   return (

@@ -24,9 +24,14 @@ export function AdminCommandPalette() {
   )
   const currentItemId = pathname.startsWith(`${adminRoutes.teamMembers}/`)
     ? adminRoutes.rolesPermissions
-    : commands.find(
-        (command) => command.kind === "page" && command.href === pathname
-      )?.id
+    : commands
+        .filter(
+          (command) =>
+            command.kind === "page" &&
+            (command.href === pathname ||
+              (command.href !== "/" && pathname.startsWith(`${command.href}/`)))
+        )
+        .sort((a, b) => b.href.length - a.href.length)[0]?.id
 
   return (
     <CommandPalette

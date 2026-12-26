@@ -12,7 +12,11 @@ export function CartNavigation({ inverse = false }: { inverse?: boolean }) {
   const count = useCartStore((state) => state.items.length)
 
   const pathname = usePathname()
-  const className = `${buttonVariants({ variant: inverse ? "outline-inverse" : "outline", size: "icon" })} relative`
+  const className = `${buttonVariants({
+    variant: inverse ? "outline-inverse" : "outline",
+    size: "icon",
+    className: inverse ? "bg-white/10 hover:bg-white/20" : undefined,
+  })} relative`
   const icon = (
     <>
       <icons.ShoppingCart />

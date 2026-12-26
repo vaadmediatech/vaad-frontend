@@ -1,8 +1,13 @@
+import { createPageMetadata } from "@vaad/seo"
 import type { Metadata } from "next"
 
 import { DashboardBookings } from "@/features/checkout/components/booking-screens"
 
-export const metadata: Metadata = { title: "My bookings" }
+export const metadata: Metadata = createPageMetadata({
+  title: "My Bookings",
+  description: "Review your saved bookings and campaign orders on VAAD+.",
+  noIndex: true,
+})
 
 export default async function Page({
   searchParams,

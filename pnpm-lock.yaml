@@ -179,6 +179,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -276,6 +279,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -391,6 +397,9 @@ importers:
       '@vaad/providers':
         specifier: workspace:*
         version: link:../../packages/providers
+      '@vaad/seo':
+        specifier: workspace:*
+        version: link:../../packages/seo
       '@vaad/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -437,9 +446,6 @@ importers:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20
       '@types/node':
         specifier: 'catalog:'
         version: 20.19.43
@@ -818,6 +824,25 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  packages/seo:
+    dependencies:
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.19(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@vaad/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@vaad/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   packages/types:
     dependencies:
       '@vaad/constants':
@@ -953,6 +978,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
       '@turbo/gen':
         specifier: ^2.11.13
         version: 2.11.14(@types/node@20.19.43)
@@ -14454,9 +14482,10 @@ snapshots:
       postcss: 8.5.35
       tailwindcss: 4.3.5
 
-  '@tailwindcss/typography@0.5.20':
+  '@tailwindcss/typography@0.5.20(tailwindcss@4.3.5)':
     dependencies:
       postcss-selector-parser: 6.0.10
+      tailwindcss: 4.3.5
 
   '@tanstack/devtools-client@0.0.8':
     dependencies:

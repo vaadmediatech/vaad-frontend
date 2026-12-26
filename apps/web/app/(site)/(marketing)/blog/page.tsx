@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import { createPageMetadata } from "@vaad/seo"
 
 import { ContentHero } from "@/components/content-hero"
 import { BlogList } from "@/features/blog/components/blog-list"
@@ -6,10 +6,11 @@ import { toBlogCard } from "@/features/blog/lib"
 import { getBlogPosts, getFeaturedPosts } from "@/features/blog/services/api"
 import { selectFeatured } from "@/features/blog/utils"
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Blog",
   description: "News and insights on outdoor advertising from VAAD+.",
-}
+  path: "/blog",
+})
 
 export default async function Page({
   searchParams,

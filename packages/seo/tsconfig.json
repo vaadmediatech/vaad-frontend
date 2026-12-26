@@ -1,0 +1,4 @@
+{
+  "extends": "@vaad/typescript-config/base.json",
+  "include": ["src/**/*.ts"]
+}
