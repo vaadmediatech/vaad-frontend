@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@vaad/seo"
 
-import { AccountScreen } from "@/features/dashboard/components/dashboard-screen"
+import { ProfileSettingsPage } from "@/features/dashboard/profile/components/profile-settings-page"
 
 export const metadata = createPageMetadata({
   title: "Profile Settings",
@@ -9,5 +9,5 @@ export const metadata = createPageMetadata({
 })
 
 export default function Page() {
-  return <AccountScreen />
+  return <ProfileSettingsPage />
 }
