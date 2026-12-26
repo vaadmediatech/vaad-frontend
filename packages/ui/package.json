@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
+    "@tailwindcss/typography": "^0.5.20",
     "@turbo/gen": "^2.11.13",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

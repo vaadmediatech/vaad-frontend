@@ -1,5 +1,4 @@
 import "@vaad/ui/globals.css"
-import "../content.css"
 
 import { poppins } from "@vaad/providers/fonts"
 import { createSiteMetadata } from "@vaad/seo"

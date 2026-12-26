@@ -446,9 +446,6 @@ importers:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20
       '@types/node':
         specifier: 'catalog:'
         version: 20.19.43
@@ -981,6 +978,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
       '@turbo/gen':
         specifier: ^2.11.13
         version: 2.11.14(@types/node@20.19.43)
@@ -14482,9 +14482,10 @@ snapshots:
       postcss: 8.5.35
       tailwindcss: 4.3.5
 
-  '@tailwindcss/typography@0.5.20':
+  '@tailwindcss/typography@0.5.20(tailwindcss@4.3.5)':
     dependencies:
       postcss-selector-parser: 6.0.10
+      tailwindcss: 4.3.5
 
   '@tanstack/devtools-client@0.0.8':
     dependencies:
