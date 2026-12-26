@@ -1,27 +1,41 @@
-import type { PublicBoard } from "@vaad/billboards"
 import { formatCurrency } from "@vaad/lib"
 import { ShimmerImage } from "@vaad/ui/components/image"
 import { Skeleton } from "@vaad/ui/components/skeleton"
 import { cn } from "@vaad/ui/lib/utils"
+import { MapPin } from "lucide-react"
 import { Route } from "next"
 import Link from "next/link"
-import type { ReactNode } from "react"
 
 import { BoardActionButton } from "@/features/billboards/components/board-action-button"
 import { getBoardPrice } from "@/features/billboards/lib/board-price"
 
+import type {
+  BoardCardProps,
+  ExistingBoardCardProps,
+  WatchlistBoardCardProps,
+} from "../types"
 import { BoardAvailability } from "./board-availability"
 import { BoardFavorite } from "./board-favorite"
 
-export type BoardCardVariant = "grid" | "list"
+export function BoardCard(props: BoardCardProps) {
+  if (props.variant === "watchlist") {
+    return <WatchlistBoardCard board={props.board} action={props.action} />
+  }
 
-export type BoardCardProps = {
-  board: PublicBoard
-  variant?: BoardCardVariant
-  action?: ReactNode
+  return (
+    <ExistingBoardCard
+      board={props.board}
+      variant={props.variant ?? "grid"}
+      action={props.action}
+    />
+  )
 }
 
-export function BoardCard({ board, variant = "grid", action }: BoardCardProps) {
+function ExistingBoardCard({
+  board,
+  variant = "grid",
+  action,
+}: ExistingBoardCardProps) {
   const price = getBoardPrice(board).price
   const list = variant === "list"
 
@@ -93,6 +107,63 @@ export function BoardCard({ board, variant = "grid", action }: BoardCardProps) {
             />
           )}
         </div>
+      </div>
+    </article>
+  )
+}
+
+function WatchlistBoardCard({ board, action }: WatchlistBoardCardProps) {
+  const location = [board.city, board.state].filter(Boolean).join(", ")
+  const price = board.currentPrice ?? board.price
+
+  return (
+    <article className="rounded-xl border border-border/60 bg-muted/60 p-3 text-foreground">
+      <div className="relative aspect-[2/1] overflow-hidden rounded-lg bg-secondary">
+        <Link
+          href={`/billboards/${board._id}`}
+          aria-label={`View ${board.productType} billboard details`}
+          className="block size-full"
+        >
+          {board.photos?.[0] ? (
+            <ShimmerImage
+              src={board.photos[0]}
+              alt={`${board.productType} billboard`}
+              className="size-full"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-xs text-muted-foreground">
+              No photo
+            </div>
+          )}
+        </Link>
+      </div>
+
+      <div className="mt-2 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="min-w-0 text-sm font-semibold wrap-anywhere">
+            <Link href={`/billboards/${board._id}`}>
+              {board.productType || board.mediaType}
+            </Link>
+          </h3>
+          <BoardAvailability board={board} />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+          <p className="text-muted-foreground">{board.mediaType}</p>
+          <p className="font-semibold">
+            {formatCurrency(price, { maximumFractionDigits: 0 })}
+            <span className="font-normal text-muted-foreground"> / month</span>
+          </p>
+        </div>
+
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="truncate">{location || board.locationAddress}</span>
+        </p>
+
+        {action && (
+          <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">{action}</div>
+        )}
       </div>
     </article>
   )

@@ -6,14 +6,9 @@ import { cn } from "@vaad/ui/lib/utils"
 import { icons } from "@/constants/icons"
 
 import { useToggleFavorite } from "../hooks/mutations/use-toggle-favorite"
+import type { BoardFavoriteProps } from "../types"
 
-export function BoardFavorite({
-  id,
-  favorite = false,
-}: {
-  id: string
-  favorite?: boolean
-}) {
+export function BoardFavorite({ id, favorite = false }: BoardFavoriteProps) {
   const {
     toggle,
     pending,

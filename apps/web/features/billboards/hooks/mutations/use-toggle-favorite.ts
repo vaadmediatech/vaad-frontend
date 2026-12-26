@@ -11,8 +11,11 @@ import type { LandingBoards, PublicBoard } from "@vaad/billboards"
 import type { PaginatedResponse } from "@vaad/types"
 import { usePathname, useRouter } from "next/navigation"
 
+import { watchlistQueryKeys } from "@/features/watchlist/constants/queries"
+import { useWatchlistBoardState } from "@/features/watchlist/hooks/queries/use-watchlist-board-state"
+import { setWatchlistState } from "@/features/watchlist/services/watchlist"
+
 import { billboardKeys } from "../../constants/queries"
-import { toggleBoardFavorite } from "../../services/actions/toggle-favorite"
 
 function updateFavorite(
   data: LandingBoards | undefined,
@@ -56,12 +59,15 @@ export function useToggleFavorite(id: string, favorite: boolean) {
   const key = billboardKeys.landing(userId)
   const exploreKey = billboardKeys.exploreLists(userId)
   const favoriteKey = billboardKeys.favorite(userId, id)
+  const watchlistKey = watchlistQueryKeys.list(userId)
+  const boardStateKey = watchlistQueryKeys.board(userId, id)
+  const boardState = useWatchlistBoardState(id)
   // Server-rendered cards also subscribe to the latest toggle for this board.
   const { data: saved } = useQuery<boolean>({
     queryKey: favoriteKey,
     queryFn: skipToken,
   })
-  const selected = saved ?? favorite
+  const selected = saved ?? boardState.data?.watching ?? favorite
 
   function setFavorite(value: boolean) {
     queryClient.setQueryData(favoriteKey, value)
@@ -77,11 +83,13 @@ export function useToggleFavorite(id: string, favorite: boolean) {
   const mutationKey = billboardKeys.toggleFavorite(userId, id)
   const mutation = useMutation({
     mutationKey,
-    mutationFn: () => toggleBoardFavorite(id),
+    mutationFn: () => setWatchlistState(id, !selected),
     onMutate: async () => {
       const cancelling = Promise.all([
         queryClient.cancelQueries({ queryKey: key }),
         queryClient.cancelQueries({ queryKey: exploreKey }),
+        queryClient.cancelQueries({ queryKey: watchlistKey }),
+        queryClient.cancelQueries({ queryKey: boardStateKey }),
       ])
       setFavorite(!selected)
       await cancelling
@@ -89,7 +97,13 @@ export function useToggleFavorite(id: string, favorite: boolean) {
     },
     onError: (_error, _variables, previous) =>
       setFavorite(previous ?? selected),
-    onSuccess: setFavorite,
+    onSuccess: async (watching) => {
+      setFavorite(watching)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: watchlistKey }),
+        queryClient.invalidateQueries({ queryKey: boardStateKey }),
+      ])
+    },
   })
 
   function toggle() {
@@ -105,6 +119,9 @@ export function useToggleFavorite(id: string, favorite: boolean) {
   return {
     toggle,
     favorite: selected,
-    pending: mutation.isPending || status === "loading",
+    pending:
+      mutation.isPending ||
+      status === "loading" ||
+      (status === "authenticated" && boardState.isPending),
   }
 }
