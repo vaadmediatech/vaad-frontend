@@ -1,5 +1,6 @@
 export { createApiClient } from "./create-api-client"
 export { ApiError } from "./errors/api-error"
+export { isNotFoundError } from "./errors/is-not-found-error"
 export type {
   ApiAuthentication,
   ApiClientConfig,

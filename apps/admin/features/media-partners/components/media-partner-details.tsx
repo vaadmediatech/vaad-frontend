@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { Avatar, AvatarFallback, AvatarImage } from "@vaad/ui/components/avatar"
 import { Button } from "@vaad/ui/components/button"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
@@ -18,7 +19,6 @@ import {
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { usePartnerActions } from "../hooks/mutations/use-partner-actions"
 import {

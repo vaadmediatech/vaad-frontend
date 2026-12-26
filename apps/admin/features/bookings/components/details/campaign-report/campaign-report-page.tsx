@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { Button } from "@vaad/ui/components/button"
 import {
   DashboardPageHeader,
@@ -28,7 +29,6 @@ import { useDeleteCampaignImage } from "@/features/bookings/hooks/mutations/use-
 import { useUpdateCampaignDeployment } from "@/features/bookings/hooks/mutations/use-update-campaign-deployment"
 import { useCampaignReport } from "@/features/bookings/hooks/queries/use-campaign-report"
 import type { CampaignImageDraft } from "@/features/bookings/types"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { CampaignImageDialog } from "./campaign-image-dialog"
 import { CampaignImages } from "./campaign-images"

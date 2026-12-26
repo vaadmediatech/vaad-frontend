@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
 import {
   DashboardPageHeader,
@@ -45,7 +46,6 @@ import {
   useDiscountBoards,
 } from "@/features/boards/hooks/queries/use-discounts"
 import type { Discount } from "@/features/boards/types"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { DiscountForm } from "./discount-form"
 import { DiscountInformation } from "./discount-information"

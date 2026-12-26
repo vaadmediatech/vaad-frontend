@@ -15,9 +15,9 @@ export function SectionError({
   if (isNotFound) {
     return (
       <EmptyState
-        media={null}
         title={`${entityName} not found`}
         description={`This ${entityName.toLowerCase()} may have been deleted or is no longer available.`}
+        className="py-4 [&_img]:w-24"
       />
     )
   }

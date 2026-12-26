@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
@@ -13,7 +14,6 @@ import { adminRoutes } from "@/constants/navigation"
 import { ViewBoardDialog } from "@/features/boards/components/board/details/view-board-dialog"
 import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 import { useBookingDetails } from "@/features/bookings/hooks/queries/use-bookings"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { BookingInformation } from "./booking-information"
 import { BookingPaymentDialog } from "./booking-payment-dialog"

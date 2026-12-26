@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
@@ -13,7 +14,6 @@ import {
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { useCustomerDetails } from "../../hooks/queries/use-customers"
 import { CustomerHistory } from "./customer-history"

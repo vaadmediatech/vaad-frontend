@@ -1,12 +1,12 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { SectionError } from "@vaad/ui/components/section-error"
 
 import { adminRoutes } from "@/constants/navigation"
 import { useBoardDetails } from "@/features/boards/hooks/queries/use-boards"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { BoardDetailsAssets } from "./board-details-assets"
 import { BoardDetailsInformation } from "./board-details-information"

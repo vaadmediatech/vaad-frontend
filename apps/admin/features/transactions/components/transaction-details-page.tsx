@@ -1,11 +1,11 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { SectionError } from "@vaad/ui/components/section-error"
 
 import { adminRoutes } from "@/constants/navigation"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { useTransactionDetails } from "../hooks/queries/use-transaction-details"
 import { TransactionDetailsContent } from "./transaction-details-content"

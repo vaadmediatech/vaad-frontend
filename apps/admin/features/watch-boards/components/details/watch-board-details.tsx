@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { formatDate } from "@vaad/lib"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
 import {
@@ -21,7 +22,6 @@ import { ClipboardIcon, FlameIcon, MailIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
-import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import {
   useDeleteWatchCustomer,
