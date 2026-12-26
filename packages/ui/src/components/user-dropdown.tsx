@@ -1,7 +1,7 @@
 "use client"
 
 import { ChevronDownIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { getInitials } from "../lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar"
@@ -15,7 +15,10 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu"
 
-export type UserDropdownProps = {
+export type UserDropdownProps = Pick<
+  ComponentProps<typeof DropdownMenu>,
+  "open" | "onOpenChange"
+> & {
   name: string
   email?: string | null
   image?: string | null
@@ -29,9 +32,11 @@ export function UserDropdown({
   image,
   compactTrigger = false,
   children,
+  open,
+  onOpenChange,
 }: UserDropdownProps) {
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         aria-label={`Open user menu for ${name}`}
         render={

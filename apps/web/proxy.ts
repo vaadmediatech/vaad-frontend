@@ -3,13 +3,15 @@ import type { NextProxy } from "next/server"
 
 import { auth } from "./auth"
 
+const protectedPaths = ["/dashboard", "/checkout"] as const
+
 const authenticatedProxy = auth(
   createAuthProxy({
     audience: "users",
     loginPath: "/auth/login",
     renewPath: "/auth/renew",
     isProtected: (pathname) =>
-      ["/profile", "/settings", "/account", "/dashboard", "/checkout"].some(
+      protectedPaths.some(
         (path) => pathname === path || pathname.startsWith(`${path}/`)
       ),
   })

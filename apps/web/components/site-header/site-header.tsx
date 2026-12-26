@@ -1,8 +1,7 @@
 "use client"
 
-import { useLogout, useSession } from "@vaad/auth/client"
+import { useSession } from "@vaad/auth/client"
 import { Button } from "@vaad/ui/components/button"
-import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
 import { Logo } from "@vaad/ui/components/logo"
 import {
   NavigationMenu,
@@ -19,7 +18,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@vaad/ui/components/sheet"
-import { UserDropdown } from "@vaad/ui/components/user-dropdown"
 import { cn } from "@vaad/ui/lib/utils"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -27,6 +25,7 @@ import { useState } from "react"
 
 import { icons } from "@/constants/icons"
 import { CartNavigation } from "@/features/cart/components/cart-navigation"
+import { AuthenticatedUserMenu } from "@/features/dashboard/components/user-menu"
 import { useScrollThreshold } from "@/hooks/use-scroll-threshold"
 
 import { siteNavigation, type SiteNavigationItem } from "./navigation"
@@ -37,16 +36,12 @@ export type SiteHeaderProps = {
 
 export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   const pathname = usePathname()
-  const { data: session, status } = useSession()
-  const { logout, isPending } = useLogout({
-    loginHref: pathname.startsWith("/dashboard") ? "/auth/login" : "/",
-  })
+  const { status } = useSession()
   const scrolled = useScrollThreshold(12)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const overlayHeader = appearance === "transparent"
   const transparent = overlayHeader && !scrolled && !mobileOpen
-  const user = session?.user
 
   return (
     <header
@@ -99,34 +94,12 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
           </NavigationMenu>
         </div>
         <div className="flex items-center justify-end gap-0 sm:gap-2">
-          {status === "authenticated" && user ? (
-            <>
-              <UserDropdown
-                name={user.name || "Account"}
-                email={user.email}
-                image={user.image}
-              >
-                {(
-                  [
-                    ["Dashboard", "/dashboard"],
-                    ["My Bookings", "/dashboard/bookings"],
-                    ["Transactions", "/dashboard/transactions"],
-                    ["Watchlist", "/dashboard/watchlist"],
-                    ["My Account", "/settings/profile"],
-                  ] as const
-                ).map(([label, href]) => (
-                  <DropdownMenuItem key={href} render={<Link href={href} />}>
-                    {label}
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuItem
-                  disabled={isPending}
-                  onClick={() => void logout()}
-                >
-                  Log out
-                </DropdownMenuItem>
-              </UserDropdown>
-            </>
+          {status === "authenticated" ? (
+            <AuthenticatedUserMenu
+              loginHref={
+                pathname.startsWith("/dashboard") ? "/auth/login" : "/"
+              }
+            />
           ) : status === "unauthenticated" ? (
             <div className="hidden items-center gap-2 sm:flex">
               <Button
