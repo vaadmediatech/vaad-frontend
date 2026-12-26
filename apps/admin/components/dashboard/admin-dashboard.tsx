@@ -52,10 +52,11 @@ export function AdminDashboard({
     () => createPermissionChecker(profile.data),
     [profile.data]
   )
-  const mainNavigation = profile.isPending
+  const navigationProfileUnavailable = profile.isPending || profile.isError
+  const mainNavigation = navigationProfileUnavailable
     ? adminNavigation.main
     : filterNavigationByPermission(adminNavigation.main, permission.can)
-  const footerNavigation = profile.isPending
+  const footerNavigation = navigationProfileUnavailable
     ? adminNavigation.footer
     : filterNavigationByPermission(adminNavigation.footer, permission.can)
   const name = profile.data
