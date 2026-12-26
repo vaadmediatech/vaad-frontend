@@ -6,6 +6,7 @@ coverage/
 pnpm-lock.yaml
 .pnpm-store/
 .husky/_/
+.superpowers/
 next-env.d.ts
 **/next-env.d.ts
 *.tsbuildinfo
