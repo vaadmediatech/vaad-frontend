@@ -6,6 +6,8 @@ import { Loading } from "@vaad/ui/components/loading"
 import Link from "next/link"
 import { useState } from "react"
 
+import { dashboardRoutes } from "@/constants/dashboard-navigation"
+
 import { useWatchlist } from "../hooks/queries/use-watchlist"
 
 export function DashboardHome() {
@@ -33,7 +35,7 @@ export function DashboardHome() {
         </Button>
         <Button
           variant="outline-primary"
-          render={<Link href="/settings/profile" />}
+          render={<Link href={dashboardRoutes.settings} />}
         >
           My account
         </Button>
@@ -101,18 +103,6 @@ function WatchlistContent({ userId }: { userId: string }) {
           Next
         </Button>
       </div>
-    </main>
-  )
-}
-
-export function AccountScreen() {
-  const { data: session, status } = useSession()
-  if (status === "loading") return <Loading label="Loading account…" />
-  return (
-    <main className="mx-auto max-w-5xl space-y-4 px-6 py-12">
-      <h1 className="text-3xl font-semibold">My account</h1>
-      <p>{session?.user?.name}</p>
-      <p className="text-muted-foreground">{session?.user?.email}</p>
     </main>
   )
 }
