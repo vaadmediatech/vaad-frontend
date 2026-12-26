@@ -2,6 +2,7 @@ import { Logo } from "@vaad/ui/components/logo"
 import type { Route } from "next"
 import Link from "next/link"
 
+import { supportContact } from "@/constants/support-contact"
 import type { MarketingService } from "@/features/marketing/data/services"
 import { NewsletterForm } from "@/features/newsletter/components/newsletter-form"
 
@@ -60,16 +61,16 @@ export function SiteFooter() {
             </div>
             <address className="mt-5 flex flex-col gap-1 text-sm text-muted-foreground not-italic">
               <a
-                href="mailto:info@niasalon.com"
+                href={`mailto:${supportContact.email}`}
                 className="hover:text-primary hover:underline"
               >
-                info@niasalon.com
+                {supportContact.email}
               </a>
               <a
-                href="tel:+2348098016152"
+                href={`tel:${supportContact.phone.dial}`}
                 className="hover:text-primary hover:underline"
               >
-                +234 8098016152
+                {supportContact.phone.display}
               </a>
             </address>
           </div>

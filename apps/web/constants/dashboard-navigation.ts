@@ -3,8 +3,8 @@ import {
   BellIcon,
   BriefcaseBusinessIcon,
   CreditCardIcon,
+  HeadsetIcon,
   LayoutDashboardIcon,
-  LifeBuoyIcon,
   ListChecksIcon,
   SettingsIcon,
 } from "lucide-react"
@@ -15,7 +15,7 @@ export const dashboardRoutes = {
   watchlist: "/dashboard/watchlist" as Route,
   bookings: "/dashboard/bookings" as Route,
   transactions: "/dashboard/transactions" as Route,
-  help: "/contact" as Route,
+  help: "/dashboard/help" as Route,
   notifications: "/dashboard/notifications" as Route,
   settings: "/dashboard/settings/profile" as Route,
 } as const
@@ -46,7 +46,7 @@ export const dashboardNavigation = {
     {
       title: "Help & Support",
       href: dashboardRoutes.help,
-      icon: LifeBuoyIcon,
+      icon: HeadsetIcon,
     },
   ],
   footer: [
