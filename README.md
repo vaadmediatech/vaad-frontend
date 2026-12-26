@@ -78,5 +78,4 @@ To preview release analysis with GitHub authentication, run `pnpm release:dry-ru
 - [Location setup and usage](packages/location/README.md)
 - [API client behavior](packages/api-client/README.md)
 - [Design tokens](docs/design-tokens.md)
-- [Backend follow-ups](docs/backend-follow-ups.md)
 - [Backlog](docs/backlog.md)
