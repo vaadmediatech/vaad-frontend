@@ -1,19 +1,16 @@
 "use client"
 
-import { useAdminProfile } from "@/features/settings/profile/hooks/queries/use-admin-profile"
+import { permissionSections } from "@/features/permission/constants/sections"
+import { usePermission } from "@/features/permission/hooks/use-permission"
 
 export function useSettingsAccess() {
-  const profile = useAdminProfile()
-  const settingsPermission = profile.data?.permissions.find(
-    ({ section }) => section === "SETTINGS"
-  )
-  const isSuperAdmin = profile.data?.superAdmin ?? false
+  const permission = usePermission()
 
   return {
-    isPending: profile.isPending,
-    isError: profile.isError,
-    refetch: profile.refetch,
-    canView: isSuperAdmin || !!settingsPermission,
-    canManage: isSuperAdmin || settingsPermission?.access === "MANAGE",
+    isPending: permission.isPending,
+    isError: permission.isError,
+    refetch: permission.refetch,
+    canView: permission.canView(permissionSections.settings),
+    canManage: permission.canManage(permissionSections.settings),
   }
 }

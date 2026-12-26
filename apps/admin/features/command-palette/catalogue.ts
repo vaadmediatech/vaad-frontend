@@ -4,9 +4,18 @@ import { PlusIcon, TagIcon } from "lucide-react"
 import type { Route } from "next"
 
 import { adminNavigation, adminRoutes } from "@/constants/navigation"
+import { getRoutePermission } from "@/features/permission/constants/route-permissions"
+import { permissionSections } from "@/features/permission/constants/sections"
+import type {
+  PermissionChecker,
+  PermissionRequirement,
+} from "@/features/permission/types"
 import { settingsNavigation } from "@/features/settings/navigation"
 
-export type AdminCommand = CommandPaletteItem & { href: Route }
+export type AdminCommand = CommandPaletteItem & {
+  href: Route
+  permission?: PermissionRequirement
+}
 
 // These destinations currently render placeholder pages.
 const placeholderRoutes = new Set<string>([
@@ -65,6 +74,7 @@ export const adminCommands: readonly AdminCommand[] = [
     keywords: ["add", "billboard", "inventory"],
     icon: PlusIcon,
     href: adminRoutes.createBoard,
+    permission: { section: permissionSections.boards, access: "MANAGE" },
   },
   {
     id: "create-discount",
@@ -74,7 +84,15 @@ export const adminCommands: readonly AdminCommand[] = [
     keywords: ["add", "promotion", "offer"],
     icon: TagIcon,
     href: adminRoutes.createDiscount,
+    permission: { section: permissionSections.boards, access: "MANAGE" },
   },
   ...pages,
   ...settingsCommands,
 ]
+
+export function getAccessibleAdminCommands(can: PermissionChecker["can"]) {
+  return adminCommands.filter((command) => {
+    const requirement = command.permission ?? getRoutePermission(command.href)
+    return requirement === null || (!!requirement && can(requirement))
+  })
+}

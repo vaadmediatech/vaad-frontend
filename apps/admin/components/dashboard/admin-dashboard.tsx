@@ -24,11 +24,16 @@ import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
 import { SettingsIcon } from "lucide-react"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { type ReactNode, useMemo } from "react"
 
 import { adminNavigation, adminRoutes } from "@/constants/navigation"
 import { initialNotifications } from "@/constants/notification-preview"
 import { AdminCommandPalette } from "@/features/command-palette/admin-command-palette"
+import { PermissionProvider } from "@/features/permission/components/permission-provider"
+import { PermissionRouteBoundary } from "@/features/permission/components/permission-route-boundary"
+import { permissionSections } from "@/features/permission/constants/sections"
+import { createPermissionChecker } from "@/features/permission/lib/create-permission-checker"
+import { filterNavigationByPermission } from "@/features/permission/utils/filter-navigation"
 import { useAdminProfile } from "@/features/settings/profile/hooks/queries/use-admin-profile"
 
 import { renderNotificationAction } from "./dashboard-notifications"
@@ -43,6 +48,16 @@ export function AdminDashboard({
   const { data: session, status } = useSession()
   const profile = useAdminProfile(status === "authenticated")
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
+  const permission = useMemo(
+    () => createPermissionChecker(profile.data),
+    [profile.data]
+  )
+  const mainNavigation = profile.isPending
+    ? adminNavigation.main
+    : filterNavigationByPermission(adminNavigation.main, permission.can)
+  const footerNavigation = profile.isPending
+    ? adminNavigation.footer
+    : filterNavigationByPermission(adminNavigation.footer, permission.can)
   const name = profile.data
     ? `${profile.data.firstName} ${profile.data.lastName}`.trim()
     : session?.user?.name || "Account"
@@ -58,62 +73,76 @@ export function AdminDashboard({
         loginHref="/auth/login"
         renewHref="/auth/renew"
       >
-        <NotificationProvider initialItems={initialNotifications}>
-          <DashboardShell
-            defaultOpen={defaultOpen}
-            sidebar={
-              <DashboardSidebar
-                homeHref="/"
-                footer={
-                  <DashboardNavigation
-                    label="Workspace settings"
-                    items={adminNavigation.footer}
-                  />
-                }
-              >
-                <DashboardNavigation items={adminNavigation.main} />
-              </DashboardSidebar>
-            }
-          >
-            <DashboardHeader
-              search={<AdminCommandPalette />}
-              actions={
-                <>
-                  <DashboardNotifications />
-                  <Separator
-                    orientation="vertical"
-                    tone="subtle"
-                    size="compact"
-                  />
-                  <UserDropdown
-                    name={name}
-                    email={session?.user?.email}
-                    image={image}
-                  >
-                    <DropdownMenuItem
-                      render={<Link href={adminRoutes.settings} />}
-                    >
-                      <SettingsIcon aria-hidden="true" />
-                      Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      nativeButton
-                      render={
-                        <LogoutButton
-                          variant="ghost"
-                          className="w-full justify-start"
-                          onLogout={logout}
-                          pending={isPending}
-                        />
-                      }
+        <PermissionProvider
+          profile={profile.data}
+          isPending={profile.isPending}
+          isError={profile.isError}
+          refetch={profile.refetch}
+        >
+          <NotificationProvider initialItems={initialNotifications}>
+            <DashboardShell
+              defaultOpen={defaultOpen}
+              sidebar={
+                <DashboardSidebar
+                  homeHref="/"
+                  footer={
+                    <DashboardNavigation
+                      label="Workspace settings"
+                      items={footerNavigation}
                     />
-                  </UserDropdown>
-                </>
+                  }
+                >
+                  <DashboardNavigation items={mainNavigation} />
+                </DashboardSidebar>
               }
-            />
-            <DashboardContent>{children}</DashboardContent>
-          </DashboardShell>
-        </NotificationProvider>
+            >
+              <DashboardHeader
+                search={<AdminCommandPalette />}
+                actions={
+                  <>
+                    <DashboardNotifications />
+                    <Separator
+                      orientation="vertical"
+                      tone="subtle"
+                      size="compact"
+                    />
+                    <UserDropdown
+                      name={name}
+                      email={session?.user?.email}
+                      image={image}
+                    >
+                      {permission.can({
+                        section: permissionSections.settings,
+                        access: "VIEW",
+                      }) && (
+                        <DropdownMenuItem
+                          render={<Link href={adminRoutes.settings} />}
+                        >
+                          <SettingsIcon aria-hidden="true" />
+                          Settings
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        nativeButton
+                        render={
+                          <LogoutButton
+                            variant="ghost"
+                            className="w-full justify-start"
+                            onLogout={logout}
+                            pending={isPending}
+                          />
+                        }
+                      />
+                    </UserDropdown>
+                  </>
+                }
+              />
+              <DashboardContent>
+                <PermissionRouteBoundary>{children}</PermissionRouteBoundary>
+              </DashboardContent>
+            </DashboardShell>
+          </NotificationProvider>
+        </PermissionProvider>
       </SessionGate>
     </>
   )

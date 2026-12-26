@@ -1,6 +1,9 @@
 import { z } from "zod"
 
-export const permissionLevelSchema = z.enum(["VIEW", "MANAGE"])
+import { permissionLevelSchema } from "@/features/permission/schemas/permission"
+
+export { permissionLevelSchema }
+
 export const teamMemberStatusSchema = z.enum([
   "ACTIVE",
   "PENDING",
@@ -14,8 +17,8 @@ export const roleSchema = z.object({
     .array(z.object({ section: z.string(), permission: permissionLevelSchema }))
     .min(1, "Grant at least one permission"),
 })
-export type PermissionLevel = z.infer<typeof permissionLevelSchema>
 export type TeamMemberStatus = z.infer<typeof teamMemberStatusSchema>
+export type { PermissionLevel } from "@/features/permission/schemas/permission"
 export const inviteSchema = z.object({
   firstName: z.string().trim().min(1).max(50),
   lastName: z.string().trim().min(1).max(50),
