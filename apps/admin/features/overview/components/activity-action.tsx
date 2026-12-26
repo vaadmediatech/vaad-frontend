@@ -12,11 +12,15 @@ function activityHref(activity: Activity) {
   const id = activity.entityId
 
   if (type === "DEPLOYMENT_STATUS_CHANGED") {
-    return id && (entity === "BOOKING" || entity === "ORDER")
-      ? adminRoutes.bookingCampaignReport(id)
-      : adminRoutes.bookings
+    if (!id || entity !== "BOOKING") return adminRoutes.bookings
+    if (activity.status === "LIVE" || activity.status === "COMPLETED")
+      return adminRoutes.bookingCampaignReport(id)
+    return `${adminRoutes.bookingDetails(id)}#campaign-deployment-tracker` as const
   }
-  if (type.startsWith("CUSTOMER_")) return adminRoutes.customers
+  if (type.startsWith("CUSTOMER_"))
+    return id && entity === "CUSTOMER"
+      ? adminRoutes.customerDetails(id)
+      : adminRoutes.customers
   if (type.startsWith("BOOKING_") || activity.category === "BOOKINGS_ORDERS")
     return adminRoutes.bookings
   if (activity.category === "PAYMENT" || type.startsWith("PAYMENT_")) {
@@ -28,11 +32,43 @@ function activityHref(activity: Activity) {
     return id && (entity === "BOARD" || entity === "BILLBOARD")
       ? adminRoutes.boardDetails(id)
       : adminRoutes.boards
-  if (type.startsWith("PARTNER_")) return adminRoutes.mediaPartners
+  if (type.startsWith("PARTNER_"))
+    return id && entity === "MEDIAPARTNER"
+      ? adminRoutes.mediaPartnerDetails(id)
+      : adminRoutes.mediaPartners
+  if (type === "ROLE_CREATED" || type === "ROLE_UPDATED")
+    return adminRoutes.rolesPermissions
+  if (type === "CHECKOUT_FEE_UPDATED") return adminRoutes.paymentCheckoutFees
+  if (
+    type === "BOOKING_COMMISSION_UPDATED" ||
+    type === "REFERRAL_REWARD_UPDATED"
+  )
+    return adminRoutes.commissionConfiguration
   return null
 }
 
 export function ActivityAction({ activity }: { activity: Activity }) {
+  const type = activity.type.toUpperCase()
+  const isDeleted =
+    type === "PARTNER_DELETED" ||
+    type === "CUSTOMER_DELETED" ||
+    type === "BOOKING_DELETED" ||
+    type === "BILLBOARD_DELETED"
+  if (isDeleted) {
+    return (
+      <span
+        aria-label="Details unavailable because this record was deleted"
+        className={buttonVariants({
+          variant: "ghost",
+          size: "icon-sm",
+          className: "pointer-events-none opacity-50",
+        })}
+        aria-disabled="true"
+      >
+        <EyeIcon aria-hidden="true" />
+      </span>
+    )
+  }
   const href = activityHref(activity)
   if (!href) return null
 

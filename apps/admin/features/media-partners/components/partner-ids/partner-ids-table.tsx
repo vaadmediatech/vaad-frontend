@@ -52,11 +52,12 @@ export function PartnerIdsTable({ onCreate }: { onCreate: () => void }) {
 
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="All IDs" />
+      <DashboardSectionHeader
+        title="All IDs"
+        className="flex flex-wrap justify-between"
+        action={<DataTableToolbar {...table} />}
+      />
       <DashboardSectionContent>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <DataTableToolbar {...table} className="ml-auto" />
-        </div>
         {query.isPending ? (
           <TableSkeleton
             columns={[

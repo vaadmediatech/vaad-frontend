@@ -50,7 +50,7 @@ export function CampaignDeployments() {
           />
         ) : (
           <ul className="space-y-5">
-            {items.map((item) => (
+            {items?.slice(0, 5)?.map((item) => (
               <CampaignDeploymentItem key={item.bookingId} item={item} />
             ))}
           </ul>

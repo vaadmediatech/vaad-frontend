@@ -1,7 +1,7 @@
 import { formatEnumLabel } from "@vaad/lib"
 
 export function activityStatus(status: string | null | undefined) {
-  return (status && formatEnumLabel(status)) || "unknown"
+  return (status && formatEnumLabel(status)) || "—"
 }
 
 export function activityDateLabel(

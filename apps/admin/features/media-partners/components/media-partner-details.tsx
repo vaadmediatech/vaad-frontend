@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { Avatar, AvatarFallback, AvatarImage } from "@vaad/ui/components/avatar"
 import { Button } from "@vaad/ui/components/button"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
@@ -80,7 +81,13 @@ export function MediaPartnerDetails({ code: id }: { code: string }) {
           label="Loading partner details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Media partner"
+          backHref={adminRoutes.mediaPartners}
+          backLabel="Back to media partners"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         partner && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">

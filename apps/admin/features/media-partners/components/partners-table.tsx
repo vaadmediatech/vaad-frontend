@@ -50,13 +50,16 @@ export function PartnersTable() {
   })
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="All Media Partners" />
-      <DashboardSectionContent>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <DataTableToolbar {...table} className="ml-auto">
+      <DashboardSectionHeader
+        title="All Media Partners"
+        className="flex flex-wrap justify-between"
+        action={
+          <DataTableToolbar {...table}>
             <PartnerDateFilter />
           </DataTableToolbar>
-        </div>
+        }
+      />
+      <DashboardSectionContent>
         {query.isPending ? (
           <TableSkeleton
             columns={[

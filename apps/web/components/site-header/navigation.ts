@@ -4,7 +4,8 @@ import type { MarketingService } from "@/features/marketing/data/services"
 
 export type SiteNavigationItem = {
   label: string
-  href: Route | Route<`/services/${MarketingService}`>
+  href:
+    Route | Route<`/services/${MarketingService}`> | "/services/arcon-vetting"
 }
 
 export const siteNavigation: {
@@ -25,5 +26,6 @@ export const siteNavigation: {
     { label: "Radio", href: "/services/radio" },
     { label: "Print", href: "/services/print" },
     { label: "Digital marketing", href: "/services/digital-marketing" },
+    { label: "ARCON Vetting", href: "/services/arcon-vetting" },
   ],
 }

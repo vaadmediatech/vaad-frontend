@@ -62,13 +62,16 @@ export function SubscriptionsTable() {
 
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="All subscribers" />
-      <DashboardSectionContent>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <DataTableToolbar {...table} className="ml-auto">
+      <DashboardSectionHeader
+        title="All subscribers"
+        className="flex flex-wrap justify-between"
+        action={
+          <DataTableToolbar {...table}>
             <SubscriptionDateFilter />
           </DataTableToolbar>
-        </div>
+        }
+      />
+      <DashboardSectionContent>
         {query.isPending ? (
           <TableSkeleton
             columns={["Email address", "Date subscribed", "Status", "Action"]}

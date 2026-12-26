@@ -2,6 +2,7 @@
 
 import { Button } from "@vaad/ui/components/button"
 import { Field, FieldError, FieldLabel } from "@vaad/ui/components/field"
+import { Input } from "@vaad/ui/components/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -20,7 +21,7 @@ import {
   TooltipTrigger,
 } from "@vaad/ui/components/tooltip"
 import { InfoIcon } from "lucide-react"
-import { type ReactNode, useId } from "react"
+import { type ComponentProps, type ReactNode, useId } from "react"
 
 export function FormField({
   label,
@@ -101,6 +102,28 @@ export function SelectField({
           </SelectContent>
         </Select>
       )}
+    </FormField>
+  )
+}
+
+export type TextFieldProps = Omit<
+  ComponentProps<typeof Input>,
+  "aria-invalid" | "id"
+> & {
+  label: string
+  error?: string
+  hint?: string
+}
+
+export function TextField({
+  label,
+  error,
+  hint,
+  ...inputProps
+}: TextFieldProps) {
+  return (
+    <FormField label={label} error={error} hint={hint}>
+      {(id) => <Input id={id} aria-invalid={!!error} {...inputProps} />}
     </FormField>
   )
 }

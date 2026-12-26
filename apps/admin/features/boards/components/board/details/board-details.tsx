@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { SectionError } from "@vaad/ui/components/section-error"
@@ -26,7 +27,13 @@ export function BoardDetailsPage({ id }: { id: string }) {
           label="Loading board details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Board"
+          backHref={adminRoutes.boards}
+          backLabel="Back to boards"
+          onRetry={() => void query.refetch()}
+        />
       ) : board ? (
         <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(11rem,0.8fr)_minmax(0,3.2fr)]">
           <BoardDetailsManage board={board} />

@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { SectionError } from "@vaad/ui/components/section-error"
@@ -21,7 +22,13 @@ export function TransactionDetailsPage({ id }: { id: string }) {
           label="Loading transaction details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Transaction"
+          backHref={adminRoutes.revenue}
+          backLabel="Back to transactions"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         <TransactionDetailsContent payment={query.data} />
       )}

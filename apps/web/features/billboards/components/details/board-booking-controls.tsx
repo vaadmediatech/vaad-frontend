@@ -3,10 +3,10 @@
 import type { PublicBoardDetails } from "@vaad/billboards"
 import { Button } from "@vaad/ui/components/button"
 import { toast } from "@vaad/ui/components/notify"
+import { StartDatePicker } from "@vaad/ui/components/start-date-picker"
 
 import { formatBookingDate, parseBookingDate } from "@/components/booking/date"
 import { DurationControl } from "@/components/booking/duration-control"
-import { StartDatePicker } from "@/components/booking/start-date-picker"
 import { useBoardBookingParams } from "@/features/billboards/hooks/use-board-booking-params"
 import { getBoardPrice } from "@/features/billboards/lib/board-price"
 import { useCartStore } from "@/features/cart/store/cart-store"

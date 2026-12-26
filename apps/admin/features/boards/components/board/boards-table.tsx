@@ -72,11 +72,12 @@ export function BoardsTable() {
 
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="All boards" />
+      <DashboardSectionHeader
+        title="All boards"
+        className="flex flex-wrap justify-between"
+        action={<DataTableToolbar {...table} />}
+      />
       <DashboardSectionContent>
-        <div className="mb-4 flex justify-end">
-          <DataTableToolbar {...table} />
-        </div>
         {query.isPending ? (
           <TableSkeleton
             columns={[

@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { Button } from "@vaad/ui/components/button"
 import {
   DashboardPageHeader,
@@ -90,7 +91,13 @@ export function CampaignReportPage({ id }: { id: string }) {
           label="Loading campaign report…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Campaign report"
+          backHref={adminRoutes.bookings}
+          backLabel="Back to bookings"
+          onRetry={() => void query.refetch()}
+        />
       ) : report ? (
         <div className="flex min-w-0 flex-col gap-4">
           <DashboardSection variant="outlined">

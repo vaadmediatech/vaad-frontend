@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
 import {
   DashboardPageHeader,
@@ -187,7 +188,13 @@ function CoveredBoards({ id }: { id: string }) {
             ]}
           />
         ) : query.isError ? (
-          <SectionError onRetry={() => void query.refetch()} />
+          <SectionError
+            isNotFound={isNotFoundError(query.error)}
+            entityName="Discount"
+            backHref={adminRoutes.boardDiscounts}
+            backLabel="Back to discounts"
+            onRetry={() => void query.refetch()}
+          />
         ) : (
           <>
             <DataTableBody
@@ -225,7 +232,13 @@ export function DiscountDetailsPage({ id }: { id: string }) {
           label="Loading discount details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Discount"
+          backHref={adminRoutes.boardDiscounts}
+          backLabel="Back to discounts"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(11rem,0.8fr)_minmax(0,3.2fr)]">
           <DiscountManage discount={query.data} />

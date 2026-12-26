@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { formatDate } from "@vaad/lib"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
 import {
@@ -51,7 +52,13 @@ export function WatchBoardDetailsPage({ id }: { id: string }) {
           className="min-h-120"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Watch board record"
+          backHref={adminRoutes.watchBillboard}
+          backLabel="Back to watch boards"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         detail && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">

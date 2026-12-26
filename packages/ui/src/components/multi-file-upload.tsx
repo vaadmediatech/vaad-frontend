@@ -47,6 +47,7 @@ export type MultiFileUploadProps = {
   renderActions?: (file: UploadFile) => ReactNode
   actionStyle?: "text" | "icon"
   uploadDescription?: string
+  completedFileLabel?: string
 }
 
 export function MultiFileUpload({
@@ -59,6 +60,7 @@ export function MultiFileUpload({
   renderActions,
   actionStyle = "icon",
   uploadDescription,
+  completedFileLabel = "Uploaded",
 }: MultiFileUploadProps) {
   const { getRootProps, getInputProps, open, isDragActive, fileRejections } =
     useDropzone({
@@ -143,7 +145,7 @@ export function MultiFileUpload({
                     {file.status === "uploading"
                       ? `Uploading · ${Math.round(file.progress)}%`
                       : file.status === "complete"
-                        ? "Uploaded"
+                        ? completedFileLabel
                         : file.status === "cancelled"
                           ? "Upload cancelled"
                           : file.error || "Upload failed. Try again."}

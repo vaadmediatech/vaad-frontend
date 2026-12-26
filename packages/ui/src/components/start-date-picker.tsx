@@ -13,9 +13,15 @@ import { useState } from "react"
 export function StartDatePicker({
   value,
   onChange,
+  placeholder = "Select start date",
+  id,
+  invalid,
 }: {
   value?: Date
   onChange: (date: Date) => void
+  placeholder?: string
+  id?: string
+  invalid?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const today = new Date()
@@ -26,16 +32,18 @@ export function StartDatePicker({
       <PopoverTrigger
         render={
           <Button
+            id={id}
             type="button"
             variant="outline"
-            className="w-full justify-start"
+            className="w-full justify-start font-normal"
+            aria-invalid={invalid}
           />
         }
       >
         <CalendarIcon />
         {value
           ? new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(value)
-          : "Select start date"}
+          : placeholder}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto">
         <Calendar

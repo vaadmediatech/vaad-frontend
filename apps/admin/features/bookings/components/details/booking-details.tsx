@@ -1,5 +1,6 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
@@ -37,7 +38,13 @@ export function BookingDetailsPage({ id }: { id: string }) {
           label="Loading booking details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Booking"
+          backHref={adminRoutes.bookings}
+          backLabel="Back to bookings"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         booking && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">
