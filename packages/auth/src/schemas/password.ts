@@ -19,4 +19,19 @@ export const passwordConfirmationSchema = z
     path: ["confirmPassword"],
   })
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password."),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirm your new password."),
+  })
+  .refine(
+    ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
+    {
+      message: "Passwords do not match.",
+      path: ["confirmPassword"],
+    }
+  )
+
 export type PasswordConfirmation = z.infer<typeof passwordConfirmationSchema>
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>
