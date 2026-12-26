@@ -8,6 +8,7 @@ import { FormField, SelectField } from "@vaad/ui/components/form-field"
 import { Input } from "@vaad/ui/components/input"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { MultiFileUpload } from "@vaad/ui/components/multi-file-upload"
+import { SearchableSelect } from "@vaad/ui/components/searchable-select"
 import { Textarea } from "@vaad/ui/components/textarea"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
@@ -74,23 +75,28 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
           name="vendor"
           control={form.control}
           render={({ field }) => (
-            <SelectField
-              label="Paid To / Vendor"
-              value={field.value}
-              onChange={field.onChange}
-              placeholder={
-                partners.isPending ? "Loading media partners…" : "Media partner"
-              }
-              error={errors.vendor?.message}
-              options={[
-                ...(partners.data ?? []).map((partner) => ({
-                  value: partner._id,
-                  label:
-                    partner.businessName || partner.fullName || partner.email,
-                })),
-                { value: "other", label: "Other vendor" },
-              ]}
-            />
+            <FormField label="Paid To / Vendor" error={errors.vendor?.message}>
+              {(id) => (
+                <SearchableSelect
+                  id={id}
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Select vendor"
+                  searchPlaceholder="Search vendors"
+                  options={[
+                    ...(partners.data ?? []).map((partner) => ({
+                      value: partner._id,
+                      label:
+                        partner.businessName ||
+                        partner.fullName ||
+                        partner.email,
+                    })),
+                    { value: "other", label: "Other vendor" },
+                  ]}
+                  loading={partners.isPending}
+                />
+              )}
+            </FormField>
           )}
         />
         {partners.isError && (
