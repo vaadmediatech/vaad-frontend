@@ -11,11 +11,13 @@
     ".": "./src/index.ts",
     "./upload-provider": "./src/upload-provider.tsx",
     "./use-auto-reset": "./src/use-auto-reset.ts",
+    "./use-file-download": "./src/use-file-download.ts",
     "./use-file-preview-urls": "./src/use-file-preview-urls.ts",
     "./use-multiple-file-upload": "./src/use-multiple-file-upload.ts",
     "./use-multi-step-form": "./src/use-multi-step-form.ts"
   },
   "dependencies": {
+    "@vaad/lib": "workspace:*",
     "react": "catalog:"
   },
   "devDependencies": {

@@ -46,4 +46,27 @@ export type ExpenseReceipt = {
   uploadedAt: string
 }
 
+export type ExpenseDetails = {
+  expenseId: string
+  reference: string
+  title: string
+  vendor: { id: string | null; name: string } | null
+  amount: number
+  date: string
+  paymentMethod: ExpensePaymentMethod
+  paymentReference: string | null
+  description: string | null
+  receipt: ExpenseReceiptDetails | null
+  recordedBy: string | null
+  createdAt: string
+}
+
+export type ExpenseReceiptDetails = {
+  url: string
+  name: string
+  size: number
+  contentType: string
+  uploadedAt: string
+}
+
 export type { ExpensePaymentMethod } from "@/types/status"

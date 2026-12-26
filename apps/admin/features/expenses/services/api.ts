@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/api"
 
 import type {
   CreateExpense,
+  ExpenseDetails,
   ExpenseParams,
   ExpenseReceipt,
   ExpenseRow,
@@ -22,6 +23,10 @@ export async function getExpenses(params: ExpenseParams) {
 
 export async function getExpenseStats() {
   return (await apiClient.get<ExpenseStats>(expenseEndpoints.stats)).data
+}
+
+export async function getExpenseDetails(id: string) {
+  return (await apiClient.get<ExpenseDetails>(expenseEndpoints.detail(id))).data
 }
 
 export async function createExpense(input: CreateExpense) {

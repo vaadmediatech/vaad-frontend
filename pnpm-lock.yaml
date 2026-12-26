@@ -666,6 +666,9 @@ importers:
 
   packages/hooks:
     dependencies:
+      '@vaad/lib':
+        specifier: workspace:*
+        version: link:../lib
       react:
         specifier: 'catalog:'
         version: 19.3.1

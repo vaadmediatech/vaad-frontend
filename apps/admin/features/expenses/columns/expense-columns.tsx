@@ -3,7 +3,11 @@
 import { formatCurrency, formatDate } from "@vaad/lib"
 import { Button } from "@vaad/ui/components/button"
 import { createTableColumns } from "@vaad/ui/components/table-features"
+import { ViewButton } from "@vaad/ui/components/view-button"
 import { Trash2Icon } from "lucide-react"
+import Link from "next/link"
+
+import { adminRoutes } from "@/constants/navigation"
 
 import { expenseMethodLabels } from "../constants/payment-methods"
 import type { ExpenseRow } from "../types"
@@ -37,15 +41,24 @@ export function expenseColumns(onDelete: (expense: ExpenseRow) => void) {
       id: "action",
       header: "Action",
       cell: ({ row }) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Delete ${row.original.title}`}
-          onClick={() => onDelete(row.original)}
-        >
-          <Trash2Icon />
-        </Button>
+        <div className="flex items-center justify-start gap-1">
+          <ViewButton
+            nativeButton={false}
+            render={
+              <Link href={adminRoutes.expenseDetails(row.original.expenseId)} />
+            }
+            aria-label={`View ${row.original.title}`}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Delete ${row.original.title}`}
+            onClick={() => onDelete(row.original)}
+          >
+            <Trash2Icon />
+          </Button>
+        </div>
       ),
     }),
   ])
