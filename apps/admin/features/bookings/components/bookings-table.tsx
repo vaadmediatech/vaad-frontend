@@ -87,7 +87,11 @@ export function BookingsTable() {
   })
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="All bookings & orders" />
+      <DashboardSectionHeader
+        title="All bookings & orders"
+        className="flex flex-wrap justify-between"
+        action={<DataTableToolbar {...table} />}
+      />
       <DashboardSectionContent>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <Tabs
@@ -104,7 +108,6 @@ export function BookingsTable() {
               <TabsTrigger value="renewed">Renewed campaigns</TabsTrigger>
             </TabsList>
           </Tabs>
-          <DataTableToolbar {...table} />
         </div>
         {query.isPending ? (
           <TableSkeleton

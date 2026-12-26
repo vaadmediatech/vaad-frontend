@@ -46,13 +46,16 @@ export function WatchBoardsTable() {
   })
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="Watch Boards" />
-      <DashboardSectionContent>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <DataTableToolbar {...resultsTable} className="ml-auto">
+      <DashboardSectionHeader
+        title="Watch Boards"
+        className="flex flex-wrap justify-between"
+        action={
+          <DataTableToolbar {...resultsTable}>
             <WatchBoardFilters />
           </DataTableToolbar>
-        </div>
+        }
+      />
+      <DashboardSectionContent>
         {query.isPending ? (
           <TableSkeleton
             columns={[

@@ -50,13 +50,16 @@ export function CustomersTable() {
   })
   return (
     <DashboardSection variant="outlined">
-      <DashboardSectionHeader title="Customers" />
-      <DashboardSectionContent>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <DataTableToolbar {...table} className="ml-auto">
+      <DashboardSectionHeader
+        title="Customers"
+        className="flex flex-wrap justify-between"
+        action={
+          <DataTableToolbar {...table}>
             <CustomerDateFilter />
           </DataTableToolbar>
-        </div>
+        }
+      />
+      <DashboardSectionContent>
         {query.isPending ? (
           <TableSkeleton
             columns={[
