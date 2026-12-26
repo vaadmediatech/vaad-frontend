@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
-import { ContentHero } from "@/features/content/components/content-hero"
-import { PortableContent } from "@/features/content/components/portable-content"
+import { ContentHero } from "@/components/content-hero"
+import { PortableContent } from "@/sanity/components/portable-content"
 
 import { getLegalPage } from "../services/api"
 

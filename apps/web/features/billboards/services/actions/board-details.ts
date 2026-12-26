@@ -3,6 +3,7 @@ import "server-only"
 import { getLandingBoards } from "@vaad/billboards"
 import { cache } from "react"
 
+import { createPublicBoardsClient } from "../../lib/public-boards-client"
 import { getPublicBoardPage } from "../api/board"
 
 // The individual endpoint requires a bearer token. Explore exposes approved
@@ -26,8 +27,6 @@ export const getBoardDetails = cache(async (id: string) => {
 })
 
 export async function getFeaturedBoardIds() {
-  const { createPublicBoardsClient } =
-    await import("../../lib/public-boards-client")
   try {
     const landing = await getLandingBoards(createPublicBoardsClient())
     return [

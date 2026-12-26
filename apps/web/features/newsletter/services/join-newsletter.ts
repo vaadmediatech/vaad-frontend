@@ -1,8 +1,6 @@
 "use server"
 
-import { createApiClient } from "@vaad/api-client"
-
-import { env } from "@/env"
+import { createServerPublicApiClient } from "@/lib/api-server"
 
 import {
   type JoinNewsletter,
@@ -11,9 +9,6 @@ import {
 
 export async function joinNewsletter(input: JoinNewsletter) {
   const payload = joinNewsletterSchema.parse(input)
-  const client = createApiClient({
-    baseURL: env.NEXT_PUBLIC_API_URL,
-    timeout: 12000,
-  })
+  const client = createServerPublicApiClient()
   await client.post("/newsletters/join", payload)
 }

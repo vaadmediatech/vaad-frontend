@@ -3,11 +3,9 @@ import "server-only"
 import type { PublicBoard, PublicBoardDetails } from "@vaad/billboards"
 import type { PaginatedResponse } from "@vaad/types"
 
-import { env } from "@/env"
+import { fetchServerApi } from "@/lib/api-server"
 
 import { publicBoardEndpoints } from "../endpoints/board"
-
-const apiUrl = env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
 
 export async function getPublicBoardPage(page: number, mediaType?: string) {
   const query = new URLSearchParams({
@@ -15,16 +13,11 @@ export async function getPublicBoardPage(page: number, mediaType?: string) {
     page: String(page),
     ...(mediaType ? { mediaTypes: mediaType } : {}),
   })
-  const response = await fetch(
-    `${apiUrl}${publicBoardEndpoints.explore}?${query}`,
-    {
-      next: { revalidate: 60 },
-    }
-  )
-  if (!response.ok) throw new Error("Unable to load boards.")
-  const data = (await response.json()) as {
+  const data = await fetchServerApi<{
     result: PaginatedResponse<PublicBoardDetails>
-  }
+  }>(`${publicBoardEndpoints.explore}?${query}`, {
+    next: { revalidate: 60 },
+  })
   return data.result
 }
 

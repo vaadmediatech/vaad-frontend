@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogTitle } from "@vaad/ui/components/dialog"
 import { useRouter } from "next/navigation"
 
 import { images } from "@/constants/images"
+import { webAuthConfig } from "@/lib/auth-config"
 
-export function LoginModal({ apiURL }: { apiURL: string }) {
+export function LoginModal() {
   const router = useRouter()
   return (
     <Dialog
@@ -29,7 +30,7 @@ export function LoginModal({ apiURL }: { apiURL: string }) {
             forgotPasswordHref="/auth/forgot-password"
             signUpHref="/auth/sign-up"
             onGoogleSignIn={() => {}}
-            verificationConfig={{ apiURL, audience: "users" }}
+            verificationConfig={webAuthConfig}
           />
         </AuthLayout>
       </DialogContent>

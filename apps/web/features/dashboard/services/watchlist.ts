@@ -1,30 +1,18 @@
 "use client"
 
+import type { PaginatedResponse } from "@vaad/types"
+
 import { apiClient } from "@/lib/api"
 
-export type WatchedBoard = {
-  watchedAt: string
-  billboard: {
-    _id: string
-    mediaType: string
-    productType: string
-    locationAddress: string
-    city: string
-    state: string
-    bookable: boolean
-  } | null
-}
-
-export type WatchlistPage = {
-  foundItems: WatchedBoard[]
-  currentPage: number
-  nextPage: number | null
-  totalPages: number
-}
+import type { WatchedBoard } from "../types"
+import { watchlistEndpoints } from "./endpoints"
 
 export async function getWatchlist(page: number) {
-  const { data } = await apiClient.get<WatchlistPage>("/watch-boards/me", {
-    params: { page },
-  })
+  const { data } = await apiClient.get<PaginatedResponse<WatchedBoard>>(
+    watchlistEndpoints.list,
+    {
+      params: { page },
+    }
+  )
   return data
 }

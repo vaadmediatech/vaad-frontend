@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
 
+import { ContentHero } from "@/components/content-hero"
 import { BlogList } from "@/features/blog/components/blog-list"
 import { toBlogCard } from "@/features/blog/lib"
 import { getBlogPosts, getFeaturedPosts } from "@/features/blog/services/api"
 import { selectFeatured } from "@/features/blog/utils"
-import { ContentHero } from "@/features/content/components/content-hero"
 
 export const metadata: Metadata = {
   title: "Blog",
