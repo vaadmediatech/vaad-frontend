@@ -39,9 +39,9 @@ export const exploreParsers = {
   availability: parseAsArrayOf(availabilityParser),
   pageSize: createParser<number>({
     parse: (value) =>
-      [8, 10, 20, 50].includes(Number(value)) ? Number(value) : null,
+      [9, 10, 20, 50].includes(Number(value)) ? Number(value) : null,
     serialize: String,
-  }).withDefault(8),
+  }).withDefault(9),
   page: pageParser.withDefault(1),
   view: viewParser.withDefault("list"),
 }
