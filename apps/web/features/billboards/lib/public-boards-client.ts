@@ -1,7 +1,7 @@
-import { createApiClient } from "@vaad/api-client"
+import "server-only"
 
-import { env } from "@/env"
+import { createServerPublicApiClient } from "@/lib/api-server"
 
 export function createPublicBoardsClient() {
-  return createApiClient({ baseURL: env.NEXT_PUBLIC_API_URL, timeout: 12000 })
+  return createServerPublicApiClient()
 }

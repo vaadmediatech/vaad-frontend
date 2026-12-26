@@ -2,6 +2,8 @@
 
 import { apiClient } from "@/lib/api"
 
+import { watchlistEndpoints } from "./endpoints"
+
 export type WatchedBoard = {
   watchedAt: string
   billboard: {
@@ -23,7 +25,7 @@ export type WatchlistPage = {
 }
 
 export async function getWatchlist(page: number) {
-  const { data } = await apiClient.get<WatchlistPage>("/watch-boards/me", {
+  const { data } = await apiClient.get<WatchlistPage>(watchlistEndpoints.list, {
     params: { page },
   })
   return data

@@ -3,7 +3,7 @@ import { Loading } from "@vaad/ui/components/loading"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { env } from "@/env"
+import { webAuthConfig } from "@/lib/auth-config"
 
 export const metadata: Metadata = { referrer: "no-referrer" }
 
@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <Suspense fallback={<Loading variant="shimmer" />}>
       <EmailVerification
-        config={{ apiURL: env.NEXT_PUBLIC_API_URL, audience: "users" }}
+        config={webAuthConfig}
         redirectTo="/"
         loginHref="/auth/login"
       />
