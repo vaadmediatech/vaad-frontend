@@ -38,7 +38,7 @@ export function ServiceRequestsTable() {
     <DashboardSection variant="outlined">
       <DashboardSectionHeader
         title="All services"
-        className="flex flex-wrap justify-between"
+        className="grid-cols-1 items-start sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
         action={<DataTableToolbar {...table} />}
       />
       <DashboardSectionContent>
