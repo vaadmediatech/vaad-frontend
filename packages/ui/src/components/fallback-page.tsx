@@ -1,5 +1,6 @@
 import notFoundImage from "@vaad/assets/images/404.png"
 import errorImage from "@vaad/assets/images/error.svg"
+import type { Route } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -33,12 +34,16 @@ function FallbackPage({
   )
 }
 
-export function NotFoundPage() {
+export function NotFoundPage({
+  homeHref = "/",
+}: {
+  homeHref?: Route
+} = {}) {
   return (
     <FallbackPage
       illustration={
         <Link
-          href="/"
+          href={homeHref}
           aria-label="404 — Back to home"
           className="w-full max-w-lg rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -52,7 +57,7 @@ export function NotFoundPage() {
       }
       title="Oops! Something is wrong"
       actions={
-        <Link href="/" className={buttonVariants()}>
+        <Link href={homeHref} className={buttonVariants()}>
           Go back to home
         </Link>
       }
@@ -63,9 +68,9 @@ export function NotFoundPage() {
   )
 }
 
-export type ErrorPageProps = { retry: () => void }
+export type ErrorPageProps = { retry: () => void; homeHref?: Route }
 
-export function ErrorPage({ retry }: ErrorPageProps) {
+export function ErrorPage({ retry, homeHref = "/" }: ErrorPageProps) {
   return (
     <FallbackPage
       illustration={
@@ -87,9 +92,12 @@ export function ErrorPage({ retry }: ErrorPageProps) {
       actions={
         <>
           <Button onClick={() => retry()}>Try again</Button>
-          <a href="/" className={buttonVariants({ variant: "outline" })}>
+          <Link
+            href={homeHref}
+            className={buttonVariants({ variant: "outline" })}
+          >
             Go back to home
-          </a>
+          </Link>
         </>
       }
     >
