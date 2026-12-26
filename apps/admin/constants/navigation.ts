@@ -37,6 +37,8 @@ export const adminRoutes = {
     `/transaction/${encodeURIComponent(id)}` as Route,
   revenue: "/transaction" as Route,
   expenses: "/transactions/expenses" as Route,
+  expenseDetails: (id: string) =>
+    `/transactions/expenses/${encodeURIComponent(id)}` as Route,
   mediaPartners: "/media-partners" as Route,
   mediaPartnerIds: "/media-partners/ids" as Route,
   mediaPartnerDetails: (id: string) =>

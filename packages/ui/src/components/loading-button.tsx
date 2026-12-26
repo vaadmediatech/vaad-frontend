@@ -19,7 +19,9 @@ export function LoadingButton({
     <Button {...props} disabled={disabled || pending} aria-busy={pending}>
       {pending && <Spinner data-icon="inline-start" aria-hidden="true" />}
       {pending ? (
-        <span className="shimmer">{loadingText ?? children}</span>
+        <span className="shimmer [&_svg]:hidden">
+          {loadingText ?? children}
+        </span>
       ) : (
         children
       )}

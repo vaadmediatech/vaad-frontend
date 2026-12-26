@@ -1,6 +1,6 @@
 export { daysUntilDate } from "./availability"
-export { formatDate, parseDate } from "./date"
-export { downloadBlob } from "./download"
+export { formatDate, formatDateTime, parseDate } from "./date"
+export { downloadBlob, downloadFileFromUrl } from "./download"
 export type { FileKind } from "./file"
 export {
   formatFileSize,

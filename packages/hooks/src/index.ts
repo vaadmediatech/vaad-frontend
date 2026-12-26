@@ -2,6 +2,7 @@
 
 export { type UploadFileRequest, UploadProvider } from "./upload-provider"
 export { useAutoReset } from "./use-auto-reset"
+export { useFileDownload } from "./use-file-download"
 export { useMultiStepForm } from "./use-multi-step-form"
 export {
   type MultipleFileUploadOptions,
