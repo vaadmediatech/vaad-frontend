@@ -13,6 +13,7 @@ import { adminRoutes } from "@/constants/navigation"
 import { ViewBoardDialog } from "@/features/boards/components/board/details/view-board-dialog"
 import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 import { useBookingDetails } from "@/features/bookings/hooks/queries/use-bookings"
+import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { BookingInformation } from "./booking-information"
 import { BookingPaymentDialog } from "./booking-payment-dialog"
@@ -37,7 +38,11 @@ export function BookingDetailsPage({ id }: { id: string }) {
           label="Loading booking details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Booking"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         booking && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">

@@ -28,6 +28,7 @@ import { useDeleteCampaignImage } from "@/features/bookings/hooks/mutations/use-
 import { useUpdateCampaignDeployment } from "@/features/bookings/hooks/mutations/use-update-campaign-deployment"
 import { useCampaignReport } from "@/features/bookings/hooks/queries/use-campaign-report"
 import type { CampaignImageDraft } from "@/features/bookings/types"
+import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { CampaignImageDialog } from "./campaign-image-dialog"
 import { CampaignImages } from "./campaign-images"
@@ -90,7 +91,11 @@ export function CampaignReportPage({ id }: { id: string }) {
           label="Loading campaign report…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Campaign report"
+          onRetry={() => void query.refetch()}
+        />
       ) : report ? (
         <div className="flex min-w-0 flex-col gap-4">
           <DashboardSection variant="outlined">

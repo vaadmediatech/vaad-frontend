@@ -18,6 +18,7 @@ import {
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
+import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { usePartnerActions } from "../hooks/mutations/use-partner-actions"
 import {
@@ -80,7 +81,11 @@ export function MediaPartnerDetails({ code: id }: { code: string }) {
           label="Loading partner details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Media partner"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         partner && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">

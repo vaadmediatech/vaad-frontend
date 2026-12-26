@@ -6,6 +6,7 @@ import { SectionError } from "@vaad/ui/components/section-error"
 
 import { adminRoutes } from "@/constants/navigation"
 import { useBoardDetails } from "@/features/boards/hooks/queries/use-boards"
+import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import { BoardDetailsAssets } from "./board-details-assets"
 import { BoardDetailsInformation } from "./board-details-information"
@@ -26,7 +27,11 @@ export function BoardDetailsPage({ id }: { id: string }) {
           label="Loading board details…"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Board"
+          onRetry={() => void query.refetch()}
+        />
       ) : board ? (
         <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(11rem,0.8fr)_minmax(0,3.2fr)]">
           <BoardDetailsManage board={board} />

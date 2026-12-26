@@ -51,7 +51,7 @@ export function DeploymentsSkeleton() {
       aria-label="Loading campaign deployments"
       className="space-y-6"
     >
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: 5 }, (_, index) => (
         <div key={index} className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <Skeleton className="h-4 w-2/5" />

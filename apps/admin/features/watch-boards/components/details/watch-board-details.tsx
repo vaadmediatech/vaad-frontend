@@ -21,6 +21,7 @@ import { ClipboardIcon, FlameIcon, MailIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
 import { adminRoutes } from "@/constants/navigation"
+import { isNotFoundError } from "@/features/overview/utils/is-not-found-error"
 
 import {
   useDeleteWatchCustomer,
@@ -51,7 +52,11 @@ export function WatchBoardDetailsPage({ id }: { id: string }) {
           className="min-h-120"
         />
       ) : query.isError ? (
-        <SectionError onRetry={() => void query.refetch()} />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Watch board record"
+          onRetry={() => void query.refetch()}
+        />
       ) : (
         detail && (
           <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">

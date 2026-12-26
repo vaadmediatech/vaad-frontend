@@ -48,6 +48,27 @@ function activityHref(activity: Activity) {
 }
 
 export function ActivityAction({ activity }: { activity: Activity }) {
+  const type = activity.type.toUpperCase()
+  const isDeleted =
+    type === "PARTNER_DELETED" ||
+    type === "CUSTOMER_DELETED" ||
+    type === "BOOKING_DELETED" ||
+    type === "BILLBOARD_DELETED"
+  if (isDeleted) {
+    return (
+      <span
+        aria-label="Details unavailable because this record was deleted"
+        className={buttonVariants({
+          variant: "ghost",
+          size: "icon-sm",
+          className: "pointer-events-none opacity-50",
+        })}
+        aria-disabled="true"
+      >
+        <EyeIcon aria-hidden="true" />
+      </span>
+    )
+  }
   const href = activityHref(activity)
   if (!href) return null
 
