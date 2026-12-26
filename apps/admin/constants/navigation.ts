@@ -1,5 +1,6 @@
 import {
   BellDotIcon,
+  BriefcaseBusinessIcon,
   ClipboardIcon,
   CreditCardIcon,
   LayoutDashboardIcon,
@@ -48,6 +49,9 @@ export const adminRoutes = {
   watchBoardDetails: (id: string) =>
     `/watch-billboard/${encodeURIComponent(id)}` as Route,
   subscriptions: "/subscriptions" as Route,
+  services: "/services" as Route,
+  serviceRequestDetails: (id: string) =>
+    `/services/${encodeURIComponent(id)}` as Route,
   referrals: "/referrals" as Route,
   settings: "/settings" as Route,
   adminProfile: "/settings/profile" as Route,
@@ -148,6 +152,12 @@ export const adminNavigation = {
       href: adminRoutes.subscriptions,
       icon: Repeat2Icon,
       permission: viewPermission(permissionSections.subscriptions),
+    },
+    {
+      title: "Services",
+      href: adminRoutes.services,
+      icon: BriefcaseBusinessIcon,
+      permission: viewPermission(permissionSections.services),
     },
   ],
   footer: [
