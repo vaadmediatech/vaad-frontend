@@ -1,4 +1,4 @@
-import { checkPhoneNumber, passwordSchema } from "@vaad/auth/schemas"
+import { checkPhoneNumber } from "@vaad/auth/schemas"
 import { z } from "zod"
 
 import { permissionGrantSchema } from "@/features/permission/schemas/permission"
@@ -45,21 +45,3 @@ export const updateAdminProfileSchema = z.object({
 
 export type AdminProfileResponse = z.infer<typeof adminProfileResponseSchema>
 export type UpdateAdminProfileValues = z.infer<typeof updateAdminProfileSchema>
-
-export const changeAdminPasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "Enter your current password."),
-    newPassword: passwordSchema,
-    confirmPassword: z.string().min(1, "Confirm your new password."),
-  })
-  .refine(
-    ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
-    {
-      message: "Passwords do not match.",
-      path: ["confirmPassword"],
-    }
-  )
-
-export type ChangeAdminPasswordValues = z.infer<
-  typeof changeAdminPasswordSchema
->

@@ -5,6 +5,8 @@ import { Button } from "@vaad/ui/components/button"
 import { Loading } from "@vaad/ui/components/loading"
 import Link from "next/link"
 
+import { dashboardRoutes } from "@/constants/dashboard-navigation"
+
 export function DashboardHome() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-12">
@@ -30,7 +32,7 @@ export function DashboardHome() {
         </Button>
         <Button
           variant="outline-primary"
-          render={<Link href="/settings/profile" />}
+          render={<Link href={dashboardRoutes.settings} />}
         >
           My account
         </Button>
