@@ -1,7 +1,8 @@
-import type { PublicBoard } from "@vaad/billboards"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 
-export function BoardAvailability({ board }: { board: PublicBoard }) {
+import type { BoardAvailabilityProps } from "../types"
+
+export function BoardAvailability({ board }: BoardAvailabilityProps) {
   const days = board.availableInDays ?? 0
   const later = days > 0 && board.status !== "available"
   const status = later
