@@ -4,11 +4,16 @@ import { poppins } from "@vaad/providers/fonts"
 import { createPageMetadata } from "@vaad/seo"
 import { cn } from "@vaad/ui/lib/utils"
 
-export const metadata = createPageMetadata({
-  title: "Content Studio",
-  description: "Manage VAAD+ website content.",
-  noIndex: true,
-})
+import { env } from "@/env"
+
+export const metadata = {
+  ...createPageMetadata({
+    title: "Content Studio",
+    description: "Manage VAAD+ website content.",
+    noIndex: true,
+  }),
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+}
 
 export default function StudioLayout({
   children,
