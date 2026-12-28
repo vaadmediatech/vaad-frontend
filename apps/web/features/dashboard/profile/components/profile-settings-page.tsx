@@ -1,37 +1,39 @@
 "use client"
 
 import { useSession } from "@vaad/auth/client"
-import { ChangePasswordForm } from "@vaad/auth/components/change-password-form"
+import { ChangePasswordSkeleton } from "@vaad/ui/components/change-password-skeleton"
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
-import { Loading } from "@vaad/ui/components/loading"
+import { SectionError } from "@vaad/ui/components/section-error"
 
+import { useCustomerProfile } from "../hooks/queries/use-customer-profile"
+import { ChangePasswordForm } from "./change-password-form"
 import { PersonalInformationForm } from "./personal-information-form"
-
-function getNameParts(name: string | null | undefined) {
-  const [firstName = "", ...lastNameParts] = name?.trim().split(/\s+/) ?? []
-  return { firstName, lastName: lastNameParts.join(" ") }
-}
+import { PersonalInformationSkeleton } from "./personal-information-skeleton"
 
 export function ProfileSettingsPage() {
-  const { data: session, status } = useSession()
-
-  if (status === "loading") return <Loading label="Loading profile settings…" />
-  if (!session?.user) return null
-
-  const { firstName, lastName } = getNameParts(session.user.name)
+  const { data: session } = useSession()
+  const profile = useCustomerProfile(session?.user?.id ?? "")
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <DashboardPageHeader title="Settings" />
-      <PersonalInformationForm
-        profile={{
-          firstName,
-          lastName,
-          email: session.user.email ?? "",
-          phoneNumber: "",
-        }}
-      />
-      <ChangePasswordForm />
+      {profile.isPending ? (
+        <div
+          className="space-y-4"
+          aria-label="Loading profile"
+          aria-busy="true"
+        >
+          <PersonalInformationSkeleton />
+          <ChangePasswordSkeleton />
+        </div>
+      ) : profile.isError || !profile.data ? (
+        <SectionError onRetry={() => void profile.refetch()} />
+      ) : (
+        <div className="space-y-4">
+          <PersonalInformationForm profile={profile.data} />
+          <ChangePasswordForm />
+        </div>
+      )}
     </div>
   )
 }
