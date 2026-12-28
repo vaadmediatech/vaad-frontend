@@ -24,6 +24,8 @@ const buttonVariants = cva(
           "text-primary hover:bg-primary/10 hover:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary",
         overlay:
           "bg-black/50 text-white hover:bg-black/70 focus-visible:ring-white/50",
+        "overlay-circle":
+          "rounded-full bg-black/50 text-white hover:bg-black/70 focus-visible:ring-white/50",
         "destructive-solid":
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30",
         destructive:

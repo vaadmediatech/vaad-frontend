@@ -1,7 +1,7 @@
 import type { StaticImageData } from "next/image"
 
 import { HeroBackground } from "@/components/hero-background"
-import { images } from "@/constants/images"
+import { videos } from "@/constants/videos"
 
 export function ContentHero({
   title,
@@ -13,7 +13,7 @@ export function ContentHero({
   image?: StaticImageData
 }) {
   return (
-    <HeroBackground image={image ?? images.hero}>
+    <HeroBackground image={image} video={image ? undefined : videos.hero}>
       <HeroBackground.Container>
         <HeroBackground.Title>{title}</HeroBackground.Title>
         <HeroBackground.Description>{description}</HeroBackground.Description>

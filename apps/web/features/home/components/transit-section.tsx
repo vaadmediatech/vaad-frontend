@@ -3,6 +3,7 @@
 import type { PublicBoard } from "@vaad/billboards"
 import { Button } from "@vaad/ui/components/button"
 import { ShimmerImage } from "@vaad/ui/components/image"
+import type { Route } from "next"
 
 import { BillboardSection } from "./billboard-section"
 import { SectionReveal } from "./section-reveal"
@@ -11,10 +12,12 @@ export function TransitSection({
   boards,
   title,
   description,
+  viewAllHref,
 }: {
   boards: PublicBoard[]
   title: string
   description: string
+  viewAllHref?: Route
 }) {
   const photos = boards.flatMap((board) =>
     board.photos?.[0] ? [{ board, src: board.photos[0] }] : []
@@ -23,7 +26,11 @@ export function TransitSection({
   if (!first) return null
 
   return (
-    <BillboardSection title={title} description={description}>
+    <BillboardSection
+      title={title}
+      description={description}
+      viewAllHref={viewAllHref}
+    >
       <SectionReveal>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="relative flex min-h-60 items-center overflow-hidden rounded-xl bg-secondary md:min-h-64 xl:aspect-[1.6]">

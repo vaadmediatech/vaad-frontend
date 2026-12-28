@@ -24,7 +24,7 @@ export function BoardImageCard({
       className={cn(
         "relative flex min-w-0 flex-col justify-end overflow-hidden rounded-3xl bg-secondary text-white",
         variant === "shelter"
-          ? "aspect-[1.65] min-h-40 md:aspect-auto md:min-h-56"
+          ? "aspect-[1.65] min-h-40 md:aspect-auto md:min-h-90"
           : "aspect-[0.9]",
         className
       )}

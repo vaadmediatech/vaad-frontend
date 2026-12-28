@@ -31,8 +31,10 @@ const emptyFilters: BillboardFilters = {
 export function BillboardSearch({
   initialFilters = emptyFilters,
   onSubmit,
+  requireMediaType = false,
 }: {
   initialFilters?: BillboardFilters
+  requireMediaType?: boolean
   onSubmit?: (filters: BillboardFilters) => void | Promise<unknown>
 }) {
   const router = useRouter()
@@ -118,7 +120,11 @@ export function BillboardSearch({
       <LoadingButton
         type="submit"
         className="w-full sm:self-end"
-        disabled={assets.isPending || assets.isError}
+        disabled={
+          assets.isPending ||
+          assets.isError ||
+          (requireMediaType && !filters.mediaType)
+        }
         pending={searching}
         loadingText="Searching…"
       >

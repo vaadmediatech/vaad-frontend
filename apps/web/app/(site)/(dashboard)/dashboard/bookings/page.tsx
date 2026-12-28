@@ -16,7 +16,7 @@ export default async function Page({
 }) {
   const { order } = await searchParams
   return (
-    <main className="mx-auto min-h-[65vh] max-w-[1600px] px-6 py-12 md:px-12 lg:px-20">
+    <main className="mx-auto min-h-[65vh] max-w-[1600px] px-4 py-12 md:px-12 lg:px-20">
       <DashboardBookings
         orderId={typeof order === "string" ? order : undefined}
       />

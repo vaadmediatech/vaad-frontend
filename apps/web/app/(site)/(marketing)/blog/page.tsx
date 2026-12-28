@@ -33,7 +33,7 @@ export default async function Page({
         title="Blog"
         description="Stay ahead with our latest thinking. Stay informed on everything shaping outdoor advertising."
       />
-      <main className="mx-auto max-w-[1600px] px-6 py-12 md:px-12 lg:px-20">
+      <main className="mx-auto max-w-[1600px] px-4 py-12 md:px-12 lg:px-20">
         <div className="rounded-xl bg-muted/50 p-5 md:p-8">
           <BlogList
             posts={cards}

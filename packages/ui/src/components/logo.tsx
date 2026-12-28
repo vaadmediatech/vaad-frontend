@@ -40,7 +40,7 @@ export function Logo<T extends string>({
   return href ? (
     <Link
       href={href}
-      className="inline-flex rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex w-fit rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {logo}
     </Link>

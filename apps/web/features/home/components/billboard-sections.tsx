@@ -2,10 +2,12 @@
 
 import type { PublicBoard } from "@vaad/billboards"
 import { Skeleton } from "@vaad/ui/components/skeleton"
+import type { Route } from "next"
 
 import { BoardCard } from "@/features/billboards/components/board-card"
 import { useHomepageMediaBoards } from "@/features/billboards/hooks/queries/use-homepage-media-boards"
 import { useLandingBoards } from "@/features/billboards/hooks/queries/use-landing-boards"
+import { getExploreBoardsHref } from "@/features/billboards/lib/explore-href"
 import type { HomepageMediaType } from "@/features/billboards/schemas/homepage-media"
 
 import {
@@ -45,38 +47,13 @@ export function BillboardSections() {
   return (
     <>
       {billboardSections.map(({ mediaType, title, description }) => {
-        if (mediaType === "Transit Advertising") {
-          return (
-            <HomepageMediaSection
-              key={mediaType}
-              mediaType={mediaType}
-              result={mediaByType[mediaType]}
-              title={title}
-              description={description}
-            />
-          )
-        }
-        if (landing.isPending || (landing.isError && !landing.data)) {
-          return (
-            <BillboardSection
-              key={mediaType}
-              title={title}
-              description={description}
-            >
-              {landing.isPending ? (
-                <BillboardSectionSkeleton />
-              ) : (
-                <SectionError onRetry={() => void landing.refetch()} />
-              )}
-            </BillboardSection>
-          )
-        }
         return (
-          <BoardGridSection
+          <HomepageMediaSection
             key={mediaType}
+            mediaType={mediaType}
+            result={mediaByType[mediaType]}
             title={title}
             description={description}
-            boards={boards.groups[mediaType] ?? []}
           />
         )
       })}
@@ -119,14 +96,20 @@ function BoardGridSection({
   title,
   description,
   boards,
+  viewAllHref,
 }: {
   title: string
   description: string
   boards: PublicBoard[]
+  viewAllHref?: Route
 }) {
   if (!boards.length) return null
   return (
-    <BillboardSection title={title} description={description}>
+    <BillboardSection
+      title={title}
+      description={description}
+      viewAllHref={viewAllHref}
+    >
       <SectionReveal>
         <div className={boardGridClassName}>
           {boards.slice(0, 3).map((board) => (
@@ -170,19 +153,35 @@ function HomepageMediaSection({
     )
   }
   const boards = query.data?.foundItems ?? []
+  const viewAllHref =
+    (query.data?.count ?? boards.length) > 3
+      ? getExploreBoardsHref({ mediaType })
+      : undefined
   if (mediaType === "Transit Advertising")
     return (
-      <TransitSection boards={boards} title={title} description={description} />
+      <TransitSection
+        boards={boards}
+        title={title}
+        description={description}
+        viewAllHref={viewAllHref}
+      />
     )
-  if (mediaType === "Bus Shelter") return <BusShelterSection boards={boards} />
+  if (mediaType === "Bus Shelter")
+    return <BusShelterSection boards={boards} viewAllHref={viewAllHref} />
   return (
-    <BoardGridSection title={title} description={description} boards={boards} />
+    <BoardGridSection
+      title={title}
+      description={description}
+      boards={boards}
+      viewAllHref={viewAllHref}
+    />
   )
 }
 
 function MediaImageSkeleton({ shelter }: { shelter: boolean }) {
   return (
     <div
+      role="status"
       aria-label="Loading media"
       className={
         shelter
@@ -190,12 +189,24 @@ function MediaImageSkeleton({ shelter }: { shelter: boolean }) {
           : "grid gap-4 md:grid-cols-2"
       }
     >
-      <div className="aspect-[1.6] overflow-hidden rounded-3xl">
-        <Skeleton className="h-full w-full" />
-      </div>
-      <div className="aspect-[1.6] overflow-hidden rounded-3xl">
-        <Skeleton className="h-full w-full" />
-      </div>
+      {Array.from({ length: 2 }, (_, index) => (
+        <div
+          key={index}
+          className={
+            shelter
+              ? "relative flex aspect-[1.65] min-h-40 items-end overflow-hidden rounded-3xl bg-secondary md:aspect-auto md:min-h-90"
+              : "relative aspect-[1.6] overflow-hidden rounded-3xl"
+          }
+        >
+          <Skeleton className="absolute inset-0 h-full w-full" />
+          {shelter && (
+            <div className="relative flex w-full flex-wrap items-end justify-between gap-3 p-4 md:p-6">
+              <Skeleton className="h-6 w-28" />
+              <Skeleton className="h-11 w-28" />
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   )
 }

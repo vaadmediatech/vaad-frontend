@@ -37,7 +37,7 @@ export function AboutPage() {
         title="About Us"
         description="VAAD+ combines technology, data and OOH expertise to make outdoor advertising more accessible and measurable."
       />
-      <main className="mx-auto max-w-[1600px] space-y-20 px-6 py-12 md:space-y-32 md:px-12 md:py-16 lg:space-y-40 lg:px-20">
+      <main className="mx-auto max-w-[1600px] space-y-20 px-4 py-12 md:space-y-32 md:px-12 md:py-16 lg:space-y-40 lg:px-20">
         <div className="space-y-16 md:space-y-32 lg:space-y-40">
           <AboutFeature image={images.about.about1} imagePosition="start">
             <p className="text-sm font-medium">Who We Are</p>

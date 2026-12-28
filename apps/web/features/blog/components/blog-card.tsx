@@ -59,7 +59,7 @@ export function BlogCard({
           aria-hidden="true"
           className={
             wide
-              ? "relative block aspect-[3/1] overflow-hidden rounded-lg"
+              ? "relative block aspect-[2.1/1] overflow-hidden rounded-lg lg:aspect-3/1"
               : "relative block aspect-[2.1/1] overflow-hidden rounded-lg"
           }
         >

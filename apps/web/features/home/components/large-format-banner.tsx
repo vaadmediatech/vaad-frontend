@@ -6,7 +6,7 @@ import { images } from "@/constants/images"
 
 export function LargeFormatBanner() {
   return (
-    <section className="mx-auto max-w-[1600px] px-6 py-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20">
+    <section className="mx-auto max-w-[1600px] px-4 py-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20">
       <div className="relative flex min-h-52 items-center overflow-hidden rounded-3xl bg-primary md:min-h-72 md:rounded-4xl lg:min-h-80">
         <Image
           src={images.quoteBackground}

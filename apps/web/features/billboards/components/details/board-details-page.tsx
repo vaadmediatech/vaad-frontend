@@ -4,7 +4,7 @@ import { MapPinIcon } from "lucide-react"
 import { Suspense } from "react"
 
 import { HeroBackground } from "@/components/hero-background"
-import { images } from "@/constants/images"
+import { videos } from "@/constants/videos"
 import { getBoardPrice } from "@/features/billboards/lib/board-price"
 
 import { BoardAvailability } from "../board-availability"
@@ -34,7 +34,7 @@ export function BoardDetailsPage({ board }: { board: PublicBoardDetails }) {
 
   return (
     <>
-      <HeroBackground image={images.hero}>
+      <HeroBackground video={videos.hero}>
         <HeroBackground.Container>
           <HeroBackground.Title>
             {board.mediaType} in {board.city}, {board.state}

@@ -19,7 +19,7 @@ export async function LegalContentPage({ slug }: { slug: string }) {
             : "Learn about VAAD+ policies and terms."
         }
       />
-      <main className="mx-auto max-w-5xl px-6 py-12 md:px-12">
+      <main className="mx-auto max-w-5xl px-4 py-12 md:px-12">
         <article className="rounded-2xl bg-background p-6 shadow-md md:p-10 lg:p-12">
           <h1 className="mb-5 text-xl font-semibold text-foreground uppercase md:text-2xl">
             {page.title}

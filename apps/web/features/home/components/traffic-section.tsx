@@ -11,7 +11,7 @@ export function TrafficSection() {
   return (
     <section
       id="how-it-works"
-      className="mx-auto max-w-[1600px] px-6 py-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20"
+      className="mx-auto max-w-[1600px] p-12 px-6 pb-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20"
     >
       <SectionReveal>
         <h2 className="text-2xl font-medium md:text-3xl">
