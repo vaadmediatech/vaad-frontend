@@ -28,6 +28,15 @@ export const arconVettingSchema = z.object({
 
 export type ArconVettingFormValues = z.infer<typeof arconVettingSchema>
 
+export const arconVettingSubmissionSchema = arconVettingSchema.extend({
+  authorizationLetterUrl: z.url(),
+  creativeMaterialUrl: z.url(),
+})
+
+export type ArconVettingSubmission = z.infer<
+  typeof arconVettingSubmissionSchema
+>
+
 export const emptyArconVettingForm: ArconVettingFormValues = {
   companyBusinessName: "",
   companyAddress: "",
