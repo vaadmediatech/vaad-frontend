@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@vaad/ui/components/button"
+import { ChangePasswordSkeleton } from "@vaad/ui/components/change-password-skeleton"
 import {
   DashboardPageHeader,
   DashboardSection,
@@ -11,7 +12,6 @@ import { adminRoutes } from "@/constants/navigation"
 
 import { useAdminProfile } from "../hooks/queries/use-admin-profile"
 import { ChangePasswordForm } from "./change-password-form"
-import { ChangePasswordSkeleton } from "./change-password-skeleton"
 import { PersonalInformationForm } from "./personal-information-form"
 import { PersonalInformationSkeleton } from "./personal-information-skeleton"
 

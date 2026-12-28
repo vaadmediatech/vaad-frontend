@@ -16,6 +16,7 @@ import Link from "next/link"
 import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
+import { useCustomerProfile } from "@/features/dashboard/profile/hooks/queries/use-customer-profile"
 
 export type UserMenuLink = { label: string; href: Route }
 
@@ -32,15 +33,18 @@ export function AuthenticatedUserMenu({
   loginHref = "/auth/login",
   links = defaultLinks,
   showLogoutProgress = false,
+  showProfileAvatar = false,
 }: {
   loginHref?: Route
   links?: readonly UserMenuLink[]
   showLogoutProgress?: boolean
+  showProfileAvatar?: boolean
 }) {
   const { data: session } = useSession()
   const { logout, isPending } = useLogout({ loginHref })
   const [menuOpen, setMenuOpen] = useState(false)
   const user = session?.user
+  const profile = useCustomerProfile(showProfileAvatar ? (user?.id ?? "") : "")
 
   if (!user) return null
 
@@ -50,7 +54,9 @@ export function AuthenticatedUserMenu({
       <UserDropdown
         name={user.name || "Account"}
         email={user.email}
-        image={user.image}
+        image={
+          showProfileAvatar ? (profile.data?.avatar ?? undefined) : user.image
+        }
         compactTrigger
         open={menuOpen}
         onOpenChange={setMenuOpen}

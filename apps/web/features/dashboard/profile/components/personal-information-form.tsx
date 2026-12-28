@@ -1,6 +1,8 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useSingleFileUpload } from "@vaad/hooks"
+import { isFileWithinSizeLimit, isImageFile } from "@vaad/lib"
 import { AvatarUpload } from "@vaad/ui/components/avatar-upload"
 import { Button } from "@vaad/ui/components/button"
 import {
@@ -12,54 +14,152 @@ import { FormField } from "@vaad/ui/components/form-field"
 import { Input } from "@vaad/ui/components/input"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { getInitials } from "@vaad/ui/lib/utils"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 
+import { useUpdateCustomerProfile } from "../hooks/mutations/use-customer-profile-actions"
 import { profileFormSchema, type ProfileFormValues } from "../schemas/profile"
-
-export type PersonalInformationFormProps = {
-  profile: ProfileFormValues & { email: string; avatarUrl?: string | null }
-  onSave?: (values: ProfileFormValues) => Promise<void>
-  onAvatarSelect?: (file: File) => void | Promise<void>
-  pending?: boolean
-}
+import type { CustomerProfile } from "../types"
 
 export function PersonalInformationForm({
   profile,
-  onSave,
-  onAvatarSelect,
-  pending = false,
-}: PersonalInformationFormProps) {
+}: {
+  profile: CustomerProfile
+}) {
+  const mutation = useUpdateCustomerProfile(profile.userId)
+  const avatarUpload = useSingleFileUpload()
+  const [selectionError, setSelectionError] = useState<string | null>(null)
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     mode: "onChange",
     defaultValues: {
       firstName: profile.firstName,
       lastName: profile.lastName,
-      phoneNumber: profile.phoneNumber,
+      phoneNumber: profile.phoneNumber ?? "",
+      avatarUrl: profile.avatarUrl ?? "",
     },
   })
-  const submit = form.handleSubmit(async (values) => {
-    if (!onSave) return
+  const avatarValue = useWatch({ control: form.control, name: "avatarUrl" })
+  const uploadFile = avatarUpload.file
+  const displayedAvatar =
+    uploadFile?.previewUrl ??
+    uploadFile?.url ??
+    (form.formState.dirtyFields.avatarUrl
+      ? avatarValue
+      : (profile.avatar ?? avatarValue))
 
+  async function chooseAvatar(file: File) {
+    setSelectionError(null)
+    if (!isImageFile(file.type)) {
+      setSelectionError("Choose an image file.")
+      return
+    }
+    if (!isFileWithinSizeLimit(file)) {
+      setSelectionError("Choose a smaller image file.")
+      return
+    }
     try {
-      await onSave(values)
-      form.reset(values)
+      const uploaded = await avatarUpload.upload(file)
+      if (uploaded?.url)
+        form.setValue("avatarUrl", uploaded.url, {
+          shouldDirty: true,
+          shouldValidate: true,
+        })
     } catch {
-      // Preserve the entered values so the user can retry.
+      // Keep the local preview and allow a retry or another selection.
+    }
+  }
+
+  async function retryAvatarUpload() {
+    try {
+      const uploaded = await avatarUpload.retry()
+      if (uploaded?.url)
+        form.setValue("avatarUrl", uploaded.url, {
+          shouldDirty: true,
+          shouldValidate: true,
+        })
+    } catch {
+      // Keep the upload error visible so the user can retry again.
+    }
+  }
+
+  const submit = form.handleSubmit(async (values) => {
+    if (avatarUpload.isUploading) return
+    try {
+      const saved = await mutation.mutateAsync({
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        phoneNumber: values.phoneNumber.trim() || null,
+        avatarUrl: values.avatarUrl || null,
+      })
+      form.reset({
+        firstName: saved.firstName,
+        lastName: saved.lastName,
+        phoneNumber: saved.phoneNumber ?? "",
+        avatarUrl: saved.avatarUrl ?? "",
+      })
+      avatarUpload.clear()
+    } catch {
+      // Keep the edited values available for retry.
     }
   })
+
+  function cancelChanges() {
+    form.reset({
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      phoneNumber: profile.phoneNumber ?? "",
+      avatarUrl: profile.avatarUrl ?? "",
+    })
+    avatarUpload.clear()
+    setSelectionError(null)
+  }
 
   return (
     <DashboardSection variant="outlined">
       <DashboardSectionHeader title="Personal Information" />
       <DashboardSectionContent>
         <form noValidate onSubmit={submit} className="space-y-5">
-          <AvatarUpload
-            src={profile.avatarUrl}
-            fallback={getInitials(`${profile.firstName} ${profile.lastName}`)}
-            disabled={pending || !onAvatarSelect}
-            onSelect={(file) => void onAvatarSelect?.(file)}
-          />
+          <div className="flex flex-col items-start gap-2">
+            <AvatarUpload
+              src={displayedAvatar}
+              fallback={getInitials(`${profile.firstName} ${profile.lastName}`)}
+              progress={
+                uploadFile?.status === "uploading" ? uploadFile.progress : null
+              }
+              disabled={avatarUpload.isUploading || mutation.isPending}
+              onSelect={(file) => void chooseAvatar(file)}
+              onRemove={
+                uploadFile
+                  ? () => {
+                      avatarUpload.clear()
+                      form.setValue("avatarUrl", "", { shouldDirty: true })
+                      setSelectionError(null)
+                    }
+                  : undefined
+              }
+            />
+            {selectionError && (
+              <p role="alert" className="text-sm text-destructive">
+                {selectionError}
+              </p>
+            )}
+            {uploadFile?.status === "error" && (
+              <div
+                className="flex flex-wrap items-center gap-2 text-sm text-destructive"
+                role="alert"
+              >
+                <span>{uploadFile.error ?? "Photo upload failed."}</span>
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => void retryAvatarUpload()}
+                >
+                  Try again
+                </Button>
+              </div>
+            )}
+          </div>
 
           <div className="grid min-w-0 gap-x-4 gap-y-4 sm:grid-cols-2">
             <FormField
@@ -87,9 +187,7 @@ export function PersonalInformationForm({
               )}
             </FormField>
             <FormField label="Email">
-              {(id) => (
-                <Input id={id} type="email" value={profile.email} disabled />
-              )}
+              {(id) => <Input id={id} value={profile.email} disabled />}
             </FormField>
             <FormField
               label="Phone number"
@@ -108,19 +206,34 @@ export function PersonalInformationForm({
           </div>
 
           <div className="flex flex-wrap justify-end gap-2 pt-4">
+            {mutation.isError && (
+              <p
+                role="alert"
+                className="mr-auto self-center text-sm text-destructive"
+              >
+                Could not save your profile. Your changes are still here.
+              </p>
+            )}
             <Button
               type="button"
               variant="outline"
-              disabled={!form.formState.isDirty || pending}
-              onClick={() => form.reset()}
+              disabled={
+                (!form.formState.isDirty && !uploadFile) ||
+                mutation.isPending ||
+                avatarUpload.isUploading
+              }
+              onClick={cancelChanges}
             >
               Cancel
             </Button>
             <LoadingButton
               type="submit"
-              pending={pending}
+              pending={mutation.isPending}
               disabled={
-                !onSave || !form.formState.isDirty || !form.formState.isValid
+                !form.formState.isDirty ||
+                !form.formState.isValid ||
+                avatarUpload.isUploading ||
+                uploadFile?.status === "error"
               }
             >
               Save changes

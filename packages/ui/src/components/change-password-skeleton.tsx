@@ -2,10 +2,11 @@ import {
   DashboardSection,
   DashboardSectionContent,
   DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard"
-import { Separator } from "@vaad/ui/components/separator"
-import { Skeleton } from "@vaad/ui/components/skeleton"
+} from "./dashboard"
+import { Separator } from "./separator"
+import { Skeleton } from "./skeleton"
 
+/** Loading placeholder for the shared change password settings form. */
 export function ChangePasswordSkeleton() {
   return (
     <DashboardSection variant="outlined">
