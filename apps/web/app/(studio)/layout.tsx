@@ -1,18 +1,19 @@
 import "@vaad/ui/globals.css"
 
 import { poppins } from "@vaad/providers/fonts"
-import { createPageMetadata } from "@vaad/seo"
+import { createPageMetadata, createSiteMetadata } from "@vaad/seo"
 import { cn } from "@vaad/ui/lib/utils"
+import type { Metadata } from "next"
 
-import { env } from "@/env"
+import { siteConfig } from "@/constants/site-config"
 
-export const metadata = {
+export const metadata: Metadata = {
+  ...createSiteMetadata(siteConfig),
   ...createPageMetadata({
     title: "Content Studio",
     description: "Manage VAAD+ website content.",
     noIndex: true,
   }),
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
 }
 
 export default function StudioLayout({
