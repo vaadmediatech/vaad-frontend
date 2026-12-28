@@ -20,6 +20,7 @@ import { useCustomerNotificationActions } from "@/features/notifications/hooks/m
 import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
 import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
 import { PaymentReturnDialog } from "@/features/payments/components/payment-return-dialog"
+import { transactionQueryKeys } from "@/features/transactions/constants/queries"
 
 import { DashboardCommandPalette } from "./dashboard-command-palette"
 import { DashboardNotifications } from "./dashboard-notifications"
@@ -85,7 +86,9 @@ export function DashboardWorkspace({
           <DashboardContent>{children}</DashboardContent>
         </DashboardShell>
         <Suspense fallback={null}>
-          <PaymentReturnDialog />
+          <PaymentReturnDialog
+            queryKeysToInvalidate={[transactionQueryKeys.all]}
+          />
         </Suspense>
       </NotificationProvider>
     </SessionGate>

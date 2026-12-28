@@ -46,7 +46,12 @@ export type DataTableFilter = {
 export type DataTableOptions<TData extends RowData> = PaginationOptions & {
   columns: ColumnDef<TableFeatures, TData>[]
   data: TData[]
-  search?: { placeholder?: string; key?: string; debounceMs?: number }
+  search?: {
+    placeholder?: string
+    key?: string
+    debounceMs?: number
+    maxLength?: number
+  }
   filters?: DataTableFilter[]
   server?: { total: number }
 }
@@ -153,6 +158,7 @@ export function DataTableToolbar({
       {search && (
         <SearchInput
           placeholder={search.placeholder}
+          maxLength={search.maxLength}
           value={searchValue}
           disabled={disabled}
           onValueChange={(value) => update(search.key ?? "search", value)}

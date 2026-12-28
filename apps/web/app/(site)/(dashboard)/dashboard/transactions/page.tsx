@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@vaad/seo"
 
-import { TransactionsScreen } from "@/features/dashboard/components/dashboard-screen"
+import { TransactionsPage } from "@/features/transactions/components/transactions-page"
 
 export const metadata = createPageMetadata({
   title: "My Transactions",
@@ -9,5 +9,5 @@ export const metadata = createPageMetadata({
 })
 
 export default function Page() {
-  return <TransactionsScreen />
+  return <TransactionsPage />
 }
