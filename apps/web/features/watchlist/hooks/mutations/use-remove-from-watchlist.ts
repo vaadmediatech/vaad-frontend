@@ -15,9 +15,9 @@ export function useRemoveFromWatchlist(userId: string) {
   return useMutation({
     mutationFn: removeFromWatchlist,
     onSuccess: async (_result, billboardId) => {
-      queryClient.setQueryData<
+      queryClient.setQueriesData<
         InfiniteData<PaginatedResponse<WatchedBoard>, number>
-      >(queryKey, (data) => {
+      >({ queryKey }, (data) => {
         if (!data) return data
         const wasCached = data.pages.some((page) =>
           page.foundItems.some((item) => item.billboard?._id === billboardId)
@@ -35,7 +35,12 @@ export function useRemoveFromWatchlist(userId: string) {
           })),
         }
       })
-      await queryClient.invalidateQueries({ queryKey })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey }),
+        queryClient.invalidateQueries({
+          queryKey: watchlistQueryKeys.stats(userId),
+        }),
+      ])
     },
   })
 }

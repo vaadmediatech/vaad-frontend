@@ -1,20 +1,22 @@
 "use client"
 
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 
 import { watchlistQueryKeys } from "../../constants/queries"
-import { getWatchlist } from "../../services/watchlist"
-import type { WatchedBillboard, WatchlistQueryOptions } from "../../types"
-
-function isAvailable(board: WatchedBillboard) {
-  return board.status === "available"
-}
+import { getWatchlist, getWatchlistStats } from "../../services/watchlist"
+import type { WatchlistQueryOptions } from "../../types"
 
 export function useWatchlist(
   userId: string,
   { search, availability }: WatchlistQueryOptions
 ) {
+  const normalizedSearch = search.trim()
+  const stats = useQuery({
+    queryKey: watchlistQueryKeys.stats(userId),
+    queryFn: getWatchlistStats,
+    enabled: Boolean(userId),
+  })
   const {
     data,
     fetchNextPage,
@@ -27,8 +29,13 @@ export function useWatchlist(
     isRefetchError,
     refetch,
   } = useInfiniteQuery({
-    queryKey: watchlistQueryKeys.list(userId),
-    queryFn: ({ pageParam }) => getWatchlist(pageParam),
+    queryKey: watchlistQueryKeys.filteredList(
+      userId,
+      normalizedSearch,
+      availability
+    ),
+    queryFn: ({ pageParam }) =>
+      getWatchlist(pageParam, { search: normalizedSearch, availability }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
     enabled: Boolean(userId),
@@ -37,8 +44,6 @@ export function useWatchlist(
   const setSentinelNode = useCallback((node: HTMLDivElement | null) => {
     sentinelRef.current = node
   }, [])
-  const filterActive = Boolean(search.trim()) || availability !== "all"
-
   const watchedBoards = useMemo(
     () =>
       data?.pages.flatMap((page) =>
@@ -48,58 +53,14 @@ export function useWatchlist(
       ) ?? [],
     [data?.pages]
   )
-  const filteredBoards = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase()
-    return watchedBoards.filter((board) => {
-      const matchesAvailability =
-        availability === "all" ||
-        (availability === "available"
-          ? isAvailable(board)
-          : !isAvailable(board))
-      if (!matchesAvailability) return false
-
-      if (!normalizedSearch) return true
-      const searchableText = [
-        board.productType,
-        board.mediaType,
-        board.locationAddress,
-        board.city,
-        board.state,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase()
-      return searchableText.includes(normalizedSearch)
-    })
-  }, [availability, search, watchedBoards])
-
   const requestNextPage = useCallback(() => {
     if (!hasNextPage || isFetching) return
     void fetchNextPage({ cancelRefetch: false })
   }, [fetchNextPage, hasNextPage, isFetching])
 
   useEffect(() => {
-    if (!filterActive || !hasNextPage || isFetching || isFetchNextPageError) {
-      return
-    }
-    void fetchNextPage({ cancelRefetch: false })
-  }, [
-    filterActive,
-    fetchNextPage,
-    hasNextPage,
-    isFetching,
-    isFetchNextPageError,
-  ])
-
-  useEffect(() => {
     const sentinel = sentinelRef.current
-    if (
-      !sentinel ||
-      filterActive ||
-      !hasNextPage ||
-      isFetching ||
-      isFetchNextPageError
-    ) {
+    if (!sentinel || !hasNextPage || isFetching || isFetchNextPageError) {
       return
     }
 
@@ -111,15 +72,7 @@ export function useWatchlist(
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [
-    filterActive,
-    hasNextPage,
-    isFetching,
-    isFetchNextPageError,
-    requestNextPage,
-  ])
-
-  const availableCount = watchedBoards.filter(isAvailable).length
+  }, [hasNextPage, isFetching, isFetchNextPageError, requestNextPage])
 
   return {
     data,
@@ -130,12 +83,11 @@ export function useWatchlist(
     isPending,
     isRefetchError,
     refetch,
-    filterActive,
     watchedBoards,
-    filteredBoards,
-    totalSaved: data?.pages[0]?.count ?? 0,
-    availableCount,
-    unavailableCount: watchedBoards.length - availableCount,
+    resultCount: data?.pages[0]?.count ?? 0,
+    totalSaved: stats.data?.totalSaved ?? 0,
+    availableCount: stats.data?.available ?? 0,
+    unavailableCount: stats.data?.unavailable ?? 0,
     requestNextPage,
     setSentinelNode,
   }

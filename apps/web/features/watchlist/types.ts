@@ -7,6 +7,13 @@ export type WatchlistQueryOptions = {
   availability: WatchlistAvailabilityFilter
 }
 
+export type WatchlistStats = {
+  totalSaved: number
+  available: number
+  unavailable: number
+  boardTypes: string[]
+}
+
 export type WatchlistPageContentProps = {
   userId: string
 }

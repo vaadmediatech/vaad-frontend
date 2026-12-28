@@ -101,6 +101,9 @@ export function useToggleFavorite(id: string, favorite: boolean) {
       setFavorite(watching)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: watchlistKey }),
+        queryClient.invalidateQueries({
+          queryKey: watchlistQueryKeys.stats(userId),
+        }),
         queryClient.invalidateQueries({ queryKey: boardStateKey }),
       ])
     },
