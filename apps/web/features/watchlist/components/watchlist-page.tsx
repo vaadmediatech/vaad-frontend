@@ -56,9 +56,9 @@ export function WatchlistPage() {
 function WatchlistContent({ userId }: WatchlistPageContentProps) {
   const [{ search, availability }, setParams] = useWatchlistParams()
   const debouncedSearch = useDebouncedSearch(search)
+  const filterActive = Boolean(debouncedSearch.trim()) || availability !== "all"
   const {
     data,
-    filteredBoards,
     hasNextPage,
     isError,
     isFetchNextPageError,
@@ -69,10 +69,10 @@ function WatchlistContent({ userId }: WatchlistPageContentProps) {
     refetch,
     setSentinelNode,
     totalSaved,
+    resultCount,
     unavailableCount,
     availableCount,
     watchedBoards,
-    filterActive,
   } = useWatchlist(userId, { search: debouncedSearch, availability })
   const removeMutation = useRemoveFromWatchlist(userId)
   const [boardToRemove, setBoardToRemove] = useState<WatchedBillboard | null>(
@@ -102,6 +102,7 @@ function WatchlistContent({ userId }: WatchlistPageContentProps) {
               value={search}
               onValueChange={updateSearch}
               placeholder="Search"
+              maxLength={100}
               groupClassName="sm:w-64"
             />
             <Select
@@ -150,25 +151,25 @@ function WatchlistContent({ userId }: WatchlistPageContentProps) {
                 Try again
               </Button>
             </div>
-          ) : totalSaved === 0 ? (
+          ) : totalSaved === 0 && !filterActive ? (
             <EmptyState
               className="min-h-64"
               media={null}
               title="No saved billboards found"
               description="Explore billboards and add the ones you’re interested in to your watchlist."
             />
-          ) : filteredBoards.length === 0 &&
+          ) : resultCount === 0 && filterActive ? (
+            <EmptyState
+              className="min-h-64"
+              media={null}
+              title="No matching billboards found"
+              description="Try changing your search or availability filter."
+            />
+          ) : watchedBoards.length === 0 &&
             hasNextPage &&
             !isFetchNextPageError ? (
-            <Loading
-              className="min-h-64"
-              label={
-                filterActive
-                  ? "Searching your watchlist…"
-                  : "Loading watchlist…"
-              }
-            />
-          ) : filteredBoards.length === 0 ? (
+            <Loading className="min-h-64" label="Loading watchlist…" />
+          ) : watchedBoards.length === 0 ? (
             <EmptyState
               className="min-h-64"
               media={null}
@@ -177,21 +178,17 @@ function WatchlistContent({ userId }: WatchlistPageContentProps) {
                   ? filterActive
                     ? "Search results may be incomplete"
                     : "Your watchlist may be incomplete"
-                  : watchedBoards.length === 0
-                    ? "Your saved billboards are no longer available"
-                    : "No matching billboards found"
+                  : "Your saved billboards are no longer available"
               }
               description={
                 isFetchNextPageError
                   ? "We couldn’t load the rest of your watchlist. Try again to finish loading."
-                  : watchedBoards.length === 0
-                    ? "These saved billboards may have been removed."
-                    : "Try changing your search or availability filter."
+                  : "These saved billboards may have been removed."
               }
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {filteredBoards.map((board) => (
+              {watchedBoards.map((board) => (
                 <BoardCard
                   key={board._id}
                   board={board}

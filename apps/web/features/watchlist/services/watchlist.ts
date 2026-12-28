@@ -2,14 +2,35 @@ import type { PaginatedResponse } from "@vaad/types"
 
 import { apiClient } from "@/lib/api"
 
-import type { WatchedBoard, WatchlistBoardState } from "../types"
+import type {
+  WatchedBoard,
+  WatchlistBoardState,
+  WatchlistQueryOptions,
+  WatchlistStats,
+} from "../types"
 import { watchlistEndpoints } from "./endpoints"
 
-export async function getWatchlist(page: number, limit = 10) {
+export async function getWatchlist(
+  page: number,
+  { search, availability }: WatchlistQueryOptions,
+  limit = 10
+) {
   const { data } = await apiClient.get<PaginatedResponse<WatchedBoard>>(
     watchlistEndpoints.list,
-    { params: { page, limit } }
+    {
+      params: {
+        page,
+        limit,
+        ...(search ? { search } : {}),
+        ...(availability !== "all" ? { availability } : {}),
+      },
+    }
   )
+  return data
+}
+
+export async function getWatchlistStats() {
+  const { data } = await apiClient.get<WatchlistStats>(watchlistEndpoints.stats)
   return data
 }
 
