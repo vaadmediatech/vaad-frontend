@@ -7,9 +7,13 @@ import { useEffect } from "react"
 
 import pendingImage from "@/assets/images/payment-pending.svg"
 import successfulImage from "@/assets/images/payment-successful.svg"
+import { env } from "@/env"
 
 import { useResumePayment } from "../hooks/mutations/use-checkout-mutations"
-import { useCheckoutOrder } from "../hooks/queries/use-checkout-queries"
+import {
+  useCheckoutOrder,
+  usePaymentVerification,
+} from "../hooks/queries/use-checkout-queries"
 import { useCheckoutDraft } from "../store/checkout-draft"
 import { orderRows } from "../utils/format"
 import { BookingDetailsLoading } from "./booking-details-loading"
@@ -22,28 +26,40 @@ import { PaymentButton } from "./payment-button"
 export function OrderConfirmation({
   id,
   paid = false,
+  paymentReference,
   userId,
 }: {
   id: string
   paid?: boolean
+  paymentReference?: string
   userId: string
 }) {
   const order = useCheckoutOrder(userId, id)
+  const payment = usePaymentVerification(userId, paymentReference)
   const clear = useCheckoutDraft((state) => state.clear)
   const pendingOrder = useCheckoutDraft((state) =>
     userId ? state.pendingOrders[userId] : undefined
   )
+  const verifiedPaid =
+    payment.data?.status === "PAID" && payment.data.orderId === id
   const confirmed =
-    paid || ["PAID", "CONFIRMED"].includes(order.data?.status ?? "")
+    paid ||
+    verifiedPaid ||
+    ["PAID", "CONFIRMED"].includes(order.data?.status ?? "")
   useEffect(() => {
     if (confirmed && userId && pendingOrder === id) clear(userId)
   }, [confirmed, userId, pendingOrder, id, clear])
-  const pay = useResumePayment(userId)
-  if (order.isPending) return <BookingDetailsLoading />
+  const pay = useResumePayment(userId, {
+    redirectUrl: new URL("/checkout/payment", env.NEXT_PUBLIC_SITE_URL).href,
+    cancelUrl: new URL(`/checkout/orders/${id}`, env.NEXT_PUBLIC_SITE_URL).href,
+  })
+  if (order.isPending || (paymentReference && payment.isPending))
+    return <BookingDetailsLoading />
   if (order.isError) return <p role="alert">{order.error.message}</p>
 
   const data = order.data
-  const canPay = !confirmed && data.status === "PENDING"
+  const paymentInProgress = payment.data?.status === "PENDING"
+  const canPay = !confirmed && !paymentInProgress && data.status === "PENDING"
   return (
     <>
       <CheckoutHero

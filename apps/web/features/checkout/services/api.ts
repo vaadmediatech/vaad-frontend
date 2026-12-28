@@ -13,7 +13,7 @@ import {
   type PaymentLinkResponse,
   type PaymentVerificationResponse,
 } from "../schemas/checkout"
-import type { SavedOrdersResponse } from "../types"
+import type { PaymentReturnUrls, SavedOrdersResponse } from "../types"
 import { checkoutEndpoints } from "./endpoints/checkout"
 
 export async function getBookingSummary(input: unknown) {
@@ -27,15 +27,21 @@ export async function getBookingSummary(input: unknown) {
   return data
 }
 
-export async function submitCheckout(input: unknown) {
+export async function submitCheckout(
+  input: unknown,
+  urls: PaymentReturnUrls = {}
+) {
   const body = checkoutRequestSchema.parse(input)
-  const { data } = await apiClient.post<Order>(checkoutEndpoints.initiate, body)
+  const { data } = await apiClient.post<Order>(checkoutEndpoints.initiate, {
+    ...body,
+    redirect_url: urls.redirectUrl,
+    cancel_url: urls.cancelUrl,
+  })
   return data
 }
 
 export async function getCheckoutOrder(input: string) {
-  const id = orderIdSchema.parse(input)
-  const { data } = await apiClient.get<Order>(checkoutEndpoints.order(id))
+  const { data } = await apiClient.get<Order>(checkoutEndpoints.order(input))
   return data
 }
 
@@ -46,25 +52,23 @@ export async function getSavedOrders() {
   return data.orders
 }
 
-export async function payForOrder(input: string) {
+export async function payForOrder(input: string, urls: PaymentReturnUrls = {}) {
   const id = orderIdSchema.parse(input)
   const { data } = await apiClient.post<PaymentLinkResponse>(
-    checkoutEndpoints.pay(id)
+    checkoutEndpoints.pay(id),
+    {
+      redirect_url: urls.redirectUrl,
+      cancel_url: urls.cancelUrl,
+    }
   )
   return data
 }
 
 export async function verifyPayment(input: string) {
-  const reference = z
-    .string()
-    .min(1)
-    .max(200)
-    .regex(/^[\w.-]+$/)
-    .parse(input)
   const { data } = await apiClient.get<PaymentVerificationResponse>(
     checkoutEndpoints.verify,
     {
-      params: { reference },
+      params: { reference: input },
     }
   )
   return data

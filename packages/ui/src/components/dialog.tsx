@@ -46,20 +46,22 @@ function DialogContent({
   size = "default",
   ...props
 }: DialogPrimitive.Popup.Props & {
-  variant?: "default" | "form" | "flush"
-  size?: "default" | "large" | "scrollable"
+  variant?: "default" | "form" | "flush" | "payment"
+  size?: "default" | "large" | "scrollable" | "large-scrollable"
   showCloseButton?: boolean
 }) {
   return (
     <DialogPortal>
       <DialogOverlay
-        className={
+        className={cn(
           variant === "flush"
             ? "bg-black/45 supports-backdrop-filter:backdrop-blur-none"
             : variant === "form"
               ? "bg-black/20 supports-backdrop-filter:backdrop-blur-none"
-              : undefined
-        }
+              : variant === "payment"
+                ? "bg-black/55 backdrop-blur-sm supports-backdrop-filter:backdrop-blur-sm"
+                : undefined
+        )}
       />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
@@ -70,6 +72,8 @@ function DialogContent({
           size === "large" && "min-h-[min(720px,90dvh)] sm:max-w-[810px]",
           size === "scrollable" &&
             "h-[min(720px,calc(100dvh-2rem))] min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden",
+          size === "large-scrollable" &&
+            "h-[min(850px,calc(100dvh-1rem))] max-h-[calc(100dvh-1rem)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:h-[min(850px,calc(100dvh-2rem))] sm:max-h-[calc(100dvh-2rem)] sm:max-w-[810px]",
           className
         )}
         {...props}

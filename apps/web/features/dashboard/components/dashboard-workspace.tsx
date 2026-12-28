@@ -10,6 +10,7 @@ import {
 } from "@vaad/ui/components/dashboard"
 import { NotificationProvider } from "@vaad/ui/components/notification"
 import { type ReactNode, useMemo } from "react"
+import { Suspense } from "react"
 
 import {
   dashboardNavigation,
@@ -18,6 +19,7 @@ import {
 import { useCustomerNotificationActions } from "@/features/notifications/hooks/mutations/use-customer-notification-actions"
 import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
 import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
+import { PaymentReturnDialog } from "@/features/payments/components/payment-return-dialog"
 
 import { DashboardCommandPalette } from "./dashboard-command-palette"
 import { DashboardNotifications } from "./dashboard-notifications"
@@ -82,6 +84,9 @@ export function DashboardWorkspace({
           />
           <DashboardContent>{children}</DashboardContent>
         </DashboardShell>
+        <Suspense fallback={null}>
+          <PaymentReturnDialog />
+        </Suspense>
       </NotificationProvider>
     </SessionGate>
   )
