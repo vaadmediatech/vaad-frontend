@@ -12,19 +12,19 @@ import Link from "next/link"
 
 import { adminRoutes } from "@/constants/navigation"
 
-import type { ServiceRequest } from "../types"
+import type { ServiceRequestRow } from "../types"
 
-const column = createTableColumns<ServiceRequest>()
+const column = createTableColumns<ServiceRequestRow>()
 
 const serviceTypeDefinitions: Record<
-  ServiceRequest["serviceType"],
+  ServiceRequestRow["serviceType"],
   StatusDefinition
 > = {
-  Print: { label: "Print", tone: "success" },
-  Radio: { label: "Radio", tone: "danger" },
-  Television: { label: "Television", tone: "warning-soft" },
-  "ARCON vetting": { label: "ARCON vetting", tone: "info" },
-  "Digital Marketing": { label: "Digital Marketing", tone: "info" },
+  PRINT: { label: "Print", tone: "success" },
+  RADIO: { label: "Radio", tone: "danger" },
+  TELEVISION: { label: "Television", tone: "warning-soft" },
+  ARCON_VETTING: { label: "ARCON vetting", tone: "info" },
+  DIGITAL_MARKETING: { label: "Digital Marketing", tone: "info" },
 }
 
 export const serviceRequestColumns = column.columns([
@@ -34,11 +34,11 @@ export const serviceRequestColumns = column.columns([
     header: "Date",
     cell: ({ getValue }) => formatDate(getValue()),
   }),
-  column.accessor("serviceType", {
+  column.accessor("serviceTypeLabel", {
     header: "Service type",
-    cell: ({ getValue }) => (
+    cell: ({ row }) => (
       <StatusBadge
-        status={getValue()}
+        status={row.original.serviceType}
         definitions={serviceTypeDefinitions}
         size="sm"
       />
@@ -52,9 +52,13 @@ export const serviceRequestColumns = column.columns([
         nativeButton={false}
         variant="ghost"
         size="icon-sm"
-        aria-label={`View ${row.original.name}'s ${row.original.serviceType} request`}
+        aria-label={`View ${row.original.name}'s ${row.original.serviceTypeLabel} request`}
         render={
-          <Link href={adminRoutes.serviceRequestDetails(row.original.id)} />
+          <Link
+            href={adminRoutes.serviceRequestDetails(
+              row.original.serviceRequestId
+            )}
+          />
         }
       >
         <EyeIcon />

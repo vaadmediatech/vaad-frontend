@@ -1,3 +1,4 @@
 export const marketingEndpoints = {
-  mediaPlanRequest: "/requests/media-plans",
+  arconVetting: "/services/arcon-vetting",
+  quote: "/services/quotes",
 } as const

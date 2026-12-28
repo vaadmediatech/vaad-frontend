@@ -8,7 +8,17 @@ import {
 } from "../../schemas/service-quote"
 import { marketingEndpoints } from "../endpoint"
 
-function createInterest(values: ServiceQuote) {
+/** Submits a public quick quote to the service requests API. */
+export async function submitServiceQuote(input: ServiceQuote) {
+  const values = serviceQuoteSchema.parse(input)
+  const client = createServerPublicApiClient()
+
+  const mediaTypes = {
+    Print: "PRINT",
+    Television: "TELEVISION",
+    Radio: "RADIO",
+    "Digital Marketing": "DIGITAL_MARKETING",
+  } as const
   const objective =
     values.campaignObjective === "Other"
       ? values.campaignObjectiveOther
@@ -18,33 +28,25 @@ function createInterest(values: ServiceQuote) {
       ? values.campaignDurationOther
       : values.campaignDuration
 
-  return [
-    `Service requested: ${values.mediaType}`,
-    `Company address: ${values.companyAddress}`,
-    `Target audience: ${values.targetAudience}`,
-    `Campaign objective: ${objective}`,
-    `Commencement date: ${values.commencementDate}`,
-    `Campaign budget range: ${values.campaignBudget}`,
-    `Deliverables/KPIs: ${values.deliverables}`,
-    `Campaign timing: ${values.campaignTiming}`,
-    `Campaign duration: ${duration}`,
-    `Desired consumer action: ${values.desiredConsumerAction}`,
-    `Campaign details: ${values.campaignDetails || "Not provided"}`,
-    `Contact company: ${values.contactCompany || "Not provided"}`,
-  ].join("\n")
-}
-
-/** Submits the public service quote form through the media plan request API. */
-export async function submitServiceQuote(input: ServiceQuote) {
-  const values = serviceQuoteSchema.parse(input)
-  const client = createServerPublicApiClient()
-
-  await client.post(marketingEndpoints.mediaPlanRequest, {
-    name: values.contactName,
-    email: values.email,
-    phoneNumber: values.phoneNumber,
-    companyName: values.brandName,
+  await client.post(marketingEndpoints.quote, {
+    mediaType: mediaTypes[values.mediaType as keyof typeof mediaTypes],
+    brandName: values.brandName,
+    companyAddress: values.companyAddress,
+    campaignObjective: objective,
+    campaignBudget: values.campaignBudget,
+    campaignTiming: values.campaignTiming,
+    desiredConsumerAction: values.desiredConsumerAction,
     location: values.locationScope,
-    interest: createInterest(values),
+    targetAudience: values.targetAudience,
+    commencementDate: values.commencementDate,
+    deliverables: values.deliverables,
+    campaignDuration: duration,
+    campaignDetails: values.campaignDetails || undefined,
+    contact: {
+      name: values.contactName,
+      phone: values.phoneNumber,
+      company: values.contactCompany || undefined,
+      email: values.email,
+    },
   })
 }

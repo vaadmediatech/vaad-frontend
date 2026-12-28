@@ -1,32 +1,51 @@
+"use client"
+
+import { formatNumber } from "@vaad/lib"
 import {
   DashboardSection,
   DashboardSectionContent,
 } from "@vaad/ui/components/dashboard"
-import { MetricCard } from "@vaad/ui/components/metric-card"
+import {
+  MetricCard,
+  MetricCardsSkeleton,
+} from "@vaad/ui/components/metric-card"
+import { SectionError } from "@vaad/ui/components/section-error"
+
+import { useServiceRequestStats } from "../hooks/queries/use-service-requests"
 
 const metrics = [
-  ["All services", "34,000"],
-  ["Print", "34,000"],
-  ["Television", "34,000"],
-  ["Radio", "34,000"],
-  ["Digital marketing", "34,000"],
-  ["ARCON vetting", "34,000"],
+  ["allServices", "All services"],
+  ["print", "Print"],
+  ["television", "Television"],
+  ["radio", "Radio"],
+  ["digitalMarketing", "Digital marketing"],
+  ["arconVetting", "ARCON vetting"],
 ] as const
 
 export function ServiceRequestMetrics() {
+  const query = useServiceRequestStats()
   return (
     <DashboardSection variant="outlined">
       <DashboardSectionContent>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {metrics.map(([label, value]) => (
-            <MetricCard
-              key={label}
-              label={label}
-              value={value}
-              changePercent={2.8}
-            />
-          ))}
-        </div>
+        {query.isPending ? (
+          <MetricCardsSkeleton count={6} columns={3} />
+        ) : query.isError ? (
+          <SectionError onRetry={() => void query.refetch()} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {metrics.map(([key, label]) => {
+              const metric = query.data[key]
+              return (
+                <MetricCard
+                  key={key}
+                  label={label}
+                  value={formatNumber(metric.value)}
+                  changePercent={metric.changePercent}
+                />
+              )
+            })}
+          </div>
+        )}
       </DashboardSectionContent>
     </DashboardSection>
   )

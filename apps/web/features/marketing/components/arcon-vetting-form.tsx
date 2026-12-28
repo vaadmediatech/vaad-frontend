@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { UploadFile } from "@vaad/hooks/use-multiple-file-upload"
+import { useMultipleFileUpload } from "@vaad/hooks/use-multiple-file-upload"
 import { Button } from "@vaad/ui/components/button"
 import {
   type DateRange,
@@ -17,7 +18,7 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { MultiFileUpload } from "@vaad/ui/components/multi-file-upload"
 import { toast } from "@vaad/ui/components/notify"
 import { StartDatePicker } from "@vaad/ui/components/start-date-picker"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import {
@@ -25,9 +26,11 @@ import {
   arconApplicantTypes,
   arconRenewalOptions,
 } from "../constants/arcon-vetting"
+import { useSubmitArconVetting } from "../hooks/mutations/use-submit-arcon-vetting"
 import {
   type ArconVettingFormValues,
   arconVettingSchema,
+  type ArconVettingSubmission,
   emptyArconVettingForm,
 } from "../schemas/arcon-vetting"
 
@@ -43,9 +46,7 @@ const renewalOptions = arconRenewalOptions.map((value) => ({
   label: value,
   value,
 }))
-const noUploadAction = () => undefined
 
-/** ARCON request form UI; submission and document upload APIs are not connected yet. */
 export function ArconVettingForm() {
   const form = useForm<ArconVettingFormValues>({
     resolver: zodResolver(arconVettingSchema),
@@ -55,30 +56,60 @@ export function ArconVettingForm() {
     control: form.control,
     name: "campaignDurationEndDate",
   })
+  const submit = useSubmitArconVetting()
   const [authorizationFiles, setAuthorizationFiles] = useState<UploadFile[]>([])
   const [artworkFiles, setArtworkFiles] = useState<UploadFile[]>([])
   const [documentErrors, setDocumentErrors] = useState<{
     authorization?: string
     artwork?: string
   }>({})
+  const [resetKey, setResetKey] = useState(0)
 
-  function handleValidSubmit() {
+  const handleAuthorizationFilesChange = useCallback((files: UploadFile[]) => {
+    setAuthorizationFiles(files)
+    if (files.some((file) => file.status === "complete" && file.url))
+      setDocumentErrors((current) => ({ ...current, authorization: undefined }))
+  }, [])
+  const handleArtworkFilesChange = useCallback((files: UploadFile[]) => {
+    setArtworkFiles(files)
+    if (files.some((file) => file.status === "complete" && file.url))
+      setDocumentErrors((current) => ({ ...current, artwork: undefined }))
+  }, [])
+
+  function handleValidSubmit(values: ArconVettingFormValues) {
     const errors = {
-      authorization:
-        authorizationFiles.length === 0
-          ? "Upload the advertiser's authorization letter."
-          : undefined,
-      artwork:
-        artworkFiles.length === 0
-          ? "Upload the advertising artwork or creative material."
-          : undefined,
+      authorization: !authorizationFiles.some(
+        (file) => file.status === "complete" && file.url
+      )
+        ? "Upload the advertiser's authorization letter."
+        : undefined,
+      artwork: !artworkFiles.some(
+        (file) => file.status === "complete" && file.url
+      )
+        ? "Upload the advertising artwork or creative material."
+        : undefined,
     }
     setDocumentErrors(errors)
     if (errors.authorization || errors.artwork) {
       toast.warning("Upload both required documents to continue.")
       return
     }
-    toast.info("ARCON request submission will be available soon.")
+    const authorizationLetterUrl = authorizationFiles.find(
+      (file) => file.status === "complete" && file.url
+    )?.url
+    const creativeMaterialUrl = artworkFiles.find(
+      (file) => file.status === "complete" && file.url
+    )?.url
+    if (!authorizationLetterUrl || !creativeMaterialUrl) return
+
+    submit.mutate(
+      {
+        ...values,
+        authorizationLetterUrl,
+        creativeMaterialUrl,
+      } satisfies ArconVettingSubmission,
+      { onSuccess: resetForm }
+    )
   }
 
   function resetForm() {
@@ -86,6 +117,7 @@ export function ArconVettingForm() {
     setAuthorizationFiles([])
     setArtworkFiles([])
     setDocumentErrors({})
+    setResetKey((key) => key + 1)
   }
 
   return (
@@ -259,30 +291,18 @@ export function ArconVettingForm() {
 
         <FormSection title="Document Upload">
           <LocalDocumentUpload
+            key={`authorization-${resetKey}`}
             label="Upload Advertiser's authorization letter"
             files={authorizationFiles}
             error={documentErrors.authorization}
-            onFilesChange={(files) => {
-              setAuthorizationFiles(files)
-              if (files.length)
-                setDocumentErrors((current) => ({
-                  ...current,
-                  authorization: undefined,
-                }))
-            }}
+            onFilesChange={handleAuthorizationFilesChange}
           />
           <LocalDocumentUpload
+            key={`artwork-${resetKey}`}
             label="Upload Advertising artwork or creative material"
             files={artworkFiles}
             error={documentErrors.artwork}
-            onFilesChange={(files) => {
-              setArtworkFiles(files)
-              if (files.length)
-                setDocumentErrors((current) => ({
-                  ...current,
-                  artwork: undefined,
-                }))
-            }}
+            onFilesChange={handleArtworkFilesChange}
           />
         </FormSection>
 
@@ -290,7 +310,7 @@ export function ArconVettingForm() {
           <Button type="button" variant="outline" onClick={resetForm}>
             Cancel
           </Button>
-          <LoadingButton type="submit" pending={false}>
+          <LoadingButton type="submit" pending={submit.isPending}>
             Submit
           </LoadingButton>
         </div>
@@ -327,25 +347,22 @@ function LocalDocumentUpload({
   error?: string
   onFilesChange: (files: UploadFile[]) => void
 }) {
+  const upload = useMultipleFileUpload()
+
+  useEffect(() => {
+    onFilesChange(upload.files)
+  }, [upload.files, onFilesChange])
+
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">{label}</p>
       <MultiFileUpload
         files={files}
         completedFileLabel="Selected"
-        onFilesAdded={(incoming) =>
-          onFilesChange(
-            incoming.slice(0, 1).map((source) => ({
-              id: crypto.randomUUID(),
-              source,
-              status: "complete" as const,
-              progress: 100,
-            }))
-          )
-        }
-        onRetry={noUploadAction}
-        onCancel={noUploadAction}
-        onRemove={(id) => onFilesChange(files.filter((file) => file.id !== id))}
+        onFilesAdded={(incoming) => upload.addFiles(incoming.slice(0, 1))}
+        onRetry={upload.retry}
+        onCancel={upload.cancel}
+        onRemove={upload.remove}
         options={{
           accept: {
             "application/pdf": [".pdf"],
