@@ -49,16 +49,23 @@ export function MetricCard({ label, value, changePercent }: MetricCardProps) {
   )
 }
 
-export function MetricCardsSkeleton({ count = 4 }: { count?: number }) {
+export function MetricCardsSkeleton({
+  count = 4,
+  columns,
+}: {
+  count?: number
+  columns?: 2 | 3 | 4
+}) {
+  const columnCount = columns ?? (count === 2 ? 2 : count === 3 ? 3 : 4)
   return (
     <div
       role="status"
       aria-label="Loading metrics"
       className={cn(
         "grid gap-4",
-        count === 2 && "sm:grid-cols-2",
-        count === 3 && "sm:grid-cols-3",
-        count !== 2 && count !== 3 && "sm:grid-cols-2 xl:grid-cols-4"
+        columnCount === 2 && "sm:grid-cols-2",
+        columnCount === 3 && "sm:grid-cols-2 xl:grid-cols-3",
+        columnCount === 4 && "sm:grid-cols-2 xl:grid-cols-4"
       )}
     >
       {Array.from({ length: count }, (_, index) => (
