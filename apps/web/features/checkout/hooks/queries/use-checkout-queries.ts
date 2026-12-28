@@ -46,7 +46,7 @@ export function usePaymentVerification(userId: string, reference?: string) {
   return useQuery({
     queryKey: checkoutKeys.verification(userId, reference),
     queryFn: () => verifyPayment(reference!),
-    enabled: !!reference,
+    enabled: Boolean(userId && reference),
 
     refetchInterval: (query) =>
       query.state.data?.status === "PENDING" && query.state.dataUpdateCount < 4

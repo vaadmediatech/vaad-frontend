@@ -13,10 +13,19 @@ export const metadata: Metadata = createPageMetadata({
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{
+    reference?: string | string[]
+    trxref?: string | string[]
+  }>
 }) {
-  const { id } = await params
+  const [{ id }, query] = await Promise.all([params, searchParams])
   if (!orderIdSchema.safeParse(id).success) notFound()
-  return <SavedBookingScreen id={id} />
+  const candidateReference = query.reference ?? query.trxref
+  const paymentReference =
+    typeof candidateReference === "string" ? candidateReference : undefined
+
+  return <SavedBookingScreen id={id} paymentReference={paymentReference} />
 }

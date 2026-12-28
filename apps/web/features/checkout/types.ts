@@ -4,3 +4,9 @@ import type { Order } from "./schemas/checkout"
 export type SavedOrdersResponse = {
   orders: Order[]
 }
+
+/** Optional Paystack return destinations for the page that starts payment. */
+export type PaymentReturnUrls = {
+  redirectUrl?: string
+  cancelUrl?: string
+}

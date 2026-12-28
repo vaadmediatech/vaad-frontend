@@ -1,4 +1,8 @@
-import { ApiError, createApiClient } from "@vaad/api-client"
+import {
+  ApiError,
+  type ApiErrorReporter,
+  createApiClient,
+} from "@vaad/api-client"
 import { toast } from "@vaad/ui/components/notify"
 
 import type { SessionAccess } from "../types"
@@ -9,7 +13,8 @@ import type { SessionAccess } from "../types"
  */
 export function createAuthenticatedApiClient(
   baseURL: string,
-  access: SessionAccess
+  access: SessionAccess,
+  options: { onError?: ApiErrorReporter } = {}
 ) {
   let renewal: ReturnType<SessionAccess["getSession"]> | undefined
 
@@ -35,13 +40,15 @@ export function createAuthenticatedApiClient(
   return createApiClient(
     {
       baseURL,
-      onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "The request could not be completed."
-        )
-      },
+      onError:
+        options.onError ??
+        ((error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "The request could not be completed."
+          )
+        }),
     },
     {
       async getAccessToken() {

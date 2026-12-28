@@ -12,12 +12,18 @@ export const metadata: Metadata = createPageMetadata({
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ reference?: string | string[] }>
+  searchParams: Promise<{
+    reference?: string | string[]
+    trxref?: string | string[]
+  }>
 }) {
-  const { reference } = await searchParams
+  const { reference, trxref } = await searchParams
+  const paymentReference = reference ?? trxref
   return (
     <PaymentScreen
-      reference={typeof reference === "string" ? reference : undefined}
+      reference={
+        typeof paymentReference === "string" ? paymentReference : undefined
+      }
     />
   )
 }

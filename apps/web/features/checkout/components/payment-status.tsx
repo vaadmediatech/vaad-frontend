@@ -3,6 +3,7 @@
 import { Button } from "@vaad/ui/components/button"
 import { Loading } from "@vaad/ui/components/loading"
 import { LoadingButton } from "@vaad/ui/components/loading-button"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
@@ -33,16 +34,40 @@ export function PaymentStatus({
   }, [verification.data, pendingOrder, clear, userId])
 
   useEffect(() => {
-    if (verification.data?.status === "PAID")
-      router.replace(`/checkout/orders/${verification.data.orderId}`)
-  }, [verification.data, router])
+    if (verification.data?.status === "PAID" && reference) {
+      const orderUrl = `/checkout/orders/${verification.data.orderId}?reference=${encodeURIComponent(reference)}`
+      router.replace(orderUrl as Route)
+    }
+  }, [reference, verification.data, router])
 
   if (!reference)
     return (
-      <p role="alert">
-        The payment reference is missing. Check your bookings before trying
-        again.
-      </p>
+      <>
+        <CheckoutHero
+          title="Payment status"
+          description="There’s no payment update to show here."
+        />
+        <CheckoutLayout title="Check your booking">
+          <div className="mx-auto max-w-xl space-y-5 py-12 text-center">
+            <p className="text-muted-foreground">
+              If you just completed a payment, it may take a moment to update.
+              Check your bookings or transactions for the latest status before
+              trying again.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button render={<Link href="/dashboard/bookings" />}>
+                View bookings
+              </Button>
+              <Button
+                variant="outline-primary"
+                render={<Link href="/dashboard/transactions" />}
+              >
+                View transactions
+              </Button>
+            </div>
+          </div>
+        </CheckoutLayout>
+      </>
     )
   if (verification.isPending)
     return (

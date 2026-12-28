@@ -15,10 +15,22 @@ import { CheckoutGuard } from "./checkout-guard"
 import { OrderConfirmation } from "./order-confirmation"
 import { PaymentStatus } from "./payment-status"
 
-export function SavedBookingScreen({ id }: { id: string }) {
+export function SavedBookingScreen({
+  id,
+  paymentReference,
+}: {
+  id: string
+  paymentReference?: string
+}) {
   return (
     <CheckoutGuard loadingFallback={<BookingDetailsLoading />}>
-      {(userId) => <OrderConfirmation id={id} userId={userId} />}
+      {(userId) => (
+        <OrderConfirmation
+          id={id}
+          paymentReference={paymentReference}
+          userId={userId}
+        />
+      )}
     </CheckoutGuard>
   )
 }
