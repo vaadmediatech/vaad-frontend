@@ -9,10 +9,11 @@ import {
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
 
 export function DashboardNotifications() {
-  const { items, markRead, markAllRead } = useNotifications()
+  const { items, unreadCount, markRead, markAllRead } = useNotifications()
   return (
     <NotificationPopover
       items={items}
+      unreadCount={unreadCount}
       onMarkRead={markRead}
       onMarkAllRead={markAllRead}
       viewAllHref={dashboardRoutes.notifications}
@@ -21,10 +22,11 @@ export function DashboardNotifications() {
 }
 
 export function DashboardNotificationsPage() {
-  const { items, markRead, markAllRead } = useNotifications()
+  const { items, unreadCount, markRead, markAllRead } = useNotifications()
   return (
     <NotificationPage
       items={items}
+      unreadCount={unreadCount}
       onMarkRead={markRead}
       onMarkAllRead={markAllRead}
     />

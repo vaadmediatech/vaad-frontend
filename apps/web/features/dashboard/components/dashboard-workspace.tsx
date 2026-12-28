@@ -1,6 +1,6 @@
 "use client"
 
-import { SessionGate } from "@vaad/auth/client"
+import { SessionGate, useSession } from "@vaad/auth/client"
 import {
   DashboardContent,
   DashboardHeader,
@@ -8,22 +8,20 @@ import {
   DashboardShell,
   DashboardSidebar,
 } from "@vaad/ui/components/dashboard"
-import {
-  type NotificationData,
-  NotificationProvider,
-} from "@vaad/ui/components/notification"
-import type { ReactNode } from "react"
+import { NotificationProvider } from "@vaad/ui/components/notification"
+import { type ReactNode, useMemo } from "react"
 
 import {
   dashboardNavigation,
   dashboardRoutes,
 } from "@/constants/dashboard-navigation"
+import { useCustomerNotificationActions } from "@/features/notifications/hooks/mutations/use-customer-notification-actions"
+import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
+import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
 
 import { DashboardCommandPalette } from "./dashboard-command-palette"
 import { DashboardNotifications } from "./dashboard-notifications"
 import { AuthenticatedUserMenu } from "./user-menu"
-
-const initialNotifications: NotificationData[] = []
 
 export function DashboardWorkspace({
   children,
@@ -32,13 +30,31 @@ export function DashboardWorkspace({
   children: ReactNode
   defaultOpen: boolean
 }) {
+  const { status } = useSession()
+  const notifications = useCustomerNotifications(status === "authenticated")
+  const notificationActions = useCustomerNotificationActions()
+  const notificationItems = useMemo(
+    () =>
+      notifications.list.data?.foundItems.map(mapCustomerNotification) ?? [],
+    [notifications.list.data?.foundItems]
+  )
+  const unreadCount =
+    notifications.unreadCount.data?.unreadCount ??
+    notifications.list.data?.unreadCount ??
+    0
+
   return (
     <SessionGate
       audience="users"
       loginHref="/auth/login"
       renewHref="/auth/renew"
     >
-      <NotificationProvider initialItems={initialNotifications}>
+      <NotificationProvider
+        items={notificationItems}
+        unreadCount={unreadCount}
+        onMarkRead={notificationActions.markRead}
+        onMarkAllRead={notificationActions.markAllRead}
+      >
         <DashboardShell
           defaultOpen={defaultOpen}
           sidebar={
