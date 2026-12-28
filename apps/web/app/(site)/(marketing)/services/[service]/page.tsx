@@ -1,5 +1,5 @@
 import { createPageMetadata } from "@vaad/seo"
-import type { Metadata } from "next"
+import type { Metadata, Route } from "next"
 import { notFound } from "next/navigation"
 
 import { ArconVettingPage } from "@/features/marketing/components/arcon-vetting-page"
@@ -27,14 +27,14 @@ export async function generateMetadata({
     return createPageMetadata({
       title: arconVettingService.title,
       description: arconVettingService.description,
-      path: "/services/arcon-vetting",
+      path: "/services/arcon-vetting" as Route,
     })
   if (!isMarketingService(service)) return { title: "Service not found" }
   const details = marketingServices[service]
   return createPageMetadata({
     title: `${details.title} Advertising`,
     description: details.description,
-    path: `/services/${service}`,
+    path: `/services/${service}` as Route,
   })
 }
 
