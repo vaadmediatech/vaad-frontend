@@ -1,11 +1,12 @@
 import { createPageMetadata } from "@vaad/seo"
 import { Button } from "@vaad/ui/components/button"
+import { Metadata } from "next"
 import Link from "next/link"
 
 import { MarketingPage } from "@/features/marketing/components/marketing-page"
 import { marketingServices } from "@/features/marketing/data/services"
 
-export const metadata = createPageMetadata({
+export const metadata: Metadata = createPageMetadata({
   title: "Advertising Services",
   description:
     "Explore print, television, radio, and digital marketing services from VAAD+.",

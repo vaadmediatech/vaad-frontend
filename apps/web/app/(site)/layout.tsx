@@ -4,18 +4,11 @@ import { poppins } from "@vaad/providers/fonts"
 import { createSiteMetadata } from "@vaad/seo"
 import { cn } from "@vaad/ui/lib/utils"
 
-import { env } from "@/env"
+import { siteConfig } from "@/constants/site-config"
 
 import { Providers } from "./providers"
 
-export const metadata = createSiteMetadata({
-  name: "VAAD+",
-  title: "VAAD+ | Outdoor Advertising",
-  titleTemplate: "%s | VAAD+",
-  description:
-    "Discover billboard advertising and media services to put your brand in front of more people.",
-  siteUrl: env.NEXT_PUBLIC_SITE_URL,
-})
+export const metadata = createSiteMetadata(siteConfig)
 
 export default function RootLayout({
   children,

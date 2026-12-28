@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Route } from "next"
 
 export type SiteMetadataConfig = {
   name: string
@@ -13,7 +13,7 @@ export type SiteMetadataConfig = {
 export type PageMetadataConfig = {
   title: string
   description: string
-  path?: string
+  path?: Route
   noIndex?: boolean
 }
 
@@ -35,6 +35,7 @@ export function createSiteMetadata(config: SiteMetadataConfig): Metadata {
       siteName: config.name,
       title: config.title,
       description: config.description,
+      url: metadataBase,
       ...(config.image ? { images: [{ url: config.image }] } : {}),
     },
     twitter: {
@@ -42,6 +43,9 @@ export function createSiteMetadata(config: SiteMetadataConfig): Metadata {
       title: config.title,
       description: config.description,
       ...(config.image ? { images: [config.image] } : {}),
+    },
+    other: {
+      "twitter:url": config.siteUrl,
     },
   }
 }
@@ -53,16 +57,5 @@ export function createPageMetadata(config: PageMetadataConfig): Metadata {
     description: config.description,
     ...(config.path ? { alternates: { canonical: config.path } } : {}),
     ...(config.noIndex ? { robots: { index: false, follow: false } } : {}),
-    openGraph: {
-      type: "website",
-      title: config.title,
-      description: config.description,
-      ...(config.path ? { url: config.path } : {}),
-    },
-    twitter: {
-      card: "summary",
-      title: config.title,
-      description: config.description,
-    },
   }
 }
