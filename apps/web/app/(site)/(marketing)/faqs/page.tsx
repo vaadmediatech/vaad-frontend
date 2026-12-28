@@ -22,7 +22,7 @@ export default async function Page() {
         title="Frequently Asked Questions"
         description="Get answers to our most common questions."
       />
-      <main className="mx-auto max-w-[1600px] space-y-4 px-6 py-12 md:px-12 lg:px-20">
+      <main className="mx-auto max-w-[1600px] space-y-4 px-4 py-12 md:px-12 lg:px-20">
         {faqs.length ? (
           <FaqAccordion
             items={faqs.map((faq) => ({
@@ -39,7 +39,7 @@ export default async function Page() {
         <div className="pt-8">
           <OfficeLocationMap />
         </div>
-        <p className="pt-6 text-muted-foreground">
+        <p className="text-muted-foreground">
           Still need help?{" "}
           <Link href="/contact" className="text-primary underline">
             Contact us

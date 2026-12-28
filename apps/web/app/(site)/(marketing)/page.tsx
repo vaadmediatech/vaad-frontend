@@ -1,7 +1,7 @@
 import { createPageMetadata } from "@vaad/seo"
 
 import { HeroBackground } from "@/components/hero-background"
-import { images } from "@/constants/images"
+import { videos } from "@/constants/videos"
 import { BillboardSearch } from "@/features/billboards/components/billboard-search"
 import { BillboardSections } from "@/features/home/components/billboard-sections"
 import { ClientSection } from "@/features/home/components/client-section"
@@ -19,7 +19,7 @@ export const metadata = createPageMetadata({
 export default function HomePage() {
   return (
     <>
-      <HeroBackground priority image={images.hero}>
+      <HeroBackground priority video={videos.hero}>
         <HeroBackground.Container className="flex min-h-[340px] flex-col justify-center md:min-h-[calc(80svh-9rem)] md:pb-20">
           <HeroBackground.Title>
             Find It, Book It,

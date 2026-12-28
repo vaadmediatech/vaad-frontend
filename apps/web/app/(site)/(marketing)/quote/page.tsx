@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@vaad/seo"
 
-import { MarketingPage } from "@/features/marketing/components/marketing-page"
+import { ServiceRequestPage } from "@/features/marketing/components/service-request-page"
 
 export const metadata = createPageMetadata({
   title: "Get a Quick Advertising Quote",
@@ -11,7 +11,7 @@ export const metadata = createPageMetadata({
 
 export default function Page() {
   return (
-    <MarketingPage
+    <ServiceRequestPage
       title="Get a Quick Quote"
       description="Request a quote for your outdoor advertising or print campaign."
     />

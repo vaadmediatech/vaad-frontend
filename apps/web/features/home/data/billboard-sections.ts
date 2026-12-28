@@ -31,10 +31,18 @@ export const billboardSections = [
     description:
       "Engage a premium, high-value audience in a space designed for attention and dwell time.",
   },
-]
+] as const satisfies readonly {
+  mediaType: HomepageMediaType
+  title: string
+  description: string
+}[]
 
 export const homepageExploreMediaTypes = [
+  "Static Billboard",
+  "LED Billboard",
   "Transit Advertising",
+  "Lamppost Advertising",
+  "Airport Advertising",
   "Bus Shelter",
   "Retail Store Advertising",
 ] as const satisfies readonly HomepageMediaType[]

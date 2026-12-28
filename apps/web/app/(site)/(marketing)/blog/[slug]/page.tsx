@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
         title="Blog"
         description="Stay ahead with our latest thinking. Stay informed on everything shaping outdoor advertising."
       />
-      <main className="mx-auto max-w-[1600px] space-y-5 px-6 py-12 md:px-12 lg:px-20">
+      <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-12 md:px-12 lg:px-20">
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold md:text-4xl">{card.title}</h1>
           <BlogMeta post={card} />
@@ -103,7 +103,7 @@ export default async function Page({ params }: Props) {
             <PortableContent value={post.body} />
             <BlogShare slug={card.slug} title={card.title} />
           </article>
-          <aside className="space-y-6">
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <form action="/blog" method="get">
               <label className="sr-only" htmlFor="blog-search">
                 Search blog

@@ -40,11 +40,14 @@ const durationOptions = asOptions(campaignDurations)
 export function ServiceQuoteForm({
   defaultMediaType,
 }: {
-  defaultMediaType: ServiceQuote["mediaType"]
+  defaultMediaType?: ServiceQuote["mediaType"]
 }) {
   const form = useForm<ServiceQuote>({
     resolver: zodResolver(serviceQuoteSchema),
-    defaultValues: { ...emptyServiceQuote, mediaType: defaultMediaType },
+    defaultValues: {
+      ...emptyServiceQuote,
+      mediaType: defaultMediaType ?? emptyServiceQuote.mediaType,
+    },
   })
   const submit = useSubmitServiceQuote()
   const { register, control, handleSubmit, formState } = form
@@ -58,7 +61,10 @@ export function ServiceQuoteForm({
       onSubmit={handleSubmit((values) =>
         submit.mutate(values, {
           onSuccess: () =>
-            form.reset({ ...emptyServiceQuote, mediaType: defaultMediaType }),
+            form.reset({
+              ...emptyServiceQuote,
+              mediaType: defaultMediaType ?? emptyServiceQuote.mediaType,
+            }),
         })
       )}
       className="rounded-3xl border border-border/70 bg-surface-600/10 p-3 sm:p-5 md:p-8"

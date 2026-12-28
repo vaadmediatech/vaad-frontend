@@ -8,8 +8,8 @@ import { ServiceQuoteForm } from "./service-quote-form"
 export type ServiceRequestPageProps = {
   title: string
   description: string
-  mediaType: ServiceQuote["mediaType"]
-  heroImage: StaticImageData
+  mediaType?: ServiceQuote["mediaType"]
+  heroImage?: StaticImageData
 }
 
 export function ServiceRequestPage({
@@ -21,7 +21,7 @@ export function ServiceRequestPage({
   return (
     <main>
       <ContentHero title={title} description={description} image={heroImage} />
-      <section className="mx-auto max-w-[1600px] px-6 py-8 md:px-12 md:py-12 lg:px-20">
+      <section className="mx-auto max-w-[1600px] px-4 py-8 md:px-12 md:py-12 lg:px-20">
         <div className="mx-auto max-w-5xl">
           <ServiceQuoteForm defaultMediaType={mediaType} />
         </div>

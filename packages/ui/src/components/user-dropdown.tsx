@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 
@@ -41,7 +42,7 @@ export function UserDropdown({
         aria-label={`Open user menu for ${name}`}
         render={
           <Button
-            className={compactTrigger ? "px-0 sm:px-2.5" : undefined}
+            className={cn("!gag-0", compactTrigger ? "px-0" : undefined)}
             variant="ghost"
           />
         }

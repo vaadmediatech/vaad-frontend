@@ -39,6 +39,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   const { status } = useSession()
   const scrolled = useScrollThreshold(12)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [navigationValue, setNavigationValue] = useState<string | null>(null)
 
   const overlayHeader = appearance === "transparent"
   const transparent = overlayHeader && !scrolled && !mobileOpen
@@ -46,7 +47,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 h-20 transition-colors duration-200 motion-reduce:transition-none",
+        "sticky top-0 z-40 h-20",
         overlayHeader && "-mb-20",
         transparent
           ? "bg-transparent text-white"
@@ -55,21 +56,36 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
             : "bg-background text-foreground"
       )}
     >
-      <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1fr_auto] items-center gap-4 px-4 md:px-12 lg:px-20 xl:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-4 md:px-12 lg:px-20">
         <Logo
           href="/"
           variant={transparent ? "white" : "dark"}
-          className="h-8"
+          className="h-8 w-fit"
           priority
         />
         <div className="hidden xl:flex">
-          <NavigationMenu>
+          <NavigationMenu
+            value={navigationValue}
+            onValueChange={setNavigationValue}
+          >
             <NavigationMenuList>
               <NavigationMenuItem>
-                <DesktopNavItem
-                  item={siteNavigation.outdoor}
-                  inverse={transparent}
-                />
+                <NavigationMenuTrigger
+                  appearance={transparent ? "inverse" : "default"}
+                >
+                  Advertising
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <div className="grid w-52 gap-1">
+                    {siteNavigation.advertising.map((item) => (
+                      <DesktopNavItem
+                        key={item.href}
+                        item={item}
+                        onNavigate={() => setNavigationValue(null)}
+                      />
+                    ))}
+                  </div>
+                </NavigationMenuContent>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuTrigger
@@ -80,7 +96,11 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
                 <NavigationMenuContent>
                   <div className="grid w-52 gap-1">
                     {siteNavigation.services.map((item) => (
-                      <DesktopNavItem key={item.href} item={item} />
+                      <DesktopNavItem
+                        key={item.href}
+                        item={item}
+                        onNavigate={() => setNavigationValue(null)}
+                      />
                     ))}
                   </div>
                 </NavigationMenuContent>
@@ -93,7 +113,7 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
             </NavigationMenuList>
           </NavigationMenu>
         </div>
-        <div className="flex items-center justify-end gap-0 sm:gap-2">
+        <div className="flex items-center justify-end gap-2">
           {status === "authenticated" ? (
             <AuthenticatedUserMenu
               loginHref={
@@ -139,10 +159,24 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
               </SheetHeader>
               <nav aria-label="Mobile navigation" className="space-y-1 px-4">
-                <MobileLink
-                  item={siteNavigation.outdoor}
-                  onNavigate={() => setMobileOpen(false)}
-                />
+                <details className="rounded-lg">
+                  <summary className="group flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-3 font-medium [&::-webkit-details-marker]:hidden">
+                    Advertising
+                    <icons.ChevronDown
+                      aria-hidden="true"
+                      className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                    />
+                  </summary>
+                  <div className="ml-3 border-l border-border pl-2">
+                    {siteNavigation.advertising.map((item) => (
+                      <MobileLink
+                        key={item.href}
+                        item={item}
+                        onNavigate={() => setMobileOpen(false)}
+                      />
+                    ))}
+                  </div>
+                </details>
                 <details className="rounded-lg">
                   <summary className="group flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-3 font-medium [&::-webkit-details-marker]:hidden">
                     Services
@@ -209,14 +243,16 @@ export function SiteHeader({ appearance = "solid" }: SiteHeaderProps) {
 function DesktopNavItem({
   item,
   inverse = false,
+  onNavigate,
 }: {
   item: SiteNavigationItem
   inverse?: boolean
+  onNavigate?: () => void
 }) {
   return (
     <NavigationMenuLink
       appearance={inverse ? "inverse" : "default"}
-      render={<Link href={item.href} />}
+      render={<Link href={item.href} onClick={onNavigate} />}
     >
       {item.label}
     </NavigationMenuLink>

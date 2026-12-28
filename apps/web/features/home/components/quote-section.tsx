@@ -7,7 +7,7 @@ import { images } from "@/constants/images"
 export function QuoteSection() {
   return (
     <section className="bg-surface-100">
-      <div className="mx-auto max-w-[1600px] px-6 py-12 md:px-12 md:py-24 lg:px-20">
+      <div className="mx-auto max-w-[1600px] px-4 py-12 md:px-12 md:py-24 lg:px-20">
         <div className="md:rounded-5xl relative isolate overflow-hidden rounded-4xl bg-primary">
           <Image
             src={images.quotePattern}

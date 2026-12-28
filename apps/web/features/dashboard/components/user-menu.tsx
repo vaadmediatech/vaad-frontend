@@ -31,9 +31,11 @@ const defaultLinks: readonly UserMenuLink[] = [
 export function AuthenticatedUserMenu({
   loginHref = "/auth/login",
   links = defaultLinks,
+  showLogoutProgress = false,
 }: {
   loginHref?: Route
   links?: readonly UserMenuLink[]
+  showLogoutProgress?: boolean
 }) {
   const { data: session } = useSession()
   const { logout, isPending } = useLogout({ loginHref })
@@ -44,7 +46,7 @@ export function AuthenticatedUserMenu({
 
   return (
     <>
-      <LogoutProgress active={isPending} />
+      {showLogoutProgress && <LogoutProgress active={isPending} />}
       <UserDropdown
         name={user.name || "Account"}
         email={user.email}

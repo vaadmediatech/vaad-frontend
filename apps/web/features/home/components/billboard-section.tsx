@@ -26,7 +26,7 @@ export function BillboardSection({
   children,
 }: BillboardSectionProps) {
   return (
-    <section className="mx-auto max-w-[1600px] px-6 py-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20">
+    <section className="mx-auto max-w-[1600px] px-4 py-8 md:px-12 md:py-10 lg:px-20 lg:py-16 xl:py-20">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold md:text-3xl">{title}</h2>

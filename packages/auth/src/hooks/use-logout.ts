@@ -19,8 +19,6 @@ export function useLogout({ loginHref }: { loginHref: Route }) {
     inFlight.current = true
     setPending(true)
     try {
-      // Allow the progress screen to paint before Auth.js invalidates the session.
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 1000))
       await logoutSession(
         queryClient,
         () => signOut({ redirect: false, redirectTo: loginHref }),

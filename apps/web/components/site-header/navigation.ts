@@ -1,31 +1,36 @@
 import type { Route } from "next"
 
-import type { MarketingService } from "@/features/marketing/data/services"
+import { publicRoutes } from "@/constants/routes"
 
 export type SiteNavigationItem = {
   label: string
-  href:
-    Route | Route<`/services/${MarketingService}`> | "/services/arcon-vetting"
+  href: Route
 }
 
 export const siteNavigation: {
-  outdoor: SiteNavigationItem
+  advertising: SiteNavigationItem[]
   primary: SiteNavigationItem[]
   services: SiteNavigationItem[]
 } = {
-  outdoor: { label: "Outdoor Advertising", href: "/#billboards" },
+  advertising: [
+    { label: "Outdoor Advertising", href: publicRoutes.outdoorAdvertising },
+    { label: "Transit Advertising", href: publicRoutes.transitAdvertising },
+  ],
   primary: [
-    { label: "About", href: "/about" },
-    { label: "FAQs", href: "/faqs" },
-    { label: "Partner", href: "/partner" },
-    { label: "Contact", href: "/contact" },
-    { label: "Blog", href: "/blog" },
+    { label: "About", href: publicRoutes.about },
+    { label: "FAQs", href: publicRoutes.faqs },
+    { label: "Explore", href: publicRoutes.explore },
+    { label: "Contact", href: publicRoutes.contact },
+    { label: "Blog", href: publicRoutes.blog },
   ],
   services: [
-    { label: "Television", href: "/services/television" },
-    { label: "Radio", href: "/services/radio" },
-    { label: "Print", href: "/services/print" },
-    { label: "Digital marketing", href: "/services/digital-marketing" },
-    { label: "ARCON Vetting", href: "/services/arcon-vetting" },
+    { label: "Television", href: publicRoutes.service("television") },
+    { label: "Radio", href: publicRoutes.service("radio") },
+    { label: "Print", href: publicRoutes.service("print") },
+    {
+      label: "Digital marketing",
+      href: publicRoutes.service("digital-marketing"),
+    },
+    { label: "ARCON Vetting", href: publicRoutes.arconVetting },
   ],
 }

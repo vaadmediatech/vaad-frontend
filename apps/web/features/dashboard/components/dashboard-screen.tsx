@@ -9,7 +9,7 @@ import { dashboardRoutes } from "@/constants/dashboard-navigation"
 
 export function DashboardHome() {
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-12">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-12">
       <h1 className="text-3xl font-semibold">Dashboard</h1>
       <div className="flex flex-wrap gap-3">
         <Button
@@ -45,7 +45,7 @@ export function AccountScreen() {
   const { data: session, status } = useSession()
   if (status === "loading") return <Loading label="Loading account…" />
   return (
-    <main className="mx-auto max-w-5xl space-y-4 px-6 py-12">
+    <main className="mx-auto max-w-5xl space-y-4 px-4 py-12">
       <h1 className="text-3xl font-semibold">My account</h1>
       <p>{session?.user?.name}</p>
       <p className="text-muted-foreground">{session?.user?.email}</p>
@@ -55,7 +55,7 @@ export function AccountScreen() {
 
 export function TransactionsScreen() {
   return (
-    <main className="mx-auto max-w-5xl space-y-4 px-6 py-12">
+    <main className="mx-auto max-w-5xl space-y-4 px-4 py-12">
       <h1 className="text-3xl font-semibold">Transactions</h1>
       <p className="text-muted-foreground">
         Transaction history is not available yet.

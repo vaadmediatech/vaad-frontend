@@ -48,6 +48,7 @@ export function BlogList({
   const remaining = filtering
     ? filtered
     : posts.filter((post) => !featuredIds.includes(post.id))
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -99,7 +100,7 @@ export function BlogList({
             </div>
           </>
         ) : filtering ? (
-          <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-border/60 bg-background/60 px-6 py-12 text-center">
+          <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-border/60 bg-background/60 px-4 py-12 text-center">
             <span className="mb-5 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Search aria-hidden="true" className="size-6" />
             </span>

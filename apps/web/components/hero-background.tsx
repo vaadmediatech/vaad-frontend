@@ -2,8 +2,11 @@ import { cn } from "@vaad/ui/lib/utils"
 import Image, { type StaticImageData } from "next/image"
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
 
+import { HeroVideoBackground } from "./hero-video-background"
+
 export type HeroBackgroundProps = {
-  image: StaticImageData | string
+  image?: StaticImageData | string
+  video?: string
   children: ReactNode
   className?: string
   priority?: boolean
@@ -13,9 +16,10 @@ type HeroContainerProps = ComponentPropsWithoutRef<"div">
 type HeroTitleProps = ComponentPropsWithoutRef<"h1">
 type HeroDescriptionProps = ComponentPropsWithoutRef<"p">
 
-/** Decorative image and gradient for public page heroes. */
+/** Decorative image or video and gradient for public page heroes. */
 function HeroBackgroundRoot({
   image,
+  video,
   children,
   className,
   priority = false,
@@ -23,20 +27,28 @@ function HeroBackgroundRoot({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden bg-black pt-20 text-white md:pt-40",
+        "relative isolate overflow-hidden bg-black pt-32 text-white md:pt-40",
         className
       )}
     >
-      <Image
-        src={image}
-        alt=""
-        placeholder={typeof image === "string" ? "empty" : "blur"}
-        blurDataURL={typeof image === "string" ? undefined : image.blurDataURL}
-        fill
-        priority={priority}
-        sizes="100vw"
-        className="-z-20 object-cover"
-      />
+      {video ? (
+        <HeroVideoBackground src={video} />
+      ) : image ? (
+        <Image
+          src={image}
+          alt=""
+          placeholder={typeof image === "string" ? "empty" : "blur"}
+          blurDataURL={
+            typeof image === "string"
+              ? undefined
+              : (image?.blurDataURL ?? undefined)
+          }
+          fill
+          priority={priority}
+          sizes="100vw"
+          className="-z-20 object-cover"
+        />
+      ) : null}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-linear-to-b from-black/80 to-black/60"

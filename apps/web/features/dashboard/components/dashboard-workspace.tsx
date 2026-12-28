@@ -60,7 +60,7 @@ export function DashboardWorkspace({
             actions={
               <>
                 <DashboardNotifications />
-                <AuthenticatedUserMenu />
+                <AuthenticatedUserMenu showLogoutProgress />
               </>
             }
           />

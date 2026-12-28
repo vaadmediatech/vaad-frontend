@@ -13,13 +13,14 @@ import { Button } from "@vaad/ui/components/button"
 import { Checkbox } from "@vaad/ui/components/checkbox"
 import { EmptyState } from "@vaad/ui/components/empty-state"
 import { PaginationControls } from "@vaad/ui/components/pagination-controls"
+import { ScrollArea } from "@vaad/ui/components/scroll-area"
 import { Grid2X2, List, X } from "lucide-react"
 import Image from "next/image"
 import { useState } from "react"
 
 import emptyStateImage from "@/assets/images/empty-state.png"
 import { HeroBackground } from "@/components/hero-background"
-import { images } from "@/constants/images"
+import { videos } from "@/constants/videos"
 import { BillboardSearch } from "@/features/billboards/components/billboard-search"
 import {
   BoardCard,
@@ -108,7 +109,7 @@ export function ExplorePage() {
 
   return (
     <>
-      <HeroBackground image={images.hero}>
+      <HeroBackground video={videos.hero}>
         <HeroBackground.Container className="min-h-48 justify-center md:min-h-64">
           <p className="mb-3 text-xs text-white/80">
             Home / Advertise / {params.media || "Billboards"} /{" "}
@@ -129,6 +130,7 @@ export function ExplorePage() {
             productType: params.product ?? "",
             city: params.city ?? "",
           }}
+          requireMediaType
           onSubmit={(filters) =>
             setParams({
               media: filters.mediaType || null,
@@ -155,9 +157,9 @@ export function ExplorePage() {
             >
               {filtersVisible ? "Hide filters" : "Filter by"}
             </Button>
-            <div
+            <ScrollArea
               id="explore-options"
-              className={`${filtersVisible ? "block" : "hidden"} min-h-0 lg:block lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1`}
+              className={`${filtersVisible ? "block" : "hidden"} min-h-0 lg:block lg:flex-1`}
             >
               <div className="[&>*]:gap-1.5 lg:[&>*]:gap-1">
                 <Accordion
@@ -275,7 +277,7 @@ export function ExplorePage() {
                   </AccordionItem>
                 </Accordion>
               </div>
-            </div>
+            </ScrollArea>
           </aside>
 
           <section className="min-w-0">

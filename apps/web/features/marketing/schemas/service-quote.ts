@@ -27,7 +27,7 @@ export const serviceQuoteSchema = z
     campaignDuration: z.enum(campaignDurations),
     campaignDurationOther: z.string().trim(),
     desiredConsumerAction: nonEmptyText("the desired consumer action"),
-    mediaType: z.enum(serviceMediaTypes),
+    mediaType: z.union([z.enum(serviceMediaTypes), z.literal("")]),
     campaignDetails: z.string().trim(),
     contactName: nonEmptyText("your name"),
     contactCompany: z.string().trim(),
@@ -35,6 +35,13 @@ export const serviceQuoteSchema = z
     email: z.email("Enter a valid email address.").trim(),
   })
   .superRefine((values, context) => {
+    if (!values.mediaType) {
+      context.addIssue({
+        code: "custom",
+        path: ["mediaType"],
+        message: "Select a media type.",
+      })
+    }
     if (!values.locationScope) {
       context.addIssue({
         code: "custom",
@@ -77,7 +84,7 @@ export const emptyServiceQuote: ServiceQuote = {
   campaignDuration: "1 month",
   campaignDurationOther: "",
   desiredConsumerAction: "",
-  mediaType: "Print",
+  mediaType: "",
   campaignDetails: "",
   contactName: "",
   contactCompany: "",

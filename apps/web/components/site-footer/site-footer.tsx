@@ -2,6 +2,7 @@ import { Logo } from "@vaad/ui/components/logo"
 import type { Route } from "next"
 import Link from "next/link"
 
+import { publicRoutes } from "@/constants/routes"
 import { supportContact } from "@/constants/support-contact"
 import type { MarketingService } from "@/features/marketing/data/services"
 import { NewsletterForm } from "@/features/newsletter/components/newsletter-form"
@@ -15,20 +16,25 @@ const footerGroups: { title: string; items: FooterItem[] }[] = [
   {
     title: "Company",
     items: [
-      { label: "About us", href: "/about" },
-      { label: "FAQs", href: "/faqs" },
-      { label: "Blog", href: "/blog" },
-      { label: "How it works", href: "/#how-it-works" },
+      { label: "About us", href: publicRoutes.about },
+      { label: "FAQs", href: publicRoutes.faqs },
+      { label: "Blog", href: publicRoutes.blog },
+      { label: "How it works", href: publicRoutes.howItWorks },
     ],
   },
   {
     title: "VAAD Products",
     items: [
-      { label: "Outdoor advertising", href: "/#billboards" },
-      { label: "Television", href: "/services/television" },
-      { label: "Radio", href: "/services/radio" },
-      { label: "Print", href: "/services/print" },
-      { label: "Digital Marketing", href: "/services/digital-marketing" },
+      { label: "Explore billboards", href: publicRoutes.explore },
+      { label: "Outdoor advertising", href: publicRoutes.outdoorAdvertising },
+      { label: "Transit advertising", href: publicRoutes.transitAdvertising },
+      { label: "Television", href: publicRoutes.service("television") },
+      { label: "Radio", href: publicRoutes.service("radio") },
+      { label: "Print", href: publicRoutes.service("print") },
+      {
+        label: "Digital Marketing",
+        href: publicRoutes.service("digital-marketing"),
+      },
     ],
   },
   {
@@ -36,11 +42,11 @@ const footerGroups: { title: string; items: FooterItem[] }[] = [
     items: [
       {
         label: "Advertisers Booking Policy",
-        href: "/legal/advertisers-booking-policy",
+        href: publicRoutes.advertisersBookingPolicy,
       },
-      { label: "Media Partner Policy", href: "/legal/media-partner-policy" },
-      { label: "Privacy Policy", href: "/legal/privacy-policy" },
-      { label: "Terms & Conditions", href: "/legal/terms-and-conditions" },
+      { label: "Media Partner Policy", href: publicRoutes.mediaPartnerPolicy },
+      { label: "Privacy Policy", href: publicRoutes.privacyPolicy },
+      { label: "Terms & Conditions", href: publicRoutes.termsAndConditions },
     ],
   },
 ]
