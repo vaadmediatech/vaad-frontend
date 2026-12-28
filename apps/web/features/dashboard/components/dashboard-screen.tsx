@@ -52,14 +52,3 @@ export function AccountScreen() {
     </main>
   )
 }
-
-export function TransactionsScreen() {
-  return (
-    <main className="mx-auto max-w-5xl space-y-4 px-4 py-12">
-      <h1 className="text-3xl font-semibold">Transactions</h1>
-      <p className="text-muted-foreground">
-        Transaction history is not available yet.
-      </p>
-    </main>
-  )
-}
