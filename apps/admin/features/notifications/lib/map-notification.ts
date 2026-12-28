@@ -30,9 +30,7 @@ export function mapAdminNotification(
   }
 }
 
-function getNotificationDestination(
-  item: AdminNotificationItem
-): {
+function getNotificationDestination(item: AdminNotificationItem): {
   href: NonNullable<NotificationData["action"]>["href"]
   label: string
 } | null {
