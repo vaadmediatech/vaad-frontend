@@ -23,6 +23,7 @@ const NotificationContext = createContext<NotificationContextValue | null>(null)
 type NotificationProviderProps = { children: ReactNode } & (
   | {
       items: NotificationData[]
+      unreadCount?: number
       onMarkRead: (id: string) => void
       onMarkAllRead: () => void
       initialItems?: never
@@ -30,6 +31,7 @@ type NotificationProviderProps = { children: ReactNode } & (
   | {
       initialItems: NotificationData[]
       items?: never
+      unreadCount?: never
       onMarkRead?: (id: string) => void
       onMarkAllRead?: () => void
     }
@@ -40,6 +42,10 @@ export function NotificationProvider(props: NotificationProviderProps) {
   const [localItems, setLocalItems] = useState(props.initialItems ?? [])
   const controlled = props.items !== undefined
   const items = props.items ?? localItems
+  const unreadCount =
+    controlled && props.unreadCount !== undefined
+      ? props.unreadCount
+      : items.filter((item) => item.unread).length
   const { onMarkRead, onMarkAllRead } = props
 
   const markRead = useCallback(
@@ -68,11 +74,11 @@ export function NotificationProvider(props: NotificationProviderProps) {
   const value = useMemo(
     () => ({
       items,
-      unreadCount: items.filter((item) => item.unread).length,
+      unreadCount,
       markRead,
       markAllRead,
     }),
-    [items, markRead, markAllRead]
+    [items, unreadCount, markRead, markAllRead]
   )
 
   return (

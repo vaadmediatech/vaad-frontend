@@ -5,7 +5,7 @@ import type { Route } from "next"
 import Link from "next/link"
 import { type ReactNode, useState } from "react"
 
-import { Button } from "../button"
+import { Button, buttonVariants } from "../button"
 import { DashboardPageHeader } from "../dashboard/dashboard-page-header"
 import {
   DashboardSection,
@@ -33,10 +33,12 @@ export type NotificationData = {
   unread: boolean
   category?: string
   icon?: ReactNode
+  action?: { href: Route; label: string }
 }
 
 export type NotificationViewProps<T extends NotificationData> = {
   items: T[]
+  unreadCount?: number
   onMarkRead: (id: string) => void
   onMarkAllRead: () => void
   renderAction?: (item: T, markRead: () => void) => ReactNode
@@ -48,13 +50,15 @@ function NotificationCollection<T extends NotificationData>({
   onMarkRead,
   renderAction,
   filters,
+  unreadCount: totalUnreadCount,
   compact = false,
 }: NotificationViewProps<T> & { compact?: boolean }) {
   const [tab, setTab] = useState("all")
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("all")
   const debouncedSearch = useDebouncedSearch(search)
-  const unreadCount = items.filter((item) => item.unread).length
+  const unreadCount =
+    totalUnreadCount ?? items.filter((item) => item.unread).length
   const filtered = items.filter(
     (item) =>
       (tab === "all" || item.unread) &&
@@ -83,7 +87,18 @@ function NotificationCollection<T extends NotificationData>({
               icon={item.icon}
               unread={item.unread}
               onMarkRead={() => onMarkRead(item.id)}
-              actions={renderAction?.(item, () => onMarkRead(item.id))}
+              actions={
+                renderAction?.(item, () => onMarkRead(item.id)) ??
+                (item.action ? (
+                  <Link
+                    href={item.action.href}
+                    onClick={() => onMarkRead(item.id)}
+                    className={buttonVariants({ size: "sm" })}
+                  >
+                    {item.action.label}
+                  </Link>
+                ) : undefined)
+              }
             />
           ))
         : null}
@@ -155,7 +170,8 @@ export function NotificationPopover<
   viewAllHref,
   ...props
 }: NotificationViewProps<T> & { viewAllHref: Route<R> }) {
-  const hasUnread = props.items.some((item) => item.unread)
+  const hasUnread =
+    (props.unreadCount ?? props.items.filter((item) => item.unread).length) > 0
   return (
     <NotificationTray hasUnread={hasUnread}>
       <div className="flex flex-col gap-3 px-4 py-6">

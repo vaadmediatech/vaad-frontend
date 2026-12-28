@@ -27,16 +27,16 @@ import Link from "next/link"
 import { type ReactNode, useMemo } from "react"
 
 import { adminNavigation, adminRoutes } from "@/constants/navigation"
-import { initialNotifications } from "@/constants/notification-preview"
 import { AdminCommandPalette } from "@/features/command-palette/admin-command-palette"
+import { useAdminNotificationActions } from "@/features/notifications/hooks/mutations/use-admin-notification-actions"
+import { useAdminNotifications } from "@/features/notifications/hooks/queries/use-admin-notifications"
+import { mapAdminNotification } from "@/features/notifications/lib/map-notification"
 import { PermissionProvider } from "@/features/permission/components/permission-provider"
 import { PermissionRouteBoundary } from "@/features/permission/components/permission-route-boundary"
 import { permissionSections } from "@/features/permission/constants/sections"
 import { createPermissionChecker } from "@/features/permission/lib/create-permission-checker"
 import { filterNavigationByPermission } from "@/features/permission/utils/filter-navigation"
 import { useAdminProfile } from "@/features/settings/profile/hooks/queries/use-admin-profile"
-
-import { renderNotificationAction } from "./dashboard-notifications"
 
 export function AdminDashboard({
   children,
@@ -46,6 +46,16 @@ export function AdminDashboard({
   defaultOpen: boolean
 }) {
   const { data: session, status } = useSession()
+  const notifications = useAdminNotifications(status === "authenticated")
+  const notificationActions = useAdminNotificationActions()
+  const notificationItems = useMemo(
+    () => notifications.list.data?.foundItems.map(mapAdminNotification) ?? [],
+    [notifications.list.data?.foundItems]
+  )
+  const unreadCount =
+    notifications.unreadCount.data?.unreadCount ??
+    notifications.list.data?.unreadCount ??
+    0
   const profile = useAdminProfile(status === "authenticated")
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
   const permission = useMemo(
@@ -80,7 +90,12 @@ export function AdminDashboard({
           isError={profile.isError}
           refetch={profile.refetch}
         >
-          <NotificationProvider initialItems={initialNotifications}>
+          <NotificationProvider
+            items={notificationItems}
+            unreadCount={unreadCount}
+            onMarkRead={notificationActions.markRead}
+            onMarkAllRead={notificationActions.markAllRead}
+          >
             <DashboardShell
               defaultOpen={defaultOpen}
               sidebar={
@@ -150,13 +165,13 @@ export function AdminDashboard({
 }
 
 function DashboardNotifications() {
-  const { items, markRead, markAllRead } = useNotifications()
+  const { items, unreadCount, markRead, markAllRead } = useNotifications()
   return (
     <NotificationPopover
       items={items}
+      unreadCount={unreadCount}
       onMarkRead={markRead}
       onMarkAllRead={markAllRead}
-      renderAction={renderNotificationAction}
       viewAllHref="/notifications"
     />
   )
