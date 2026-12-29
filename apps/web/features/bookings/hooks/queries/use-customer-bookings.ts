@@ -36,19 +36,19 @@ export function useCustomerBooking(id: string) {
   })
 }
 
-export function useCustomerBookingTracker(id: string) {
+export function useCustomerBookingTracker(id: string, enabled = true) {
   return useQuery({
     queryKey: customerBookingKeys.tracker(id),
     queryFn: () => getCustomerBookingTracker(id),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
   })
 }
 
-export function useCustomerCampaignReport(id: string) {
+export function useCustomerCampaignReport(id: string, enabled = true) {
   return useQuery({
     queryKey: customerBookingKeys.report(id),
     queryFn: () => getCustomerCampaignReport(id),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
   })
 }
 
@@ -62,11 +62,12 @@ export function useCustomerCancellationReasons(enabled: boolean) {
 
 export function useCustomerRenewalEstimate(
   id: string,
-  durationInMonths: number
+  durationInMonths: number,
+  enabled = true
 ) {
   return useQuery({
     queryKey: customerBookingKeys.renewalEstimate(id, durationInMonths),
     queryFn: () => getCustomerRenewalEstimate(id, durationInMonths),
-    enabled: Boolean(id) && Number.isInteger(durationInMonths),
+    enabled: Boolean(id) && enabled && Number.isInteger(durationInMonths),
   })
 }
