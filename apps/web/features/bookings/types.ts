@@ -1,5 +1,13 @@
 import type { PaginatedResponse } from "@vaad/types"
 
+import type { CustomerCancellationReason } from "./schemas/booking-actions"
+
+export type {
+  CustomerCancelBookingInput,
+  CustomerCancellationReason,
+  CustomerRenewalRequest,
+} from "./schemas/booking-actions"
+
 export type CustomerBookingStatus =
   "PENDING" | "CHECKING" | "RESERVED" | "CONFIRMED" | "CANCELLED"
 
@@ -177,18 +185,10 @@ export type CustomerCampaignReport = {
   }>
 }
 
-export type CustomerCancellationReason =
-  "CHANGED_PLANS" | "TIMELINE_CHANGED" | "LOCATION_NOT_NEEDED" | "CUSTOM"
-
 export type CustomerCancellationReasonOption = {
   value: CustomerCancellationReason
   label: string
   needsNote: boolean
-}
-
-export type CustomerCancelBookingInput = {
-  reason: CustomerCancellationReason
-  note?: string
 }
 
 export type CustomerCancelBookingResponse = CustomerBookingDetails
@@ -234,8 +234,6 @@ export type CustomerRenewalEstimate = {
   maxDurationInMonths: number
   canSubmit: boolean
 }
-
-export type CustomerRenewalRequest = { durationInMonths: number }
 
 export type CustomerRenewalRequestResult = {
   orderId: string
