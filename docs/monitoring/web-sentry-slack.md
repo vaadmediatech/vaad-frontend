@@ -32,7 +32,8 @@ affected-page button when the event URL belongs to the configured site. Page
 links omit query strings and fragments. Known framework and dependency frames,
 request bodies, breadcrumbs, user objects, and full stacks are excluded.
 
-Browser alerts call the app-local Server Action. The shared package owns
+Browser alerts post to a same-origin Route Handler, which validates the origin
+and payload before calling the shared package. The shared package owns
 formatting, sanitization, dedupe, and rate limits. Matching alerts are
 suppressed for five minutes and each warm process is capped at 30 sends per
 minute; these in-memory limits are best effort across serverless instances.
