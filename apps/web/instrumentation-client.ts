@@ -1,8 +1,5 @@
 import * as Sentry from "@sentry/nextjs"
 import { createClientErrorAlert } from "@vaad/monitoring/client"
-import { startTransition } from "react"
-
-import { sendErrorAlert } from "@/features/monitoring/services/actions/send-error-alert"
 
 const environment =
   process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? process.env.NODE_ENV
@@ -29,9 +26,12 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
     beforeSend(event) {
       const alert = createClientErrorAlert(event, environment)
       if (alert) {
-        startTransition(() => {
-          void sendErrorAlert(alert).catch(() => undefined)
-        })
+        void fetch("/api/monitoring/alerts", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(alert),
+          keepalive: true,
+        }).catch(() => undefined)
       }
       return event
     },
