@@ -28,14 +28,16 @@ import {
 } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { toast } from "@vaad/ui/components/notify"
-import {
-  StatusBadge,
-  type StatusDefinition,
-} from "@vaad/ui/components/status-badge"
+import { StatusBadge } from "@vaad/ui/components/status-badge"
+import type { Route } from "next"
 import Link from "next/link"
 import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
+import {
+  bookingStatusDefinitions,
+  paymentStatusDefinitions,
+} from "@/features/bookings/constants/status"
 import { useCancelCustomerBooking } from "@/features/bookings/hooks/mutations/use-customer-booking-actions"
 import {
   useCustomerBooking,
@@ -46,20 +48,6 @@ import {
   formatBookingFileSize,
   getBookingCallout,
 } from "@/features/bookings/utils/display"
-
-const bookingStatuses: Record<string, StatusDefinition> = {
-  PENDING: { label: "Pending", tone: "warning" },
-  CHECKING: { label: "Checking", tone: "info" },
-  RESERVED: { label: "Reserved", tone: "info" },
-  CONFIRMED: { label: "Confirmed", tone: "success" },
-  CANCELLED: { label: "Cancelled", tone: "danger" },
-}
-
-const paymentStatuses: Record<string, StatusDefinition> = {
-  PAID: { label: "Paid", tone: "success" },
-  AWAITING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
-  REFUNDED: { label: "Refunded", tone: "info" },
-}
 
 export function DashboardBookingDetail({ orderId }: { orderId: string }) {
   const booking = useCustomerBooking(orderId)
@@ -83,31 +71,27 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
   const data = booking.data
   const callout = getBookingCallout(data)
 
-  const links = [
-    data.actions.canTrack && {
+  const links: { label: string; href: Route }[] = []
+  if (data.actions.canTrack)
+    links.push({
       label: "Track Campaign",
-      href: `/dashboard/bookings/${orderId}/tracker` as const,
-    },
-    data.actions.canViewReport && {
+      href: `/dashboard/bookings/${orderId}/tracker` as Route,
+    })
+  if (data.actions.canViewReport)
+    links.push({
       label: "Campaign Report",
-      href: `/dashboard/bookings/${orderId}/report` as const,
-    },
-    data.actions.canRenew && {
+      href: `/dashboard/bookings/${orderId}/report` as Route,
+    })
+  if (data.actions.canRenew)
+    links.push({
       label: "Renew Campaign",
-      href: `/dashboard/bookings/${orderId}/renewal` as const,
-    },
-    data.actions.canViewBoard && {
+      href: `/dashboard/bookings/${orderId}/renewal` as Route,
+    })
+  if (data.actions.canViewBoard)
+    links.push({
       label: "View Board",
-      href: `/dashboard/bookings/${orderId}/board` as const,
-    },
-  ].filter(
-    (
-      link
-    ): link is {
-      label: string
-      href: `/dashboard/bookings/${string}/${string}`
-    } => Boolean(link)
-  )
+      href: `/dashboard/bookings/${orderId}/board` as Route,
+    })
 
   return (
     <div className="space-y-6">
@@ -122,7 +106,7 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
             <p className="font-semibold">{data.reference}</p>
             <StatusBadge
               status={data.bookingStatus}
-              definitions={bookingStatuses}
+              definitions={bookingStatusDefinitions}
               className="mt-2"
             />
           </div>
@@ -177,7 +161,7 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
                   value={
                     <StatusBadge
                       status={data.paymentStatus}
-                      definitions={paymentStatuses}
+                      definitions={paymentStatusDefinitions}
                     />
                   }
                 />
@@ -356,7 +340,7 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
                       value={
                         <StatusBadge
                           status={data.payment.status}
-                          definitions={paymentStatuses}
+                          definitions={paymentStatusDefinitions}
                         />
                       }
                     />
@@ -379,7 +363,13 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
         open={cancelOpen}
         onOpenChange={setCancelOpen}
         title="Cancel booking"
-        description="Select a reason for cancelling this booking. This action cannot be undone."
+        description={
+          reasons.isPending
+            ? "Loading cancellation reasons…"
+            : reasons.isError
+              ? `Cancellation reasons could not be loaded: ${reasons.error.message}`
+              : "Select a reason for cancelling this booking. This action cannot be undone."
+        }
         confirmLabel="Cancel booking"
         reason={{
           label: "Reason for cancellation",
@@ -411,11 +401,6 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
           toast.success("Booking cancelled")
         }}
       />
-      {reasons.isError && cancelOpen && (
-        <p role="alert" className="text-sm text-destructive">
-          {reasons.error.message}
-        </p>
-      )}
     </div>
   )
 }

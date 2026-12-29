@@ -1,4 +1,4 @@
-import { CustomerCampaignReportPage } from "@/features/bookings/components/details/campaign-pages"
+import { CustomerCampaignReportPage } from "@/features/bookings/components/details/campaign-report-page"
 
 export default async function Page({
   params,

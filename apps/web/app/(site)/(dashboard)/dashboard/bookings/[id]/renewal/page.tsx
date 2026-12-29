@@ -1,4 +1,4 @@
-import { CustomerCampaignRenewalPage } from "@/features/bookings/components/details/campaign-pages"
+import { CustomerCampaignRenewalPage } from "@/features/bookings/components/details/campaign-renewal-page"
 
 export default async function Page({
   params,
