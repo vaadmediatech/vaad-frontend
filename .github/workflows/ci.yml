@@ -34,6 +34,8 @@ jobs:
           NEXT_PUBLIC_SANITY_API_VERSION: "2026-12-21"
           NEXT_PUBLIC_API_URL: https://vaad-backend-hbs3.onrender.com
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          SENTRY_ORG: ${{ vars.SENTRY_ORG || 'fas-0u' }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT || 'vaad-web' }}
           GEOAPIFY_API_KEY: ci-placeholder
           AUTH_TRUST_HOST: "true"
         run: |

@@ -11,6 +11,7 @@ allowBuilds:
 # One version policy shared by every consuming app/package.
 catalog:
   "@hookform/resolvers": "7.0.16"
+  "@sentry/nextjs": "11.29.0"
   "@t3-oss/env-nextjs": "0.13.11"
   "@tailwindcss/postcss": "^4"
   "@tanstack/react-devtools": "0.10.15"

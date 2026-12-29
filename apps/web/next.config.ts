@@ -1,6 +1,7 @@
-import "./env"
-
+import { withSentryConfig } from "@sentry/nextjs/config"
 import type { NextConfig } from "next"
+
+import { env } from "./env"
 
 const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
@@ -12,4 +13,13 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@vaad/ui"],
 }
 
-export default nextConfig
+export default withSentryConfig(nextConfig, {
+  org: env.SENTRY_ORG,
+  project: env.SENTRY_PROJECT,
+  silent: !process.env.CI,
+  webpack: {
+    treeshake: {
+      removeDebugLogging: true,
+    },
+  },
+})
