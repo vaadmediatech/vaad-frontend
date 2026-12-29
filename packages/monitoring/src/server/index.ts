@@ -140,7 +140,13 @@ export async function sendSlackErrorAlert({
   siteUrl,
   alert,
 }: SendSlackErrorAlertOptions): Promise<SlackDeliveryResult> {
-  if (!botToken || !channelId) return "disabled"
+  if (
+    !botToken ||
+    !channelId ||
+    alert.environment.toLowerCase() === "development"
+  ) {
+    return "disabled"
+  }
 
   const parsed = errorAlertSchema.safeParse({
     ...alert,

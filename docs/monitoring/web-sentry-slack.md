@@ -37,6 +37,9 @@ and payload before calling the shared package. The shared package owns
 formatting, sanitization, dedupe, and rate limits. Matching alerts are
 suppressed for five minutes and each warm process is capped at 30 sends per
 minute; these in-memory limits are best effort across serverless instances.
+Alerts labeled `development` are suppressed in the browser and again in the
+shared sender. Sentry still captures those errors. Preview and Production
+environments continue to send Slack alerts.
 
 ## Production source maps
 

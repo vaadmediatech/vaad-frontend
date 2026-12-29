@@ -25,7 +25,7 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
     tunnel: true,
     beforeSend(event) {
       const alert = createClientErrorAlert(event, environment)
-      if (alert) {
+      if (alert && environment.toLowerCase() !== "development") {
         void fetch("/api/monitoring/alerts", {
           method: "POST",
           headers: { "content-type": "application/json" },
