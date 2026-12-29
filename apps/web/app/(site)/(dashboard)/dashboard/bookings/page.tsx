@@ -1,6 +1,7 @@
 import { createPageMetadata } from "@vaad/seo"
 import type { Metadata } from "next"
 
+import { BookingsList } from "@/features/bookings/components/list/bookings-list"
 import { DashboardBookings } from "@/features/checkout/components/booking-screens"
 
 export const metadata: Metadata = createPageMetadata({
@@ -17,9 +18,11 @@ export default async function Page({
   const { order } = await searchParams
   return (
     <main className="mx-auto min-h-[65vh] max-w-[1600px] px-4 py-12 md:px-12 lg:px-20">
-      <DashboardBookings
-        orderId={typeof order === "string" ? order : undefined}
-      />
+      {typeof order === "string" ? (
+        <DashboardBookings orderId={order} />
+      ) : (
+        <BookingsList />
+      )}
     </main>
   )
 }
