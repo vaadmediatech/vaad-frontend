@@ -34,7 +34,7 @@ export function RecentActivityList({
     )
 
   return (
-    <ItemGroup>
+    <ItemGroup spacing="none">
       {query.data.foundItems.map((activity) => (
         <RecentActivityItem key={activity.notificationId} activity={activity} />
       ))}

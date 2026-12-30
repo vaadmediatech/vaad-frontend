@@ -58,3 +58,20 @@ export type CustomerDashboardActivity = {
 
 export type CustomerDashboardActivityList =
   PaginatedResponse<CustomerDashboardActivity>
+
+export type CustomerUpcomingExpiration = {
+  bookingId: string
+  reference: string
+  billboardId: string
+  name: string
+  mediaType: string
+  location: string
+  endDate: string
+  expiresInDays: number
+  renewal: {
+    billboardId: string
+    startDate: string
+    durationInMonths: number
+  }
+  otherExpiring: number
+}

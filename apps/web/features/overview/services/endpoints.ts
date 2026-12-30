@@ -3,4 +3,5 @@ export const customerOverviewEndpoints = {
   outstandingPayment: "/dashboard/me/outstanding-payment",
   activeCampaigns: "/dashboard/me/active-campaigns",
   activities: "/dashboard/me/activities",
+  upcomingExpiration: "/dashboard/me/upcoming-expiration",
 } as const

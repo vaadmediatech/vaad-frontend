@@ -1,5 +1,8 @@
 import { formatDate } from "@vaad/lib"
-import { StatusBadge } from "@vaad/ui/components/status-badge"
+import {
+  StatusBadge,
+  type StatusDefinition,
+} from "@vaad/ui/components/status-badge"
 
 import type { CustomerActiveCampaign } from "../types"
 
@@ -12,13 +15,17 @@ const deploymentStageColors: Record<string, string> = {
   COMPLETED: "bg-rose-500",
 }
 
+const deploymentStatusTones: Record<string, StatusDefinition["tone"]> = {
+  MONITORING: "info",
+}
+
 export function ActiveCampaignItem({
   campaign,
 }: {
   campaign: CustomerActiveCampaign
 }) {
   return (
-    <article className="space-y-3 rounded-xl border p-4">
+    <article className="space-y-3 rounded-xl border border-grey-20 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{campaign.name}</h3>
@@ -26,7 +33,16 @@ export function ActiveCampaignItem({
             Booking {campaign.reference} · {campaign.mediaType}
           </p>
         </div>
-        <StatusBadge status={campaign.deploymentLabel} />
+        <StatusBadge
+          status={campaign.deploymentStatus}
+          definitions={{
+            [campaign.deploymentStatus]: {
+              label: campaign.deploymentLabel,
+              tone:
+                deploymentStatusTones[campaign.deploymentStatus] ?? "neutral",
+            },
+          }}
+        />
       </div>
       <div className="flex items-center justify-between text-sm">
         <span>Campaign deployment progress</span>

@@ -8,6 +8,7 @@ import {
   getCustomerDashboardStats,
   getOutstandingPayment,
   getRecentDashboardActivity,
+  getUpcomingCampaignExpiration,
 } from "../../services/api"
 
 export function useCustomerDashboardStats(enabled: boolean) {
@@ -42,6 +43,14 @@ export function useRecentDashboardActivity(
   return useQuery({
     queryKey: customerOverviewQueryKeys.activities(page, limit),
     queryFn: () => getRecentDashboardActivity(page, limit),
+    enabled,
+  })
+}
+
+export function useUpcomingCampaignExpiration(enabled: boolean) {
+  return useQuery({
+    queryKey: customerOverviewQueryKeys.upcomingExpiration(),
+    queryFn: getUpcomingCampaignExpiration,
     enabled,
   })
 }

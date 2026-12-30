@@ -4,6 +4,7 @@ import type {
   CustomerActiveCampaignList,
   CustomerDashboardActivityList,
   CustomerDashboardStats,
+  CustomerUpcomingExpiration,
   OutstandingPayment,
 } from "../types"
 import { customerOverviewEndpoints } from "./endpoints"
@@ -38,4 +39,12 @@ export async function getRecentDashboardActivity(page = 1, limit = 4) {
       { params: { page, limit } }
     )
   ).data
+}
+
+export async function getUpcomingCampaignExpiration() {
+  return (
+    await apiClient.get<{
+      upcomingExpiration: CustomerUpcomingExpiration | null
+    }>(customerOverviewEndpoints.upcomingExpiration)
+  ).data.upcomingExpiration
 }

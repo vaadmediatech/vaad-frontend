@@ -12,4 +12,6 @@ export const customerOverviewQueryKeys = {
     ] as const,
   activities: (page = 1, limit = 4) =>
     [...customerOverviewQueryKeys.all, "activities", page, limit] as const,
+  upcomingExpiration: () =>
+    [...customerOverviewQueryKeys.all, "upcoming-expiration"] as const,
 }
