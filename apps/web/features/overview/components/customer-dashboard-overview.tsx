@@ -302,7 +302,7 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
             ) : watchlist.isError ? (
               <SectionError onRetry={() => void watchlist.refetch()} />
             ) : watchlist.watchedBoards.length ? (
-              <ItemGroup>
+              <ItemGroup spacing="none">
                 {watchlist.watchedBoards.slice(0, 5).map((board, index) => (
                   <div key={board._id}>
                     <Item
@@ -321,7 +321,7 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
                     </Item>
                     {index <
                       Math.min(watchlist.watchedBoards.length, 5) - 1 && (
-                      <ItemSeparator className="my-0" />
+                      <ItemSeparator className="my-0 bg-[#F1F1F1]" />
                     )}
                   </div>
                 ))}
