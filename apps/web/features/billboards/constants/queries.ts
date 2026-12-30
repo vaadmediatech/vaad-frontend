@@ -11,4 +11,6 @@ export const billboardKeys = {
     ["public", "billboards", "explore", userId, mediaType] as const,
   landing: (userId: string) =>
     ["public", "billboards", "landing", userId] as const,
+  frequentlyBooked: (userId: string, limit: number) =>
+    ["public", "billboards", "frequently-booked", userId, limit] as const,
 }

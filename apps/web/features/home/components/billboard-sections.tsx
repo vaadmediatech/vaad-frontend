@@ -5,6 +5,7 @@ import { Skeleton } from "@vaad/ui/components/skeleton"
 import type { Route } from "next"
 
 import { BoardCard } from "@/features/billboards/components/board-card"
+import { useFrequentlyBookedBoards } from "@/features/billboards/hooks/queries/use-frequently-booked-boards"
 import { useHomepageMediaBoards } from "@/features/billboards/hooks/queries/use-homepage-media-boards"
 import { useLandingBoards } from "@/features/billboards/hooks/queries/use-landing-boards"
 import { getExploreBoardsHref } from "@/features/billboards/lib/explore-href"
@@ -33,6 +34,7 @@ type MediaQuery = ReturnType<typeof useHomepageMediaBoards>[number]
 export function BillboardSections() {
   const landing = useLandingBoards()
   const media = useHomepageMediaBoards(homepageExploreMediaTypes)
+  const frequentlyBooked = useFrequentlyBookedBoards()
   const mediaByType = Object.fromEntries(
     media.map((item) => [item.mediaType, item])
   )
@@ -42,7 +44,11 @@ export function BillboardSections() {
       query.data?.foundItems ?? [],
     ])
   )
-  const boards = getHomepageBoards(landing.data, extra)
+  const boards = getHomepageBoards(
+    landing.data,
+    extra,
+    frequentlyBooked.data?.boards
+  )
 
   return (
     <>
@@ -83,6 +89,9 @@ export function BillboardSections() {
         title="Frequently Booked Boards"
         description="Explore the most in-demand locations trusted by brands for consistent performance."
         boards={boards.frequentlyBooked}
+        isLoading={frequentlyBooked.isPending}
+        hasError={frequentlyBooked.isError && !frequentlyBooked.data}
+        onRetry={() => void frequentlyBooked.refetch()}
       >
         {boards.frequentlyBooked.slice(0, 3).map((board) => (
           <BoardCard key={board._id} board={board} />
