@@ -122,9 +122,11 @@ the site header and footer. Route groups distinguish the public site, auth,
 intercepted cart/login modals, and Sanity Studio. The sitemap and robots route
 are at `apps/web/app/sitemap.ts` and `apps/web/app/robots.ts`.
 
-Feature directories include `about`, `auth`, `billboards`, `blog`, `cart`,
-`checkout`, `dashboard`, `home`, `legal`, `marketing`, `newsletter`, and
-`overview`. The `overview` feature owns the customer dashboard overview.
+Public and shared web features are organized at the top level. Dashboard-owned
+areas live under `apps/web/features/dashboard` as separate subfeatures for
+overview, bookings, notifications, payments, profile, transactions and
+watchlist. The dashboard App Router route group remains under
+`app/(site)/(dashboard)`; the feature grouping does not change URLs.
 `apps/web/README.md` is the concise app entry point. Use feature source as the
 truth for integration status.
 

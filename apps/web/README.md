@@ -19,11 +19,11 @@ pnpm dev:web
 
 Open http://localhost:3000. Customer auth routes live under `app/auth`. The [proxy](proxy.ts) applies protection to the profile, settings and account path prefixes.
 
-The dashboard route is composed from the `features/overview` feature. Its sections query customer metrics, outstanding payment, active campaigns, recent activity, and the watchlist independently. The upcoming campaign reminder uses the shared Notice component, stays fixed near the upper-right of the viewport, and stores per-user dismissal and snooze state in browser storage. “Remind Later” shows a toast and snoozes the reminder for 24 hours.
+The dashboard route is composed from `features/dashboard/overview`. Its sections query customer metrics, outstanding payment, active campaigns, recent activity, and the watchlist independently. The upcoming campaign reminder uses the shared Notice component, stays fixed near the upper-right of the viewport, and stores per-user dismissal and snooze state in browser storage. “Remind Later” shows a toast and snoozes the reminder for 24 hours.
 
 ## Develop
 
-Add public routes under `app` and app-specific workflows under `features`. Shared auth forms come from [@vaad/auth](../../packages/auth/README.md); shared components come from [@vaad/ui](../../packages/ui/README.md).
+Add public routes under `app` and app-specific workflows under `features`. Dashboard-owned areas are grouped under `features/dashboard` (overview, bookings, notifications, payments, profile, transactions, and watchlist), with each area kept as a separate feature. This code organization does not change the App Router route group or URLs. Shared auth forms come from [@vaad/auth](../../packages/auth/README.md); shared components come from [@vaad/ui](../../packages/ui/README.md).
 
 Run `pnpm --filter web lint` and `pnpm --filter web typecheck` from the root.
 
