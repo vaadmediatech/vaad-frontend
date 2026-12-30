@@ -1,7 +1,7 @@
 "use client"
 
+import { isNotFoundError } from "@vaad/api-client"
 import { downloadFileFromUrl } from "@vaad/lib"
-import { Alert, AlertDescription, AlertTitle } from "@vaad/ui/components/alert"
 import { Button } from "@vaad/ui/components/button"
 import {
   DashboardPageHeader,
@@ -9,16 +9,18 @@ import {
   DashboardSectionContent,
   DashboardSectionHeader,
 } from "@vaad/ui/components/dashboard"
+import { EmptyState } from "@vaad/ui/components/empty-state"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@vaad/ui/components/dialog"
-import { ShimmerImage } from "@vaad/ui/components/image"
+  ImageGallery,
+  ImageGalleryDownload,
+  ImageGalleryThumbnail,
+  ImageGalleryViewer,
+} from "@vaad/ui/components/image-gallery"
 import { Loading } from "@vaad/ui/components/loading"
 import { toast } from "@vaad/ui/components/notify"
-import { DownloadIcon, ImageIcon } from "lucide-react"
+import { SectionError } from "@vaad/ui/components/section-error"
+import { ImageIcon } from "lucide-react"
+import type { Route } from "next"
 import { useState } from "react"
 
 import {
@@ -26,13 +28,8 @@ import {
   useCustomerCampaignReport,
 } from "@/features/bookings/hooks/queries/use-customer-bookings"
 
-function QueryFailure({ message }: { message: string }) {
-  return (
-    <p role="alert" className="text-sm text-destructive">
-      {message}
-    </p>
-  )
-}
+import { BookingActionUnavailable } from "./booking-action-unavailable"
+import { CampaignAnalyticsDialog } from "./campaign-analytics-dialog"
 
 export function CustomerCampaignReportPage({
   bookingId,
@@ -45,35 +42,93 @@ export function CustomerCampaignReportPage({
     booking.data?.actions.canViewReport ?? false
   )
   const [analyticsOpen, setAnalyticsOpen] = useState(false)
+  const backHref = `/dashboard/bookings/${bookingId}` as Route
+
   if (booking.isPending)
     return (
-      <div className="grid min-h-60 place-items-center">
-        <Loading label="Loading booking…" />
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Campaign Report"
+          backHref={backHref}
+          backLabel="Back to booking details"
+        />
+        <Loading
+          variant="spinner"
+          className="min-h-120"
+          label="Loading booking…"
+        />
       </div>
     )
-  if (booking.isError) return <QueryFailure message={booking.error.message} />
+
+  if (booking.isError)
+    return (
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Campaign Report"
+          backHref={backHref}
+          backLabel="Back to booking details"
+        />
+        <SectionError
+          isNotFound={isNotFoundError(booking.error)}
+          entityName="Booking"
+          backHref={backHref}
+          backLabel="Back to booking details"
+          onRetry={() => void booking.refetch()}
+        />
+      </div>
+    )
+
   if (!booking.data.actions.canViewReport)
     return (
-      <Alert variant="default">
-        <AlertTitle>Campaign report unavailable</AlertTitle>
-        <AlertDescription>
-          This booking does not currently have a campaign report.
-        </AlertDescription>
-      </Alert>
+      <BookingActionUnavailable
+        pageTitle="Campaign Report"
+        title="Campaign report unavailable"
+        description="This booking does not currently have a campaign report."
+        backHref={backHref}
+      />
     )
+
   if (query.isPending)
     return (
-      <div className="grid min-h-60 place-items-center">
-        <Loading label="Loading campaign report…" />
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Campaign Report"
+          backHref={backHref}
+          backLabel="Back to booking details"
+        />
+        <Loading
+          variant="spinner"
+          className="min-h-120"
+          label="Loading campaign report…"
+        />
       </div>
     )
-  if (query.isError) return <QueryFailure message={query.error.message} />
+
+  if (query.isError)
+    return (
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Campaign Report"
+          backHref={backHref}
+          backLabel="Back to booking details"
+        />
+        <SectionError
+          isNotFound={isNotFoundError(query.error)}
+          entityName="Campaign report"
+          backHref={backHref}
+          backLabel="Back to booking details"
+          onRetry={() => void query.refetch()}
+        />
+      </div>
+    )
+
   const report = query.data
+
   return (
     <div className="space-y-6">
       <DashboardPageHeader
         title="Campaign Report"
-        backHref={`/dashboard/bookings/${bookingId}`}
+        backHref={backHref}
         backLabel="Back to booking details"
         actions={
           <Button onClick={() => setAnalyticsOpen(true)}>View Analytics</Button>
@@ -83,79 +138,79 @@ export function CustomerCampaignReportPage({
         <DashboardSectionHeader title="Campaign images" />
         <DashboardSectionContent>
           {!report.available || report.images.length === 0 ? (
-            <div className="grid min-h-48 content-center justify-items-center gap-2 text-center">
-              <ImageIcon className="size-8 text-muted-foreground" />
-              <p className="font-medium">
-                Campaign images are not available yet
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Images will appear after the campaign has been deployed.
-              </p>
-            </div>
+            <EmptyState
+              media={<ImageIcon className="size-8 text-muted-foreground" />}
+              title="Campaign images are not available yet"
+              description="Images will appear after the campaign has been deployed."
+            />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {report.images.map((item) => (
-                <article
-                  key={`${item.url}-${item.createdAt}`}
-                  className="overflow-hidden rounded-lg border"
-                >
-                  <div className="relative aspect-[4/3] bg-muted">
-                    <ShimmerImage
-                      src={item.url}
-                      alt={item.label || item.caption || "Campaign placement"}
-                      className="size-full"
-                    />
-                    <span className="absolute top-3 left-3 rounded-full bg-background/95 px-3 py-1 text-xs font-medium shadow">
-                      {report.campaign.boardType}
-                    </span>
-                    <Button
-                      size="icon-sm"
-                      variant="secondary"
-                      className="absolute right-3 bottom-3"
-                      aria-label={`Download ${item.label || "campaign image"}`}
-                      onClick={async () => {
-                        try {
-                          await downloadFileFromUrl(
-                            item.downloadUrl,
-                            item.label || `campaign-${bookingId}.jpg`
-                          )
-                        } catch {
-                          toast.error("Could not download this campaign image.")
+            <ImageGallery
+              images={report.images.map((item) => ({
+                src: item.url,
+                alt: item.label || item.caption || "Campaign placement",
+                caption: item.caption || item.label,
+              }))}
+              onDownload={async (index) => {
+                const item = report.images[index]
+                if (!item) return
+                try {
+                  await downloadFileFromUrl(
+                    item.downloadUrl,
+                    item.label || `campaign-${bookingId}.jpg`
+                  )
+                } catch {
+                  toast.error("Could not download this campaign image.")
+                }
+              }}
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                {report.images.map((item, index) => (
+                  <article key={`${item.url}-${item.createdAt}`}>
+                    <div className="relative">
+                      <ImageGalleryThumbnail
+                        index={index}
+                        className="aspect-video w-full"
+                        action={
+                          <ImageGalleryDownload
+                            size="icon-sm"
+                            variant="secondary"
+                          />
                         }
-                      }}
-                    >
-                      <DownloadIcon />
-                    </Button>
-                  </div>
-                  <div className="space-y-1 p-3">
-                    <p className="text-sm">{item.caption || item.label}</p>
-                    {item.note && (
-                      <p className="text-sm text-muted-foreground">
-                        {item.note}
+                        actionPosition="bottom-right"
+                        actionVisibility="always"
+                      />
+                      <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-background/95 px-3 py-1 text-xs font-medium shadow">
+                        {report.campaign.boardType}
+                      </span>
+                    </div>
+                    <div className="space-y-1 pt-3">
+                      <p className="text-sm">
+                        {item.caption || item.label || "Campaign image"}
                       </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+                      {item.note && (
+                        <p className="text-sm text-muted-foreground">
+                          {item.note}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <ImageGalleryViewer
+                itemAction={
+                  <ImageGalleryDownload size="icon-sm" variant="secondary" />
+                }
+              />
+            </ImageGallery>
           )}
         </DashboardSectionContent>
       </DashboardSection>
-      <Dialog open={analyticsOpen} onOpenChange={setAnalyticsOpen}>
-        <DialogContent>
-          <DialogTitle>Campaign analytics</DialogTitle>
-          <DialogDescription>
-            Analytics are not available yet.
-          </DialogDescription>
-          <Alert variant="default">
-            <AlertTitle>Analytics data is not connected</AlertTitle>
-            <AlertDescription>
-              Campaign analytics will appear when a supported data source is
-              available. This integration is tracked in issue #86.
-            </AlertDescription>
-          </Alert>
-        </DialogContent>
-      </Dialog>
+      <CampaignAnalyticsDialog
+        open={analyticsOpen}
+        onOpenChange={setAnalyticsOpen}
+        startDate={report.campaign.bookingPeriod.startDate}
+        endDate={report.campaign.bookingPeriod.endDate}
+      />
     </div>
   )
 }

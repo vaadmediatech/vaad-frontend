@@ -10,9 +10,5 @@ export const metadata: Metadata = createPageMetadata({
 })
 
 export default function Page() {
-  return (
-    <main>
-      <BookingsList />
-    </main>
-  )
+  return <BookingsList />
 }

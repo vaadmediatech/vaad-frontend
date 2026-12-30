@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "cn"
-import { ExpandIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, ExpandIcon, Trash2Icon } from "lucide-react"
 import * as React from "react"
 
 import { Button } from "./button"
@@ -31,6 +31,7 @@ type GalleryContextValue = {
   open: boolean
   setOpen: (open: boolean) => void
   onDelete?: (index: number) => Promise<void>
+  onDownload?: (index: number) => Promise<void>
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null)
@@ -46,12 +47,14 @@ export function useImageGallery() {
 export type ImageGalleryProps = React.ComponentProps<"div"> & {
   images: GalleryImage[]
   onDelete?: (index: number) => Promise<void>
+  onDownload?: (index: number) => Promise<void>
 }
 
 /** Composes a responsive image grid with a keyboard-accessible carousel viewer. */
 export function ImageGallery({
   images,
   onDelete,
+  onDownload,
   children,
   className,
   ...props
@@ -67,7 +70,15 @@ export function ImageGallery({
 
   return (
     <GalleryContext.Provider
-      value={{ images, selectedIndex, openImage, open, setOpen, onDelete }}
+      value={{
+        images,
+        selectedIndex,
+        openImage,
+        open,
+        setOpen,
+        onDelete,
+        onDownload,
+      }}
     >
       <div className={cn("min-w-0", className)} {...props}>
         {children ?? (
@@ -137,12 +148,16 @@ export type ImageGalleryThumbnailProps = React.ComponentProps<"button"> & {
   index: number
   remaining?: number
   action?: React.ReactNode
+  actionPosition?: "top-right" | "bottom-right"
+  actionVisibility?: "hover" | "always"
 }
 
 export function ImageGalleryThumbnail({
   index,
   remaining = 0,
   action,
+  actionPosition = "top-right",
+  actionVisibility = "hover",
   className,
   ...props
 }: ImageGalleryThumbnailProps) {
@@ -187,7 +202,17 @@ export function ImageGalleryThumbnail({
   return (
     <div className="group/gallery-item @container relative min-w-0">
       {thumbnail}
-      <div className="absolute top-[clamp(0.25rem,1cqw,0.75rem)] right-[clamp(0.25rem,1cqw,0.75rem)] z-30 opacity-100 transition-opacity [&_button]:size-[clamp(1.5rem,5cqw,2rem)]! [&_button]:p-0! [&_button_svg]:size-[clamp(0.75rem,2.5cqw,1rem)]! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/gallery-item:opacity-100 [@media(hover:hover)]:group-hover/gallery-item:opacity-100">
+      <div
+        className={cn(
+          "absolute right-[clamp(0.25rem,1cqw,0.75rem)] z-30 transition-opacity [&_button]:size-[clamp(1.5rem,5cqw,2rem)]! [&_button]:p-0! [&_button_svg]:size-[clamp(0.75rem,2.5cqw,1rem)]!",
+          actionVisibility === "always"
+            ? "opacity-100"
+            : "opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/gallery-item:opacity-100 [@media(hover:hover)]:group-hover/gallery-item:opacity-100",
+          actionPosition === "bottom-right"
+            ? "bottom-[clamp(0.25rem,1cqw,0.75rem)]"
+            : "top-[clamp(0.25rem,1cqw,0.75rem)]"
+        )}
+      >
         <GalleryItemContext.Provider value={index}>
           {action}
         </GalleryItemContext.Provider>
@@ -312,5 +337,33 @@ export function ImageGalleryDelete({
         }}
       />
     </>
+  )
+}
+
+/** Downloads the image belonging to the current gallery item. */
+export function ImageGalleryDownload({
+  className,
+  size = "icon-xs",
+  variant = "overlay",
+}: Pick<
+  React.ComponentProps<typeof Button>,
+  "className" | "size" | "variant"
+>) {
+  const { images, onDownload } = useImageGallery()
+  const index = React.useContext(GalleryItemContext)
+  if (index === null || !onDownload || !images[index]) return null
+  const image = images[index]
+
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      className={className}
+      aria-label={`Download ${image.alt || `image ${index + 1}`}`}
+      onClick={() => void onDownload(index)}
+    >
+      <DownloadIcon />
+    </Button>
   )
 }
