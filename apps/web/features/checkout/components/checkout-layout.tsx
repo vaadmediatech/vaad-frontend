@@ -6,14 +6,19 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@vaad/ui/components/breadcrumb"
+import type { Route } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
 export function CheckoutLayout({
   title,
+  previousHref = "/cart",
+  previousLabel = "Cart",
   children,
 }: {
   title: string
+  previousHref?: Route
+  previousLabel?: string
   children: ReactNode
 }) {
   return (
@@ -31,7 +36,9 @@ export function CheckoutLayout({
           </BreadcrumbItem>
           <BreadcrumbSeparator>/</BreadcrumbSeparator>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/cart" />}>Cart</BreadcrumbLink>
+            <BreadcrumbLink render={<Link href={previousHref} />}>
+              {previousLabel}
+            </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator>/</BreadcrumbSeparator>
           <BreadcrumbItem>

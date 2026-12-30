@@ -1,8 +1,9 @@
 import { createPageMetadata } from "@vaad/seo"
+import { Loading } from "@vaad/ui/components/loading"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { CheckoutHero } from "@/features/checkout/components/checkout-hero"
-import { CheckoutLayout } from "@/features/checkout/components/checkout-layout"
 import { CheckoutScreen } from "@/features/checkout/components/checkout-screen"
 
 export const metadata: Metadata = createPageMetadata({
@@ -15,9 +16,9 @@ export default function Page() {
   return (
     <>
       <CheckoutHero />
-      <CheckoutLayout title="Booking summary">
+      <Suspense fallback={<Loading label="Loading your booking…" />}>
         <CheckoutScreen />
-      </CheckoutLayout>
+      </Suspense>
     </>
   )
 }
