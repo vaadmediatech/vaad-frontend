@@ -14,6 +14,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemSeparator,
   ItemTitle,
 } from "@vaad/ui/components/item"
 import { Loading } from "@vaad/ui/components/loading"
@@ -24,6 +25,7 @@ import { ArrowRightIcon, ReceiptTextIcon } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
+import { BoardAvailability } from "@/features/billboards/components/board-availability"
 import { PaymentDetailsDialog } from "@/features/payments/components/payment-details-dialog"
 import { useWatchlist } from "@/features/watchlist/hooks/queries/use-watchlist"
 
@@ -51,6 +53,10 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
   const watchlist = useWatchlist(userId, { search: "", availability: "all" })
   const [invoiceOpen, setInvoiceOpen] = useState(false)
   const payment = outstanding.data
+  const expiresInDays =
+    payment?.expiresInHours == null
+      ? null
+      : Math.max(1, Math.ceil(payment.expiresInHours / 24))
 
   return (
     <div className="space-y-6">
@@ -85,13 +91,9 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
         )}
       </section>
 
-      {outstanding.isPending ? (
-        <div className="h-28 animate-pulse rounded-2xl bg-muted" />
-      ) : outstanding.isError ? (
-        <SectionError onRetry={() => void outstanding.refetch()} />
-      ) : payment ? (
-        <div className="rounded-2xl bg-info/5 p-1">
-          <DashboardSection>
+      {payment && (
+        <>
+          <DashboardSection variant="primary-subtle">
             <DashboardSectionContent>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
@@ -105,10 +107,18 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
                   </Button>
                 </div>
                 <div className="shrink-0 sm:text-right">
-                  {payment.expiresInHours != null && (
-                    <p className="text-xs text-destructive">
-                      Expires in {payment.expiresInHours} hrs
-                    </p>
+                  {expiresInDays != null && (
+                    <StatusBadge
+                      className="mb-2"
+                      size="sm"
+                      status="expiring"
+                      definitions={{
+                        expiring: {
+                          label: `Expires in ${expiresInDays} ${expiresInDays === 1 ? "day" : "days"}`,
+                          tone: "danger",
+                        },
+                      }}
+                    />
                   )}
                   <p className="text-xl font-semibold">
                     {formatCurrency(payment.amount)}
@@ -117,8 +127,8 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
               </div>
             </DashboardSectionContent>
           </DashboardSection>
-        </div>
-      ) : null}
+        </>
+      )}
       {payment && (
         <PaymentDetailsDialog
           orderId={payment.orderId}
@@ -293,21 +303,27 @@ export function CustomerDashboardOverview({ userId }: { userId: string }) {
               <SectionError onRetry={() => void watchlist.refetch()} />
             ) : watchlist.watchedBoards.length ? (
               <ItemGroup>
-                {watchlist.watchedBoards.slice(0, 4).map((board) => (
-                  <Item
-                    key={board._id}
-                    render={<Link href={`/billboards/${board._id}`} />}
-                  >
-                    <ItemContent>
-                      <ItemTitle>
-                        {board.productType || board.mediaType}
-                      </ItemTitle>
-                      <ItemDescription>
-                        {[board.city, board.state].filter(Boolean).join(", ")}
-                      </ItemDescription>
-                    </ItemContent>
-                    <StatusBadge size="sm" status={board.status} />
-                  </Item>
+                {watchlist.watchedBoards.slice(0, 5).map((board, index) => (
+                  <div key={board._id}>
+                    <Item
+                      size="comfortable"
+                      render={<Link href={`/billboards/${board._id}`} />}
+                    >
+                      <ItemContent>
+                        <ItemTitle>
+                          {board.productType || board.mediaType}
+                        </ItemTitle>
+                        <ItemDescription>
+                          {[board.city, board.state].filter(Boolean).join(", ")}
+                        </ItemDescription>
+                      </ItemContent>
+                      <BoardAvailability board={board} />
+                    </Item>
+                    {index <
+                      Math.min(watchlist.watchedBoards.length, 5) - 1 && (
+                      <ItemSeparator className="my-0" />
+                    )}
+                  </div>
                 ))}
               </ItemGroup>
             ) : (

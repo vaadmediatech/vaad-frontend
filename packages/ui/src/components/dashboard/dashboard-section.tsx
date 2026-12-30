@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { Card, CardAction, CardContent, CardHeader } from "../card"
 
 export type DashboardSectionProps = ComponentProps<typeof Card> & {
-  variant?: "default" | "outlined"
+  variant?: "default" | "outlined" | "primary-subtle"
 }
 
 /** A shared panel composed with an optional header, action and content. */
@@ -18,6 +18,7 @@ export function DashboardSection({
       className={cn(
         "max-w-full min-w-0 gap-5 rounded-2xl ring-0 [--card-spacing:--spacing(6)]",
         variant === "outlined" && "rounded-lg ring-1 ring-border",
+        variant === "primary-subtle" && "bg-primary/5",
         className
       )}
       {...props}
