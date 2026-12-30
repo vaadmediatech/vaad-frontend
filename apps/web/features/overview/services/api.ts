@@ -1,0 +1,41 @@
+import { apiClient } from "@/lib/api"
+
+import type {
+  CustomerActiveCampaignList,
+  CustomerDashboardActivityList,
+  CustomerDashboardStats,
+  OutstandingPayment,
+} from "../types"
+import { customerOverviewEndpoints } from "./endpoints"
+
+export async function getCustomerDashboardStats() {
+  return (
+    await apiClient.get<CustomerDashboardStats>(customerOverviewEndpoints.stats)
+  ).data
+}
+
+export async function getOutstandingPayment() {
+  return (
+    await apiClient.get<{ outstandingPayment: OutstandingPayment | null }>(
+      customerOverviewEndpoints.outstandingPayment
+    )
+  ).data.outstandingPayment
+}
+
+export async function getActiveCampaigns() {
+  return (
+    await apiClient.get<CustomerActiveCampaignList>(
+      customerOverviewEndpoints.activeCampaigns,
+      { params: { page: 1, limit: 2 } }
+    )
+  ).data
+}
+
+export async function getRecentDashboardActivity() {
+  return (
+    await apiClient.get<CustomerDashboardActivityList>(
+      customerOverviewEndpoints.activities,
+      { params: { page: 1, limit: 4 } }
+    )
+  ).data
+}

@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@vaad/seo"
 
-import { DashboardHome } from "@/features/dashboard/components/dashboard-screen"
+import { CustomerDashboardPage } from "@/features/overview/components/customer-dashboard-page"
 
 export const metadata = createPageMetadata({
   title: "My Dashboard",
@@ -9,5 +9,5 @@ export const metadata = createPageMetadata({
 })
 
 export default function Page() {
-  return <DashboardHome />
+  return <CustomerDashboardPage />
 }
