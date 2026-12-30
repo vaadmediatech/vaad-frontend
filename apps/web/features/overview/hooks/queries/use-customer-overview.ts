@@ -26,18 +26,22 @@ export function useOutstandingPayment(enabled: boolean) {
   })
 }
 
-export function useActiveCampaigns(enabled: boolean) {
+export function useActiveCampaigns(enabled: boolean, page = 1, limit = 2) {
   return useQuery({
-    queryKey: customerOverviewQueryKeys.activeCampaigns(),
-    queryFn: getActiveCampaigns,
+    queryKey: customerOverviewQueryKeys.activeCampaigns(page, limit),
+    queryFn: () => getActiveCampaigns(page, limit),
     enabled,
   })
 }
 
-export function useRecentDashboardActivity(enabled: boolean) {
+export function useRecentDashboardActivity(
+  enabled: boolean,
+  page = 1,
+  limit = 4
+) {
   return useQuery({
-    queryKey: customerOverviewQueryKeys.activities(),
-    queryFn: getRecentDashboardActivity,
+    queryKey: customerOverviewQueryKeys.activities(page, limit),
+    queryFn: () => getRecentDashboardActivity(page, limit),
     enabled,
   })
 }

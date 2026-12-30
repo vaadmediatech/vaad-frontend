@@ -3,7 +3,13 @@ export const customerOverviewQueryKeys = {
   stats: () => [...customerOverviewQueryKeys.all, "stats"] as const,
   outstandingPayment: () =>
     [...customerOverviewQueryKeys.all, "outstanding-payment"] as const,
-  activeCampaigns: () =>
-    [...customerOverviewQueryKeys.all, "active-campaigns"] as const,
-  activities: () => [...customerOverviewQueryKeys.all, "activities"] as const,
+  activeCampaigns: (page = 1, limit = 2) =>
+    [
+      ...customerOverviewQueryKeys.all,
+      "active-campaigns",
+      page,
+      limit,
+    ] as const,
+  activities: (page = 1, limit = 4) =>
+    [...customerOverviewQueryKeys.all, "activities", page, limit] as const,
 }

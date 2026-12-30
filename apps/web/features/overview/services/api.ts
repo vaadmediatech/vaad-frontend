@@ -22,20 +22,20 @@ export async function getOutstandingPayment() {
   ).data.outstandingPayment
 }
 
-export async function getActiveCampaigns() {
+export async function getActiveCampaigns(page = 1, limit = 2) {
   return (
     await apiClient.get<CustomerActiveCampaignList>(
       customerOverviewEndpoints.activeCampaigns,
-      { params: { page: 1, limit: 2 } }
+      { params: { page, limit } }
     )
   ).data
 }
 
-export async function getRecentDashboardActivity() {
+export async function getRecentDashboardActivity(page = 1, limit = 4) {
   return (
     await apiClient.get<CustomerDashboardActivityList>(
       customerOverviewEndpoints.activities,
-      { params: { page: 1, limit: 4 } }
+      { params: { page, limit } }
     )
   ).data
 }

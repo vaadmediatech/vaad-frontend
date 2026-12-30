@@ -28,15 +28,20 @@ function ItemGroup({
   )
 }
 
+type ItemSeparatorProps = React.ComponentProps<typeof Separator> & {
+  variant?: "default" | "subtle"
+}
+
 function ItemSeparator({
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof Separator>) {
+}: ItemSeparatorProps) {
   return (
     <Separator
       data-slot="item-separator"
       orientation="horizontal"
-      className={cn("my-2", className)}
+      className={cn("my-2", variant === "subtle" && "bg-grey-20", className)}
       {...props}
     />
   )
