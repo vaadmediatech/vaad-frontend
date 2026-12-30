@@ -1,53 +1,24 @@
 "use client"
 
-import { formatCurrency, formatDate, formatEnumLabel } from "@vaad/lib"
-import { Alert, AlertDescription, AlertTitle } from "@vaad/ui/components/alert"
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTitle,
-  AttachmentTrigger,
-} from "@vaad/ui/components/attachment"
-import { Button } from "@vaad/ui/components/button"
-import {
-  CalculationRow,
-  CalculationSummary,
-  CalculationTotal,
-} from "@vaad/ui/components/calculation-summary"
+import { isNotFoundError } from "@vaad/api-client"
 import { ConfirmDialog } from "@vaad/ui/components/confirm-dialog"
-import {
-  DashboardPageHeader,
-  DashboardSection,
-  DashboardSectionContent,
-  DashboardSectionHeader,
-} from "@vaad/ui/components/dashboard"
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 import { Loading } from "@vaad/ui/components/loading"
 import { toast } from "@vaad/ui/components/notify"
-import { StatusBadge } from "@vaad/ui/components/status-badge"
-import type { Route } from "next"
-import Link from "next/link"
+import { SectionError } from "@vaad/ui/components/section-error"
 import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
-import {
-  bookingStatusDefinitions,
-  paymentStatusDefinitions,
-} from "@/features/bookings/constants/status"
 import { useCancelCustomerBooking } from "@/features/bookings/hooks/mutations/use-customer-booking-actions"
 import {
   useCustomerBooking,
   useCustomerCancellationReasons,
 } from "@/features/bookings/hooks/queries/use-customer-bookings"
 import type { CustomerCancellationReason } from "@/features/bookings/types"
-import {
-  formatBookingFileSize,
-  getBookingCallout,
-} from "@/features/bookings/utils/display"
+
+import { BookingInformation } from "./booking-information"
+import { BookingManagePanel } from "./booking-manage-panel"
+import { BookingStatusCallout } from "./booking-status-callout"
 
 export function DashboardBookingDetail({ orderId }: { orderId: string }) {
   const booking = useCustomerBooking(orderId)
@@ -57,41 +28,39 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
 
   if (booking.isPending)
     return (
-      <div className="grid min-h-60 place-items-center">
-        <Loading label="Loading booking details…" />
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Booking details"
+          backHref={dashboardRoutes.bookings}
+          backLabel="Back to bookings"
+        />
+        <Loading
+          variant="spinner"
+          className="min-h-120"
+          label="Loading booking details…"
+        />
       </div>
     )
+
   if (booking.isError)
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {booking.error.message}
-      </p>
+      <div className="space-y-6">
+        <DashboardPageHeader
+          title="Booking details"
+          backHref={dashboardRoutes.bookings}
+          backLabel="Back to bookings"
+        />
+        <SectionError
+          isNotFound={isNotFoundError(booking.error)}
+          entityName="Booking"
+          backHref={dashboardRoutes.bookings}
+          backLabel="Back to bookings"
+          onRetry={() => void booking.refetch()}
+        />
+      </div>
     )
 
   const data = booking.data
-  const callout = getBookingCallout(data)
-
-  const links: { label: string; href: Route }[] = []
-  if (data.actions.canTrack)
-    links.push({
-      label: "Track Campaign",
-      href: `/dashboard/bookings/${orderId}/tracker` as Route,
-    })
-  if (data.actions.canViewReport)
-    links.push({
-      label: "Campaign Report",
-      href: `/dashboard/bookings/${orderId}/report` as Route,
-    })
-  if (data.actions.canRenew)
-    links.push({
-      label: "Renew Campaign",
-      href: `/dashboard/bookings/${orderId}/renewal` as Route,
-    })
-  if (data.actions.canViewBoard)
-    links.push({
-      label: "View Board",
-      href: `/dashboard/bookings/${orderId}/board` as Route,
-    })
 
   return (
     <div className="space-y-6">
@@ -100,263 +69,14 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
         backHref={dashboardRoutes.bookings}
         backLabel="Back to bookings"
       />
-      <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="h-fit space-y-3 rounded-lg border bg-card p-4">
-          <div className="text-center">
-            <p className="font-semibold">{data.reference}</p>
-            <StatusBadge
-              status={data.bookingStatus}
-              definitions={bookingStatusDefinitions}
-              className="mt-2"
-            />
-          </div>
-          <p className="text-center text-sm font-medium">Manage</p>
-          <nav aria-label="Booking actions" className="grid gap-1">
-            {links.map((link) => (
-              <Button
-                key={link.label}
-                variant="ghost"
-                className="justify-start"
-                render={<Link href={link.href} />}
-              >
-                {link.label}
-              </Button>
-            ))}
-            {data.actions.canPay && (
-              <Button
-                variant="ghost"
-                className="justify-start"
-                render={
-                  <Link
-                    href={`/checkout/orders/${data.payment?.orderId ?? data.bookingId}`}
-                  />
-                }
-              >
-                Complete payment
-              </Button>
-            )}
-            {data.actions.canCancel && (
-              <Button
-                variant="destructive"
-                className="justify-start"
-                onClick={() => setCancelOpen(true)}
-              >
-                Cancel booking
-              </Button>
-            )}
-          </nav>
-        </aside>
-        <div className="space-y-4">
-          <Alert variant={callout.variant}>
-            <AlertTitle>{callout.title}</AlertTitle>
-            <AlertDescription>{callout.text}</AlertDescription>
-          </Alert>
-          <DashboardSection variant="outlined">
-            <DashboardSectionHeader title="Booking information" />
-            <DashboardSectionContent>
-              <div className="grid gap-x-8 sm:grid-cols-2">
-                <DetailRow label="Booking ID" value={data.reference} />
-                <DetailRow
-                  label="Payment status"
-                  value={
-                    <StatusBadge
-                      status={data.paymentStatus}
-                      definitions={paymentStatusDefinitions}
-                    />
-                  }
-                />
-                <DetailRow
-                  label="Date requested"
-                  value={formatDate(data.requestedAt)}
-                />
-                <DetailRow
-                  label="Campaign status"
-                  value={data.campaign.label}
-                />
-                <DetailRow
-                  label="Campaign starts"
-                  value={
-                    data.campaign.startDate
-                      ? formatDate(data.campaign.startDate)
-                      : "Not started yet"
-                  }
-                />
-                <DetailRow
-                  label="Campaign ends"
-                  value={
-                    data.campaign.endDate
-                      ? formatDate(data.campaign.endDate)
-                      : "—"
-                  }
-                />
-              </div>
-            </DashboardSectionContent>
-          </DashboardSection>
-          {data.cancellation && (
-            <DashboardSection variant="outlined">
-              <DashboardSectionHeader title="Cancellation information" />
-              <DashboardSectionContent>
-                <div className="grid gap-x-8 sm:grid-cols-2">
-                  <DetailRow
-                    label="Cancellation date"
-                    value={formatDate(data.cancellation.cancelledAt)}
-                  />
-                  <DetailRow
-                    label="Cancelled by"
-                    value={data.cancellation.cancelledBy}
-                  />
-                  <DetailRow
-                    label="Reason"
-                    value={
-                      data.cancellation.reasonLabel || data.cancellation.reason
-                    }
-                  />
-                  <DetailRow
-                    label="Note"
-                    value={data.cancellation.note || "—"}
-                  />
-                </div>
-              </DashboardSectionContent>
-            </DashboardSection>
-          )}
-          <DashboardSection variant="outlined">
-            <DashboardSectionHeader title="Brand information" />
-            <DashboardSectionContent>
-              <div className="grid gap-x-8 sm:grid-cols-2">
-                <DetailRow label="Brand name" value={data.brand.brandName} />
-                <DetailRow label="Location" value={data.billboard.location} />
-                <DetailRow label="Industry" value={data.brand.industry} />
-                <DetailRow
-                  label="Campaign objective"
-                  value={data.brand.campaignObjective}
-                />
-              </div>
-              {data.brand.artworks.length > 0 && (
-                <div className="mt-5 space-y-2">
-                  <h3 className="text-sm font-medium">Artworks</h3>
-                  <AttachmentGroup className="flex-col overflow-visible">
-                    {data.brand.artworks.map((file) => (
-                      <Attachment key={file.url} className="w-full">
-                        <AttachmentMedia>
-                          <span aria-hidden="true">📎</span>
-                        </AttachmentMedia>
-                        <AttachmentContent>
-                          <AttachmentTitle>{file.name}</AttachmentTitle>
-                          <AttachmentDescription>
-                            {formatBookingFileSize(file.size)}
-                          </AttachmentDescription>
-                        </AttachmentContent>
-                        <AttachmentActions>
-                          <AttachmentAction
-                            render={
-                              <a
-                                href={file.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={`Preview ${file.name}`}
-                              />
-                            }
-                          >
-                            Preview
-                          </AttachmentAction>
-                        </AttachmentActions>
-                        <AttachmentTrigger
-                          render={
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`Open ${file.name}`}
-                            />
-                          }
-                        />
-                      </Attachment>
-                    ))}
-                  </AttachmentGroup>
-                </div>
-              )}
-              {data.brand.additionalInfo && (
-                <div className="mt-5">
-                  <h3 className="text-sm font-medium">
-                    Additional information
-                  </h3>
-                  <p className="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">
-                    {data.brand.additionalInfo}
-                  </p>
-                </div>
-              )}
-            </DashboardSectionContent>
-          </DashboardSection>
-          <DashboardSection variant="outlined">
-            <DashboardSectionHeader title="Billboard information" />
-            <DashboardSectionContent>
-              <div className="grid gap-x-8 sm:grid-cols-2">
-                <DetailRow
-                  label="Product name"
-                  value={data.billboard.productName}
-                />
-                <DetailRow
-                  label="Media type"
-                  value={formatEnumLabel(data.billboard.mediaType)}
-                />
-                <DetailRow label="Size" value={data.billboard.size} />
-                <DetailRow
-                  label="Board location"
-                  value={data.billboard.address || data.billboard.location}
-                />
-              </div>
-            </DashboardSectionContent>
-          </DashboardSection>
-          {data.payment && (
-            <DashboardSection variant="outlined">
-              <DashboardSectionHeader title="Payment information" />
-              <DashboardSectionContent>
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <CalculationSummary>
-                    <CalculationRow
-                      label="Subtotal"
-                      value={formatCurrency(data.payment.subtotal)}
-                    />
-                    <CalculationRow
-                      label="Discount"
-                      value={formatCurrency(data.payment.discount)}
-                    />
-                    <CalculationRow
-                      label="Service fee"
-                      value={formatCurrency(data.payment.serviceFee)}
-                    />
-                    <CalculationRow
-                      label={`VAT (${data.payment.vatRate}%)`}
-                      value={formatCurrency(data.payment.vat)}
-                    />
-                    <CalculationTotal
-                      label="Total amount"
-                      value={formatCurrency(data.payment.totalAmount)}
-                    />
-                  </CalculationSummary>
-                  <div>
-                    <DetailRow
-                      label="Payment status"
-                      value={
-                        <StatusBadge
-                          status={data.payment.status}
-                          definitions={paymentStatusDefinitions}
-                        />
-                      }
-                    />
-                    <DetailRow
-                      label="Payment method"
-                      value={data.payment.method || "—"}
-                    />
-                    <DetailRow
-                      label="Transaction ID"
-                      value={data.payment.transactionId || "—"}
-                    />
-                  </div>
-                </div>
-              </DashboardSectionContent>
-            </DashboardSection>
-          )}
+      <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,3.2fr)]">
+        <BookingManagePanel
+          booking={data}
+          onCancel={() => setCancelOpen(true)}
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <BookingStatusCallout booking={data} />
+          <BookingInformation booking={data} />
         </div>
       </div>
       <ConfirmDialog
@@ -374,10 +94,12 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
         reason={{
           label: "Reason for cancellation",
           options:
-            reasons.data?.map((reason) => ({
-              value: reason.value,
-              label: reason.label,
-            })) ?? [],
+            reasons.data
+              ?.filter((reason) => !reason.needsNote)
+              .map((reason) => ({
+                value: reason.value,
+                label: reason.label,
+              })) ?? [],
           required: true,
           customReasonValue: reasons.data?.find((reason) => reason.needsNote)
             ?.value,
@@ -401,21 +123,6 @@ export function DashboardBookingDetail({ orderId }: { orderId: string }) {
           toast.success("Booking cancelled")
         }}
       />
-    </div>
-  )
-}
-
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string
-  value: React.ReactNode
-}) {
-  return (
-    <div className="flex min-w-0 items-start justify-between gap-4 border-b py-3 text-sm last:border-0">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
     </div>
   )
 }

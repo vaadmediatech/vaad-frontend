@@ -103,7 +103,7 @@ export function CampaignReportPage({ id }: { id: string }) {
           <DashboardSection variant="outlined">
             <DashboardSectionHeader title="Campaign information" />
             <DashboardSectionContent>
-              <DescriptionList className="sm:grid-cols-1">
+              <DescriptionList variant="single">
                 {entries.map(([label, value]) => (
                   <DescriptionListItem key={label ?? ""}>
                     <DescriptionListTerm>{label}</DescriptionListTerm>

@@ -40,7 +40,7 @@ function dateTimeLabel(value?: string | null) {
 
 function InformationList({ entries }: { entries: [string, ReactNode][] }) {
   return (
-    <DescriptionList className="grid-cols-1 sm:grid-cols-1">
+    <DescriptionList variant="single">
       {entries.map(([label, value]) => (
         <DescriptionListItem key={String(label)}>
           <DescriptionListTerm>{label}</DescriptionListTerm>
