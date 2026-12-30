@@ -7,10 +7,10 @@ import type {
 } from "../types"
 import { notificationEndpoints } from "./endpoints"
 
-export async function getCustomerNotifications() {
+export async function getCustomerNotifications(page = 1, limit = 10) {
   return (
     await apiClient.get<CustomerNotificationList>(notificationEndpoints.list, {
-      params: { page: 1, limit: 50 },
+      params: { page, limit },
     })
   ).data
 }

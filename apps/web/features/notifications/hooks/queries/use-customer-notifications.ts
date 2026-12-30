@@ -12,12 +12,16 @@ import {
   getCustomerNotificationUnreadCount,
 } from "../../services/api"
 
-export function useCustomerNotifications(enabled: boolean) {
+export function useCustomerNotifications(
+  enabled: boolean,
+  page = 1,
+  limit = 50
+) {
   const queryClient = useQueryClient()
   const previousUnreadCount = useRef<number | undefined>(undefined)
   const list = useQuery({
-    queryKey: customerNotificationKeys.list(),
-    queryFn: getCustomerNotifications,
+    queryKey: customerNotificationKeys.list(page, limit),
+    queryFn: () => getCustomerNotifications(page, limit),
     enabled,
   })
   const unreadCount = useQuery({

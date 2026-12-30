@@ -7,10 +7,10 @@ import type {
 } from "../types"
 import { notificationEndpoints } from "./endpoints"
 
-export async function getAdminNotifications() {
+export async function getAdminNotifications(page = 1, limit = 50) {
   return (
     await apiClient.get<AdminNotificationList>(notificationEndpoints.list, {
-      params: { page: 1, limit: 50 },
+      params: { page, limit },
     })
   ).data
 }
