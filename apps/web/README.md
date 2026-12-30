@@ -23,6 +23,8 @@ Open http://localhost:3000. Customer auth routes live under `app/auth`. The [pro
 
 Add public routes under `app` and app-specific workflows under `features`. Shared auth forms come from [@vaad/auth](../../packages/auth/README.md); shared components come from [@vaad/ui](../../packages/ui/README.md).
 
+Dashboard-owned areas are grouped under `features/dashboard` (overview, bookings, notifications, payments, profile, transactions, and watchlist). Keep each area as its own feature. The App Router dashboard route group remains in `app/(site)/(dashboard)`; this feature grouping does not change URLs.
+
 Run `pnpm --filter web lint` and `pnpm --filter web typecheck` from the root.
 
 ## Sanity Studio

@@ -16,7 +16,7 @@ import { TableSkeleton } from "@vaad/ui/components/table-skeleton"
 import { useDebouncedSearch } from "@vaad/ui/hooks/use-debounced-search"
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs"
 
-import { useCustomerBookings } from "@/features/bookings/hooks/queries/use-customer-bookings"
+import { useCustomerBookings } from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
 
 import { bookingColumns } from "./booking-columns"
 import { bookingStatusOptions, paymentStatusOptions } from "./status-options"

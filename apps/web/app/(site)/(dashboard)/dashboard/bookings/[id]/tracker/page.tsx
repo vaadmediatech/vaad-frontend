@@ -1,4 +1,4 @@
-import { CustomerCampaignTrackerPage } from "@/features/bookings/components/details/campaign-tracker-page"
+import { CustomerCampaignTrackerPage } from "@/features/dashboard/bookings/components/details/campaign-tracker-page"
 
 export default async function Page({
   params,

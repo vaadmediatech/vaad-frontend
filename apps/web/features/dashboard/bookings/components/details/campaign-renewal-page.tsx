@@ -28,11 +28,11 @@ import { StatusBadge } from "@vaad/ui/components/status-badge"
 import type { Route } from "next"
 import { useState } from "react"
 
-import { useSubmitCustomerRenewal } from "@/features/bookings/hooks/mutations/use-customer-booking-actions"
+import { useSubmitCustomerRenewal } from "@/features/dashboard/bookings/hooks/mutations/use-customer-booking-actions"
 import {
   useCustomerBooking,
   useCustomerRenewalEstimate,
-} from "@/features/bookings/hooks/queries/use-customer-bookings"
+} from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
 
 import { BookingActionUnavailable } from "./booking-action-unavailable"
 

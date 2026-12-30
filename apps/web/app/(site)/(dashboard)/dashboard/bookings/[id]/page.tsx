@@ -2,8 +2,8 @@ import { createPageMetadata } from "@vaad/seo"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { DashboardBookingDetail } from "@/features/bookings/components/details/booking-detail"
 import { orderIdSchema } from "@/features/checkout/schemas/checkout"
+import { DashboardBookingDetail } from "@/features/dashboard/bookings/components/details/booking-detail"
 
 export const metadata: Metadata = createPageMetadata({
   title: "Booking Details",

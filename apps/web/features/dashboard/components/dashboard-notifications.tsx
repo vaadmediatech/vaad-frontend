@@ -12,9 +12,9 @@ import { SectionError } from "@vaad/ui/components/section-error"
 import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
-import { useCustomerNotificationActions } from "@/features/notifications/hooks/mutations/use-customer-notification-actions"
-import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
-import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
+import { useCustomerNotificationActions } from "@/features/dashboard/notifications/hooks/mutations/use-customer-notification-actions"
+import { useCustomerNotifications } from "@/features/dashboard/notifications/hooks/queries/use-customer-notifications"
+import { mapCustomerNotification } from "@/features/dashboard/notifications/lib/map-notification"
 
 export function DashboardNotifications() {
   const { items, unreadCount, markRead, markAllRead } = useNotifications()

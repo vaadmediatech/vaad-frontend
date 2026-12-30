@@ -18,8 +18,8 @@ import {
 } from "@vaad/ui/components/description-list"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 
-import { paymentStatusDefinitions } from "@/features/bookings/constants/status"
-import type { CustomerBookingDetails } from "@/features/bookings/types"
+import { paymentStatusDefinitions } from "@/features/dashboard/bookings/constants/status"
+import type { CustomerBookingDetails } from "@/features/dashboard/bookings/types"
 
 export function BookingInformation({
   booking,

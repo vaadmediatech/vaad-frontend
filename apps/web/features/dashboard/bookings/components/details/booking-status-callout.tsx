@@ -1,7 +1,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@vaad/ui/components/alert"
 
-import type { CustomerBookingDetails } from "@/features/bookings/types"
-import { getBookingCallout } from "@/features/bookings/utils/display"
+import type { CustomerBookingDetails } from "@/features/dashboard/bookings/types"
+import { getBookingCallout } from "@/features/dashboard/bookings/utils/display"
 
 export function BookingStatusCallout({
   booking,

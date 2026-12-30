@@ -12,7 +12,7 @@ import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
 import { env } from "@/env"
-import { PaymentDetailsDialog } from "@/features/payments/components/payment-details-dialog"
+import { PaymentDetailsDialog } from "@/features/dashboard/payments/components/payment-details-dialog"
 
 import { useOutstandingPayment } from "../hooks/queries/use-customer-overview"
 

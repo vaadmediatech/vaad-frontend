@@ -7,7 +7,7 @@ import { Loading } from "@vaad/ui/components/loading"
 import { SectionError } from "@vaad/ui/components/section-error"
 import type { Route } from "next"
 
-import { useCustomerBooking } from "@/features/bookings/hooks/queries/use-customer-bookings"
+import { useCustomerBooking } from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
 
 import { BookingBoardAssets } from "./booking-board-assets"
 import { BookingBoardInformation } from "./booking-board-information"

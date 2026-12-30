@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@vaad/seo"
 
-import { WatchlistPage } from "@/features/watchlist/components/watchlist-page"
+import { WatchlistPage } from "@/features/dashboard/watchlist/components/watchlist-page"
 
 export const metadata = createPageMetadata({
   title: "My Watchlist",
