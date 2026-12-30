@@ -13,6 +13,7 @@ import {
   DashboardSectionHeader,
 } from "../dashboard/dashboard-section"
 import { EmptyState } from "../empty-state"
+import { PaginationControls } from "../pagination-controls"
 import { PopoverClose } from "../popover"
 import { ScrollArea } from "../scroll-area"
 import { SearchInput } from "../search-input"
@@ -43,6 +44,14 @@ export type NotificationViewProps<T extends NotificationData> = {
   onMarkAllRead: () => void
   renderAction?: (item: T, markRead: () => void) => ReactNode
   filters?: { value: string; label: string }[]
+}
+
+export type NotificationPaginationProps = {
+  page: number
+  pageSize: number
+  total: number
+  onPageChange: (page: number) => void
+  onPageSizeChange: (pageSize: number) => void
 }
 
 function NotificationCollection<T extends NotificationData>({
@@ -199,8 +208,12 @@ export function NotificationPopover<
 /** Shared full-page view for the same notification data and callbacks. */
 export function NotificationPage<T extends NotificationData>({
   title = "Notifications & Updates",
+  pagination,
   ...props
-}: NotificationViewProps<T> & { title?: string }) {
+}: NotificationViewProps<T> & {
+  title?: string
+  pagination?: NotificationPaginationProps
+}) {
   return (
     <>
       <DashboardPageHeader title={title} />
@@ -216,6 +229,17 @@ export function NotificationPage<T extends NotificationData>({
         />
         <DashboardSectionContent>
           <NotificationCollection {...props} />
+          {pagination && (
+            <PaginationControls
+              className="mt-6"
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              total={pagination.total}
+              onPageChange={pagination.onPageChange}
+              onPageSizeChange={pagination.onPageSizeChange}
+              pageSizes={[10, 20, 50]}
+            />
+          )}
         </DashboardSectionContent>
       </DashboardSection>
     </>

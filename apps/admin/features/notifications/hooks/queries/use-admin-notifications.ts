@@ -12,12 +12,12 @@ import {
   getAdminNotificationUnreadCount,
 } from "../../services/api"
 
-export function useAdminNotifications(enabled: boolean) {
+export function useAdminNotifications(enabled: boolean, page = 1, limit = 50) {
   const queryClient = useQueryClient()
   const previousUnreadCount = useRef<number | undefined>(undefined)
   const list = useQuery({
-    queryKey: adminNotificationKeys.list(),
-    queryFn: getAdminNotifications,
+    queryKey: adminNotificationKeys.list(page, limit),
+    queryFn: () => getAdminNotifications(page, limit),
     enabled,
   })
   const unreadCount = useQuery({
