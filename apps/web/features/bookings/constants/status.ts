@@ -5,7 +5,7 @@ import type { CustomerBookingStatus, CustomerPaymentStatus } from "../types"
 export const bookingStatusDefinitions = {
   PENDING: { label: "Pending", tone: "warning" },
   CHECKING: { label: "Checking", tone: "info" },
-  RESERVED: { label: "Reserved", tone: "neutral" },
+  RESERVED: { label: "Reserved", tone: "purple" },
   CONFIRMED: { label: "Confirmed", tone: "success" },
   CANCELLED: { label: "Cancelled", tone: "danger" },
 } satisfies Record<CustomerBookingStatus, StatusDefinition>

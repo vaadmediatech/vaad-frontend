@@ -1,10 +1,18 @@
 import { cn } from "cn"
 import type { ComponentProps } from "react"
 
-export function DescriptionList({ className, ...props }: ComponentProps<"dl">) {
+export function DescriptionList({
+  className,
+  variant = "double",
+  ...props
+}: ComponentProps<"dl"> & { variant?: "single" | "double" }) {
   return (
     <dl
-      className={cn("grid gap-x-6 gap-y-3 sm:grid-cols-2", className)}
+      className={cn(
+        "grid gap-x-6 gap-y-3",
+        variant === "single" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2",
+        className
+      )}
       {...props}
     />
   )
@@ -16,10 +24,7 @@ export function DescriptionListItem({
 }: ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "grid min-w-0 grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] gap-2 text-sm",
-        className
-      )}
+      className={cn("grid min-w-0 grid-cols-2 gap-2 text-sm", className)}
       {...props}
     />
   )

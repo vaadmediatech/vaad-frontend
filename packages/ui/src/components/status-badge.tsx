@@ -10,6 +10,7 @@ export const statusTones = {
   warning: "bg-warning/10 text-warning-foreground",
   danger: "bg-destructive/10 text-destructive",
   info: "bg-info/10 text-info-foreground",
+  purple: "bg-purple-50 text-purple-700",
   neutral: "bg-muted text-muted-foreground",
 } as const
 
