@@ -16,12 +16,12 @@ import {
   dashboardNavigation,
   dashboardRoutes,
 } from "@/constants/dashboard-navigation"
-import { useCustomerNotificationActions } from "@/features/notifications/hooks/mutations/use-customer-notification-actions"
-import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
-import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
-import { customerOverviewQueryKeys } from "@/features/overview/constants/queries"
-import { PaymentReturnDialog } from "@/features/payments/components/payment-return-dialog"
-import { transactionQueryKeys } from "@/features/transactions/constants/queries"
+import { useCustomerNotificationActions } from "@/features/dashboard/notifications/hooks/mutations/use-customer-notification-actions"
+import { useCustomerNotifications } from "@/features/dashboard/notifications/hooks/queries/use-customer-notifications"
+import { mapCustomerNotification } from "@/features/dashboard/notifications/lib/map-notification"
+import { customerOverviewQueryKeys } from "@/features/dashboard/overview/constants/queries"
+import { PaymentReturnDialog } from "@/features/dashboard/payments/components/payment-return-dialog"
+import { transactionQueryKeys } from "@/features/dashboard/transactions/constants/queries"
 
 import { DashboardCommandPalette } from "./dashboard-command-palette"
 import { DashboardNotifications } from "./dashboard-notifications"

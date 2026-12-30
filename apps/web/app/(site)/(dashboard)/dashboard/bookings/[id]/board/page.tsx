@@ -1,4 +1,4 @@
-import { CustomerBookingBoardPage } from "@/features/bookings/components/details/booking-board-page"
+import { CustomerBookingBoardPage } from "@/features/dashboard/bookings/components/details/booking-board-page"
 
 export default async function Page({
   params,

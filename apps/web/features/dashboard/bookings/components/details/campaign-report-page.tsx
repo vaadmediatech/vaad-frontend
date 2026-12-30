@@ -26,7 +26,7 @@ import { useState } from "react"
 import {
   useCustomerBooking,
   useCustomerCampaignReport,
-} from "@/features/bookings/hooks/queries/use-customer-bookings"
+} from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
 
 import { BookingActionUnavailable } from "./booking-action-unavailable"
 import { CampaignAnalyticsDialog } from "./campaign-analytics-dialog"

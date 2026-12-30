@@ -12,6 +12,8 @@ VAAD contains three Next.js applications and shared workspace packages. Apps own
 
 Each app owns its `auth.ts`, `proxy.ts`, environment schema and provider composition. Route files render feature components or adapt route parameters. Admin feature code lives in `apps/admin/features`, with the dashboard in `overview` and board workflows in `boards`.
 
+The web app groups customer dashboard areas under `apps/web/features/dashboard`, with separate subfeatures for overview, bookings, notifications, payments, profile, transactions and watchlist. Public marketing and discovery features remain alongside that group at the top level. This is feature ownership structure; the App Router route group remains under `app/(site)/(dashboard)` and URLs are unchanged.
+
 ## Shared packages
 
 | Package                                                                                        | Boundary                                                                            |

@@ -8,7 +8,7 @@ import { SectionError } from "@vaad/ui/components/section-error"
 import { Skeleton } from "@vaad/ui/components/skeleton"
 import { Stat, StatLabel, StatValue } from "@vaad/ui/components/stat"
 
-import { useCustomerBookingStats } from "@/features/bookings/hooks/queries/use-customer-bookings"
+import { useCustomerBookingStats } from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
 
 const stats = [
   ["totalBookings", "Total Bookings"],

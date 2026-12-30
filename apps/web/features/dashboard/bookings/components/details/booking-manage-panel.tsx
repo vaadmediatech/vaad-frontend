@@ -16,10 +16,10 @@ import type { Route } from "next"
 import { useRouter } from "next/navigation"
 
 import { env } from "@/env"
-import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
-import type { CustomerBookingDetails } from "@/features/bookings/types"
 import { PaymentButton } from "@/features/checkout/components/payment-button"
 import { useResumePayment } from "@/features/checkout/hooks/mutations/use-checkout-mutations"
+import { bookingStatusDefinitions } from "@/features/dashboard/bookings/constants/status"
+import type { CustomerBookingDetails } from "@/features/dashboard/bookings/types"
 
 export function BookingManagePanel({
   booking,

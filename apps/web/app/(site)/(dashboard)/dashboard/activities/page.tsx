@@ -1,4 +1,4 @@
-import { ActivitiesPage } from "@/features/overview/components/activities-page"
+import { ActivitiesPage } from "@/features/dashboard/overview/components/activities-page"
 
 export default function Page() {
   return <ActivitiesPage />

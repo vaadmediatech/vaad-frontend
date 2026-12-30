@@ -11,9 +11,9 @@ import type { LandingBoards, PublicBoard } from "@vaad/billboards"
 import type { PaginatedResponse } from "@vaad/types"
 import { usePathname, useRouter } from "next/navigation"
 
-import { watchlistQueryKeys } from "@/features/watchlist/constants/queries"
-import { useWatchlistBoardState } from "@/features/watchlist/hooks/queries/use-watchlist-board-state"
-import { setWatchlistState } from "@/features/watchlist/services/watchlist"
+import { watchlistQueryKeys } from "@/features/dashboard/watchlist/constants/queries"
+import { useWatchlistBoardState } from "@/features/dashboard/watchlist/hooks/queries/use-watchlist-board-state"
+import { setWatchlistState } from "@/features/dashboard/watchlist/services/watchlist"
 
 import { billboardKeys } from "../../constants/queries"
 

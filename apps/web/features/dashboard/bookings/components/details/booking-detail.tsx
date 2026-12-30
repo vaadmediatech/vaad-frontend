@@ -9,12 +9,12 @@ import { SectionError } from "@vaad/ui/components/section-error"
 import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
-import { useCancelCustomerBooking } from "@/features/bookings/hooks/mutations/use-customer-booking-actions"
+import { useCancelCustomerBooking } from "@/features/dashboard/bookings/hooks/mutations/use-customer-booking-actions"
 import {
   useCustomerBooking,
   useCustomerCancellationReasons,
-} from "@/features/bookings/hooks/queries/use-customer-bookings"
-import type { CustomerCancellationReason } from "@/features/bookings/types"
+} from "@/features/dashboard/bookings/hooks/queries/use-customer-bookings"
+import type { CustomerCancellationReason } from "@/features/dashboard/bookings/types"
 
 import { BookingInformation } from "./booking-information"
 import { BookingManagePanel } from "./booking-manage-panel"

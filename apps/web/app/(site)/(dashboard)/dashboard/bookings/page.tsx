@@ -1,7 +1,7 @@
 import { createPageMetadata } from "@vaad/seo"
 import type { Metadata } from "next"
 
-import { BookingsList } from "@/features/bookings/components/list/bookings-list"
+import { BookingsList } from "@/features/dashboard/bookings/components/list/bookings-list"
 
 export const metadata: Metadata = createPageMetadata({
   title: "My Bookings",

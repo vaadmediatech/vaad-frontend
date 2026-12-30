@@ -20,7 +20,7 @@ import { SectionError } from "@vaad/ui/components/section-error"
 import Link from "next/link"
 
 import { BoardAvailability } from "@/features/billboards/components/board-availability"
-import { useWatchlist } from "@/features/watchlist/hooks/queries/use-watchlist"
+import { useWatchlist } from "@/features/dashboard/watchlist/hooks/queries/use-watchlist"
 
 export function WatchBoardList({ userId }: { userId: string }) {
   const query = useWatchlist(userId, { search: "", availability: "all" })

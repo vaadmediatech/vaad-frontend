@@ -19,7 +19,7 @@ import { useState } from "react"
 
 import { dashboardRoutes } from "@/constants/dashboard-navigation"
 import { env } from "@/env"
-import { PaymentDetailsDialog } from "@/features/payments/components/payment-details-dialog"
+import { PaymentDetailsDialog } from "@/features/dashboard/payments/components/payment-details-dialog"
 
 import { getTransactionColumns } from "../columns/transaction-columns"
 import { transactionStatusOptions } from "../constants/status"
