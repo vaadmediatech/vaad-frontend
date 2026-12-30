@@ -5,6 +5,7 @@ export const boardEndpoints = {
   assets: "/billboards/assets",
   landing: "/billboards/search",
   explore: "/billboards/explore",
+  frequentlyBooked: "/billboards/frequently-booked",
   favorite: "/billboards/favorite",
 } as const
 
@@ -22,6 +23,14 @@ export type PublicBoard = BoardCore & {
 
 export type LandingBoards = {
   landingPageBillboards: Record<string, PublicBoard[]>
+}
+
+export type FrequentlyBookedBoard = PublicBoard & {
+  bookingCount: number
+}
+
+export type FrequentlyBookedBoards = {
+  boards: FrequentlyBookedBoard[]
 }
 
 export type ExploreBoardParams = {
@@ -50,6 +59,18 @@ export async function getLandingBoards(
   client: ReturnType<typeof createApiClient>
 ) {
   return (await client.get<LandingBoards>(boardEndpoints.landing)).data
+}
+
+/** Fetch approved billboards ordered by non-cancelled booking count. */
+export async function getFrequentlyBookedBoards(
+  client: ReturnType<typeof createApiClient>,
+  limit = 3
+) {
+  return (
+    await client.get<FrequentlyBookedBoards>(boardEndpoints.frequentlyBooked, {
+      params: { limit },
+    })
+  ).data
 }
 
 /** Fetch a page of public boards for a specific media type. */
