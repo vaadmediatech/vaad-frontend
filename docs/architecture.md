@@ -42,7 +42,7 @@ The app proxy applies its route policy and redirects to login or session recover
 
 Admin feature requests use the app's authenticated API client. The auth package supplies session and refresh callbacks to the transport. The transport attaches bearer credentials, normalizes errors and can retry a safe read once after refresh. Write replay requires explicit opt-in. Create clients with user credentials per server request.
 
-See [auth](../packages/auth/README.md) and [API client](../packages/api-client/README.md) for recovery behavior and integration limits. The [backend follow-ups](backend-follow-ups.md) track unresolved contracts.
+See [auth](../packages/auth/README.md) and [API client](../packages/api-client/README.md) for recovery behavior and integration limits. Check the [backend API reference](api.md) for endpoint contracts.
 
 ## Feature data flow
 
