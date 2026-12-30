@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loading } from "@vaad/ui/components/loading"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -25,6 +26,8 @@ import {
   checkoutFormSchema,
 } from "../schemas/checkout"
 import { emptyCheckoutDraft, useCheckoutDraft } from "../store/checkout-draft"
+import type { CheckoutIntent } from "../utils/checkout-intent"
+import { serializeCheckoutIntent } from "../utils/checkout-intent"
 import { findMatchingOrders } from "../utils/find-matching-orders"
 import { summaryRows } from "../utils/format"
 import { redirectToPayment } from "../utils/payment"
@@ -33,7 +36,13 @@ import { CheckoutBrandFields } from "./checkout-brand-fields"
 import { CheckoutPaymentPanel } from "./checkout-payment-panel"
 import { PaymentInitializationDialog } from "./payment-initialization-dialog"
 
-export function CheckoutFormPage({ userId }: { userId: string }) {
+export function CheckoutFormPage({
+  userId,
+  intent,
+}: {
+  userId: string
+  intent: CheckoutIntent
+}) {
   const [hydrated, setHydrated] = useState(false)
   useEffect(() => {
     const check = () =>
@@ -50,13 +59,19 @@ export function CheckoutFormPage({ userId }: { userId: string }) {
     }
   }, [])
   return hydrated ? (
-    <CheckoutFormContent userId={userId} />
+    <CheckoutFormContent userId={userId} intent={intent} />
   ) : (
     <Loading label="Loading your booking…" />
   )
 }
 
-function CheckoutFormContent({ userId }: { userId: string }) {
+function CheckoutFormContent({
+  userId,
+  intent,
+}: {
+  userId: string
+  intent: CheckoutIntent
+}) {
   const router = useRouter()
   const items = useCartStore((state) => state.items)
   const removeItem = useCartStore((state) => state.removeItem)
@@ -89,19 +104,37 @@ function CheckoutFormContent({ userId }: { userId: string }) {
     return unsubscribe
   }, [subscribe, saveDraft, userId])
 
-  const orderItems = items.map((item) => ({
-    billboardId: item.boardId,
-    durationInMonths: item.months,
-    startDate: item.startDate,
-  }))
-  const expiredItems = items.filter(
+  const orderItems =
+    intent.mode === "direct"
+      ? [intent.item]
+      : intent.mode === "cart"
+        ? items.map((item) => ({
+            billboardId: item.boardId,
+            durationInMonths: item.months,
+            startDate: item.startDate,
+          }))
+        : []
+  const expiredItems = orderItems.filter(
     (item) => item.startDate && isBookingDateInPast(item.startDate)
   )
   const hasExpiredDates = expiredItems.length > 0
+  const reviewHref: Route =
+    intent.mode === "direct"
+      ? (`/billboards/${intent.item.billboardId}` as Route)
+      : "/cart"
+  const checkoutPath =
+    intent.mode === "direct"
+      ? `/checkout${serializeCheckoutIntent({
+          mode: "direct",
+          billboardId: intent.item.billboardId,
+          durationInMonths: intent.item.durationInMonths,
+          startDate: intent.item.startDate,
+        })}`
+      : "/checkout"
   const summary = useBookingSummary(userId, orderItems)
   const mutation = useSubmitCheckout(userId, {
     redirectUrl: new URL("/checkout/payment", env.NEXT_PUBLIC_SITE_URL).href,
-    cancelUrl: new URL("/checkout", env.NEXT_PUBLIC_SITE_URL).href,
+    cancelUrl: new URL(checkoutPath, env.NEXT_PUBLIC_SITE_URL).href,
   })
   const uncertain = mutation.isError && isAmbiguousCheckoutError(mutation.error)
   const recovery = useSavedOrders(userId, uncertain)
@@ -135,7 +168,8 @@ function CheckoutFormContent({ userId }: { userId: string }) {
       },
       {
         onSuccess: (order) => {
-          orderItems.forEach((item) => removeItem(item.billboardId))
+          if (intent.mode === "cart")
+            orderItems.forEach((item) => removeItem(item.billboardId))
           if (type === "CONFIRMED") {
             setPendingOrder(userId, order._id)
             if (order.paymentLink) {
@@ -175,7 +209,20 @@ function CheckoutFormContent({ userId }: { userId: string }) {
     )()
   }
 
-  if (!items.length)
+  if (intent.mode === "invalid-direct")
+    return (
+      <div className="space-y-4" role="alert">
+        <h1 className="text-2xl font-semibold">This booking link is invalid</h1>
+        <p className="text-muted-foreground">
+          Return to the billboard page and choose your booking details again.
+        </p>
+        <Link className="text-primary underline" href="/explore">
+          Browse billboards
+        </Link>
+      </div>
+    )
+
+  if (!orderItems.length)
     return (
       <>
         <div className="space-y-4">
@@ -193,19 +240,23 @@ function CheckoutFormContent({ userId }: { userId: string }) {
         <div className="space-y-6">
           {!orderItems.every((item) => !!item.startDate) ? (
             <p role="alert">
-              Select a start date for every board in your cart.{" "}
-              <Link href="/cart" className="underline">
-                Review cart
+              {intent.mode === "direct"
+                ? "Select a valid start date for this billboard. "
+                : "Select a start date for every board in your cart. "}
+              <Link href={reviewHref} className="underline">
+                {intent.mode === "direct" ? "Review billboard" : "Review cart"}
               </Link>
             </p>
           ) : hasExpiredDates ? (
             <div role="alert" className="space-y-2 text-destructive">
               <p>
-                {expiredItems.map((item) => item.title).join(", ")}: start date
+                The selected start date
                 {expiredItems.length === 1 ? " has" : "s have"} passed.
               </p>
-              <Link href="/cart" className="underline">
-                Review your cart and choose a new date.
+              <Link href={reviewHref} className="underline">
+                {intent.mode === "direct"
+                  ? "Return to the billboard and choose a new date."
+                  : "Review your cart and choose a new date."}
               </Link>
             </div>
           ) : summary.isPending ? (
@@ -213,8 +264,10 @@ function CheckoutFormContent({ userId }: { userId: string }) {
           ) : summary.isError ? (
             <div role="alert" className="space-y-2 text-destructive">
               <p>{summary.error.message}</p>
-              <Link href="/cart" className="underline">
-                Review your cart
+              <Link href={reviewHref} className="underline">
+                {intent.mode === "direct"
+                  ? "Review billboard"
+                  : "Review your cart"}
               </Link>
             </div>
           ) : (
