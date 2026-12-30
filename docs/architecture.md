@@ -6,7 +6,7 @@ VAAD contains three Next.js applications and shared workspace packages. Apps own
 
 | App                          | Current responsibility                                                                                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [web](../apps/web)           | Public website and customer authentication. The home page currently contains a UI starter screen.                                                                    |
+| [web](../apps/web)           | Public marketing site, customer authentication, billboard discovery and checkout, customer dashboard, and Sanity content.                                            |
 | [admin](../apps/admin)       | Internal operations dashboard, board and discount management, and routes for bookings, customers, media partners and transactions. Feature coverage varies by route. |
 | [partners](../apps/partners) | Media partner authentication and a protected workspace entry point.                                                                                                  |
 
@@ -23,6 +23,9 @@ Each app owns its `auth.ts`, `proxy.ts`, environment schema and provider composi
 | [providers](../packages/providers)                                                             | React Query, nuqs, tooltip and toast composition, top loader and font configuration |
 | [hooks](../packages/hooks)                                                                     | Shared form navigation, upload state and file preview behavior                      |
 | [assets](../packages/assets)                                                                   | Brand assets shared across features                                                 |
+| [billboards](../packages/billboards)                                                           | Shared public billboard endpoint contracts and transport-accepting API functions    |
+| [seo](../packages/seo)                                                                         | Shared Next.js metadata helpers                                                     |
+| [monitoring](../packages/monitoring)                                                           | Client and server monitoring entry points                                           |
 | [types](../packages/types), [constants](../packages/constants), [lib](../packages/lib)         | Shared type contracts, runtime constants and focused utilities                      |
 | [eslint-config](../packages/eslint-config), [typescript-config](../packages/typescript-config) | Workspace tooling configuration                                                     |
 
@@ -48,7 +51,7 @@ See [auth](../packages/auth/README.md) and [API client](../packages/api-client/R
 
 A typical admin feature connects its route to a feature component, a React Query hook, and a feature service that calls the app's API client. Endpoint paths and request functions live with the feature. Query keys are shared within the feature so mutations can invalidate related data.
 
-For example, the [board creation mutation](../apps/admin/features/boards/hooks/mutations/use-create-board.ts) calls the [board service](../apps/admin/features/boards/services/api/board.ts) and invalidates board queries on success. Board drafts use a [user scoped store](../apps/admin/features/boards/store/board-draft.ts) backed by local storage.
+For example, the [board creation mutation](../apps/admin/features/boards/hooks/mutations/use-create-board.ts) calls the [board service](../apps/admin/features/boards/services/api/board.ts) and invalidates board queries on success. Board drafts use a [user scoped store](../apps/admin/features/boards/store/board-draft.ts) backed by local storage. The web app's [customer overview](../apps/web/features/overview/components/customer-dashboard-overview.tsx) composes its own independent section queries; the campaign reminder stores only client UI dismissal and snooze state in Zustand.
 
 React Query owns server data. nuqs holds URL state such as pagination and filters. Zustand is available for client state that needs sharing or persistence. Dashboard sections query independently so a failed section can show its own error state.
 

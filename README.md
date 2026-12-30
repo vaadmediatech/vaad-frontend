@@ -26,24 +26,26 @@ Run one command per terminal, or use `pnpm dev` to start all three apps.
 
 ## Workspace
 
-| App                       | Responsibility                                                            |
-| ------------------------- | ------------------------------------------------------------------------- |
-| [web](apps/web)           | Public website and customer authentication                                |
-| [admin](apps/admin)       | Internal dashboard, board and discount management, and other admin routes |
-| [partners](apps/partners) | Media partner authentication and workspace entry point                    |
+| App                       | Responsibility                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| [web](apps/web)           | Public marketing site, customer authentication, discovery, checkout, dashboard, and content |
+| [admin](apps/admin)       | Internal dashboard, board and discount management, and other admin routes                   |
+| [partners](apps/partners) | Media partner authentication and workspace entry point                                      |
 
 The admin app also contains routes whose feature implementation may still be in progress. The presence of a route alone does not establish backend support.
 
-| Package                                                                                  | Responsibility                                                           |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [ui](packages/ui)                                                                        | Shared UI components, hooks, and design tokens                           |
-| [auth](packages/auth)                                                                    | Shared authentication flows, session handling, and client/server helpers |
-| [api-client](packages/api-client)                                                        | Axios transport, authentication callbacks, and error normalization       |
-| [location](packages/location)                                                            | Address search, map components, and provider boundaries                  |
-| [providers](packages/providers)                                                          | Shared React providers and query client setup                            |
-| [hooks](packages/hooks), [lib](packages/lib)                                             | Reusable hooks and utilities                                             |
-| [types](packages/types), [constants](packages/constants), [assets](packages/assets)      | Shared contracts, runtime constants, and brand assets                    |
-| [eslint-config](packages/eslint-config), [typescript-config](packages/typescript-config) | Shared tooling configuration                                             |
+| Package                                                                                                                | Responsibility                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [ui](packages/ui)                                                                                                      | Shared UI components, hooks, and design tokens                                   |
+| [auth](packages/auth)                                                                                                  | Shared authentication flows, session handling, and client/server helpers         |
+| [api-client](packages/api-client)                                                                                      | Axios transport, authentication callbacks, and error normalization               |
+| [location](packages/location)                                                                                          | Address search, map components, and provider boundaries                          |
+| [providers](packages/providers)                                                                                        | Shared React providers and query client setup                                    |
+| [hooks](packages/hooks), [lib](packages/lib)                                                                           | Reusable hooks and utilities                                                     |
+| [billboards](packages/billboards), [types](packages/types), [constants](packages/constants), [assets](packages/assets) | Shared billboard contracts, cross-app types, runtime constants, and brand assets |
+| [seo](packages/seo)                                                                                                    | Shared Next.js metadata helpers                                                  |
+| [monitoring](packages/monitoring)                                                                                      | Client and server monitoring entry points                                        |
+| [eslint-config](packages/eslint-config), [typescript-config](packages/typescript-config)                               | Shared tooling configuration                                                     |
 
 Apps configure their own authentication and API endpoints. Feature-specific requests and React Query hooks live with the owning feature, such as [admin boards](apps/admin/features/boards). See [Architecture](docs/architecture.md) for shared-code conventions and [the backend API reference](docs/api.md) when checking endpoint contracts. Confirm the relevant frontend implementation and backend contract before integrating.
 
@@ -78,4 +80,3 @@ To preview release analysis with GitHub authentication, run `pnpm release:dry-ru
 - [Location setup and usage](packages/location/README.md)
 - [API client behavior](packages/api-client/README.md)
 - [Design tokens](docs/design-tokens.md)
-- [Backlog](docs/backlog.md)

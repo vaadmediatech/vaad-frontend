@@ -1,6 +1,6 @@
 # VAAD Web
 
-Public website and customer authentication app. The home page currently contains a shared UI starter screen.
+Public marketing site and customer app. It includes billboard discovery, cart and checkout, customer authentication, the customer dashboard, and a Sanity-backed blog and content studio.
 
 ## Run locally
 
@@ -18,6 +18,8 @@ pnpm dev:web
 ```
 
 Open http://localhost:3000. Customer auth routes live under `app/auth`. The [proxy](proxy.ts) applies protection to the profile, settings and account path prefixes.
+
+The dashboard route is composed from the `features/overview` feature. Its sections query customer metrics, outstanding payment, active campaigns, recent activity, and the watchlist independently. The upcoming campaign reminder uses the shared Notice component, stays fixed near the upper-right of the viewport, and stores per-user dismissal and snooze state in browser storage. “Remind Later” shows a toast and snoozes the reminder for 24 hours.
 
 ## Develop
 
