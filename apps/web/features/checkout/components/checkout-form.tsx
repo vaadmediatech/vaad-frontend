@@ -180,7 +180,7 @@ function CheckoutFormContent({ userId }: { userId: string }) {
       <>
         <div className="space-y-4">
           <h1 className="text-2xl font-semibold">Your cart is empty</h1>
-          <Link className="text-primary underline" href="/#billboards">
+          <Link className="text-primary underline" href="/">
             Browse boards
           </Link>
         </div>

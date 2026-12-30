@@ -1,9 +1,10 @@
 "use client"
 
 import type { PublicBoard } from "@vaad/billboards"
-import { Button } from "@vaad/ui/components/button"
+import { buttonVariants } from "@vaad/ui/components/button"
 import { ShimmerImage } from "@vaad/ui/components/image"
 import type { Route } from "next"
+import Link from "next/link"
 
 import { BillboardSection } from "./billboard-section"
 import { SectionReveal } from "./section-reveal"
@@ -48,7 +49,12 @@ export function TransitSection({
                 Seen by thousands of riders and pedestrians on every route.
               </p>
               <div className="mt-4">
-                <Button>Book now</Button>
+                <Link
+                  className={buttonVariants()}
+                  href={"/outdoor-advertising"}
+                >
+                  Book now
+                </Link>
               </div>
             </div>
           </div>

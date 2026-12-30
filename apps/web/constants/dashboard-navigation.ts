@@ -14,6 +14,8 @@ export const dashboardRoutes = {
   home: "/dashboard" as Route,
   watchlist: "/dashboard/watchlist" as Route,
   bookings: "/dashboard/bookings" as Route,
+  activeCampaigns: "/dashboard/active-campaigns" as Route,
+  activities: "/dashboard/activities" as Route,
   transactions: "/dashboard/transactions" as Route,
   help: "/dashboard/help" as Route,
   notifications: "/dashboard/notifications" as Route,

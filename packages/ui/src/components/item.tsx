@@ -5,13 +5,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import * as React from "react"
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
+type ItemGroupProps = React.ComponentProps<"div"> & {
+  spacing?: "default" | "none"
+}
+
+function ItemGroup({
+  className,
+  spacing = "default",
+  ...props
+}: ItemGroupProps) {
   return (
     <div
       role="list"
       data-slot="item-group"
       className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        "group/item-group flex w-full flex-col has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        spacing === "default" && "gap-4",
         className
       )}
       {...props}
@@ -19,15 +28,20 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+type ItemSeparatorProps = React.ComponentProps<typeof Separator> & {
+  variant?: "default" | "subtle"
+}
+
 function ItemSeparator({
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof Separator>) {
+}: ItemSeparatorProps) {
   return (
     <Separator
       data-slot="item-separator"
       orientation="horizontal"
-      className={cn("my-2", className)}
+      className={cn("my-2", variant === "subtle" && "bg-grey-20", className)}
       {...props}
     />
   )

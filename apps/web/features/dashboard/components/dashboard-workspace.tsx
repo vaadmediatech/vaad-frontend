@@ -19,6 +19,7 @@ import {
 import { useCustomerNotificationActions } from "@/features/notifications/hooks/mutations/use-customer-notification-actions"
 import { useCustomerNotifications } from "@/features/notifications/hooks/queries/use-customer-notifications"
 import { mapCustomerNotification } from "@/features/notifications/lib/map-notification"
+import { customerOverviewQueryKeys } from "@/features/overview/constants/queries"
 import { PaymentReturnDialog } from "@/features/payments/components/payment-return-dialog"
 import { transactionQueryKeys } from "@/features/transactions/constants/queries"
 
@@ -45,6 +46,10 @@ export function DashboardWorkspace({
     notifications.unreadCount.data?.unreadCount ??
     notifications.list.data?.unreadCount ??
     0
+  const paymentReturnQueryKeys = useMemo(
+    () => [transactionQueryKeys.all, customerOverviewQueryKeys.all],
+    []
+  )
 
   return (
     <SessionGate
@@ -86,9 +91,7 @@ export function DashboardWorkspace({
           <DashboardContent>{children}</DashboardContent>
         </DashboardShell>
         <Suspense fallback={null}>
-          <PaymentReturnDialog
-            queryKeysToInvalidate={[transactionQueryKeys.all]}
-          />
+          <PaymentReturnDialog queryKeysToInvalidate={paymentReturnQueryKeys} />
         </Suspense>
       </NotificationProvider>
     </SessionGate>

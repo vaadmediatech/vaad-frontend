@@ -22,10 +22,7 @@ export default function Page() {
       <main className="mx-auto flex min-h-[65vh] max-w-5xl flex-col py-12">
         <CartContent
           continueAction={
-            <Button
-              variant="outline-primary"
-              render={<Link href="/#billboards" />}
-            >
+            <Button variant="outline-primary" render={<Link href="/" />}>
               Continue booking
             </Button>
           }

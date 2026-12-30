@@ -9,7 +9,7 @@ export const publicRoutes = {
   faqs: "/faqs" as Route,
   blog: "/blog" as Route,
   howItWorks: "/#how-it-works" as Route,
-  billboards: "/#billboards" as Route,
+  billboards: "/" as Route,
   explore: "/explore" as Route,
   outdoorAdvertising: "/outdoor-advertising" as Route,
   transitAdvertising: "/transit-advertising" as Route,
