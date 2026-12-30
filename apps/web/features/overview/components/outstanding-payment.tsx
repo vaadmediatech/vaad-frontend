@@ -37,21 +37,18 @@ export function OutstandingPayment({ userId }: { userId: string }) {
     <>
       <DashboardSection variant="primary-subtle">
         <DashboardSectionContent>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
             <div className="min-w-0">
               <p className="font-semibold">Outstanding Payment</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Booking {payment.bookingRef} is awaiting payment. Complete your
                 payment to proceed.
               </p>
-              <Button className="mt-3" onClick={() => setInvoiceOpen(true)}>
-                <ReceiptTextIcon /> View Invoice
-              </Button>
             </div>
-            <div className="shrink-0 sm:text-right">
+            <div className="order-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:order-none sm:block sm:justify-self-end sm:text-right">
               {expiresInDays != null && (
                 <StatusBadge
-                  className="mb-2"
+                  className="sm:mb-2"
                   size="sm"
                   status="expiring"
                   definitions={{
@@ -66,6 +63,12 @@ export function OutstandingPayment({ userId }: { userId: string }) {
                 {formatCurrency(payment.amount)}
               </p>
             </div>
+            <Button
+              className="order-3 w-full sm:order-none sm:col-start-1 sm:w-auto"
+              onClick={() => setInvoiceOpen(true)}
+            >
+              <ReceiptTextIcon /> View Invoice
+            </Button>
           </div>
         </DashboardSectionContent>
       </DashboardSection>
