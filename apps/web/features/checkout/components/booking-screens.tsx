@@ -105,7 +105,7 @@ function BookingsContent({
             </div>
             <Button
               variant="outline-primary"
-              render={<Link href={`/checkout/orders/${order._id}`} />}
+              render={<Link href={`/dashboard/bookings/${order._id}`} />}
             >
               View booking
             </Button>
