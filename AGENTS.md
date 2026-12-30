@@ -88,6 +88,7 @@ Use `apps/admin/features/overview` as a reference. Create only the parts a featu
 
 ## Delivery
 
+- Do not push implementation commits directly to `dev`. Work on a feature branch and open a PR; push directly to `dev` only when the user explicitly authorizes it. Open a PR for completed changes unless the user explicitly asks for a different delivery path.
 - After changes, run `pnpm lint` and `pnpm typecheck`. Fix errors before delivery.
 - Keep tests focused on meaningful behavior. Avoid tests that only mirror trivial implementation details.
 - For PRs, use `.github/pull_request_template.md`. Begin the Description with “This PR”, describe the resulting behavior and report relevant validation and unresolved integrations.
