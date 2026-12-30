@@ -20,7 +20,7 @@ export default function HomePage() {
   return (
     <>
       <HeroBackground priority video={videos.hero}>
-        <HeroBackground.Container className="flex min-h-[340px] flex-col justify-center md:min-h-[calc(80svh-9rem)] md:pb-20">
+        <HeroBackground.Container className="flex min-h-[340px] flex-col justify-center pb-22 md:min-h-[calc(80svh-9rem)] md:pb-20">
           <HeroBackground.Title>
             Find It, Book It,
             <br /> Go Live!
