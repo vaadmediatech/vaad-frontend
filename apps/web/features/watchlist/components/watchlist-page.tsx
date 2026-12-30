@@ -239,7 +239,7 @@ function WatchlistContent({ userId }: WatchlistPageContentProps) {
           )}
 
           {isFetchingNextPage && (
-            <Loading className="mt-5" label="Loading more billboards…" />
+            <Loading className="mt-5" label="Loading more watchlist....." />
           )}
           <div ref={setSentinelNode} aria-hidden="true" className="h-px" />
         </DashboardSectionContent>
