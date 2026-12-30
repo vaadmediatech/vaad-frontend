@@ -1,6 +1,8 @@
 "use client"
 
+import { useSession } from "@vaad/auth/client"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
+import { toast } from "@vaad/ui/components/notify"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import {
   ChartNoAxesColumnIncreasingIcon,
@@ -13,8 +15,11 @@ import {
 import type { Route } from "next"
 import { useRouter } from "next/navigation"
 
+import { env } from "@/env"
 import { bookingStatusDefinitions } from "@/features/bookings/constants/status"
 import type { CustomerBookingDetails } from "@/features/bookings/types"
+import { PaymentButton } from "@/features/checkout/components/payment-button"
+import { useResumePayment } from "@/features/checkout/hooks/mutations/use-checkout-mutations"
 
 export function BookingManagePanel({
   booking,
@@ -24,6 +29,22 @@ export function BookingManagePanel({
   onCancel: () => void
 }) {
   const router = useRouter()
+  const { data: session } = useSession()
+  const userId = session?.user?.id ?? ""
+  const resumePayment = useResumePayment(userId, {
+    redirectUrl: new URL(
+      `/dashboard/bookings/${booking.bookingId}`,
+      env.NEXT_PUBLIC_SITE_URL
+    ).href,
+    cancelUrl: new URL(
+      `/dashboard/bookings/${booking.bookingId}`,
+      env.NEXT_PUBLIC_SITE_URL
+    ).href,
+  })
+  const canPay =
+    booking.paymentStatus === "AWAITING_PAYMENT" &&
+    booking.bookingStatus !== "CANCELLED" &&
+    Boolean(booking.payment?.orderId && userId)
 
   return (
     <aside className="min-w-0 rounded-lg border border-(--color-divider) bg-card p-4">
@@ -89,16 +110,37 @@ export function BookingManagePanel({
                   },
                 ]
               : []),
-            ...(booking.actions.canPay
+            ...(canPay
               ? [
                   {
                     id: "payment",
                     label: "Complete payment",
                     icon: <CreditCardIcon />,
-                    onSelect: () =>
-                      router.push(
-                        `/checkout/orders/${booking.payment?.orderId ?? booking.bookingId}` as Route
-                      ),
+                    content: (
+                      <PaymentButton
+                        variant="ghost"
+                        className="w-full justify-start"
+                        pending={resumePayment.isPending}
+                        loadingText="Initialiazing...."
+                        onClick={() => {
+                          const orderId = booking.payment?.orderId
+                          if (!orderId) return
+                          resumePayment.mutate(orderId, {
+                            onError: () =>
+                              toast.error(
+                                "Could not start the payment. Please try again."
+                              ),
+                          })
+                        }}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="text-primary [&_svg]:size-5">
+                            <CreditCardIcon />
+                          </span>
+                          Complete payment
+                        </span>
+                      </PaymentButton>
+                    ),
                   },
                 ]
               : []),
