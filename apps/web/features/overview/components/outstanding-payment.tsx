@@ -64,7 +64,7 @@ export function OutstandingPayment({ userId }: { userId: string }) {
               </p>
             </div>
             <Button
-              className="order-3 w-full sm:order-none sm:col-start-1 sm:w-auto"
+              className="order-3 w-full sm:order-none sm:col-start-1 sm:w-auto sm:justify-self-start"
               onClick={() => setInvoiceOpen(true)}
             >
               <ReceiptTextIcon /> View Invoice
