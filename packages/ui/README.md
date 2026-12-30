@@ -13,6 +13,8 @@ import { Logo } from "@vaad/ui/components/logo"
 
 Import components through their exported subpaths. Use component variants for appearance and semantic tokens for colors. Keep feature-specific composition in the app or owning feature package.
 
+`@vaad/ui/components/notice` exports a composable notice card. Use `Notice`, `NoticeHeader`, `NoticeTitle`, `NoticeDescription`, `NoticeContent`, and `NoticeActions` to assemble notices; `NoticeClose` and `NoticeToggle` add optional dismiss and collapse controls. The card supports default and compact sizing, and actions can be horizontal or stacked. Use shared `Button` variants for actions rather than recreating button styles. `muted` provides a filled low-emphasis button surface.
+
 ## Styles and behavior
 
 Import `@vaad/ui/globals.css` in the app's root layout and use `@vaad/ui/postcss.config` for the shared PostCSS configuration. The stylesheet includes Tailwind sources for shared components, auth and location. See [Design tokens](../../docs/design-tokens.md) for token mappings.

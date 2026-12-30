@@ -56,9 +56,9 @@ or editing; for a general codebase orientation, review every listed area.
 1. Read the root [AGENTS.md](../AGENTS.md) first. It defines ownership, coding,
    design, state, API, security and delivery rules.
 2. Read the app-specific instructions before touching an app:
-   [web](../apps/web/AGENTS.md), [admin](../apps/admin/AGENTS.md). No
-   `apps/partners/AGENTS.md` was present at the time of this handover; continue
-   to follow the root rules and the partners README.
+   [web](../apps/web/AGENTS.md) and [admin](../apps/admin/AGENTS.md). The
+   repository currently has no `apps/partners/AGENTS.md`; check again when
+   working there and follow the root rules and partners README.
 3. Read [the root README](../README.md),
    [architecture guide](architecture.md),
    [design tokens guide](design-tokens.md), and the README for the owning app
@@ -92,7 +92,8 @@ feature. Use the existing structure rather than creating a parallel abstraction.
 
 ### Workspace commands
 
-Use Node 26.15.0 (`.nvmrc`) and pnpm 11.25.0. Install at the root with
+Use the Node and pnpm versions declared in `.nvmrc` and the root `package.json`.
+Install at the root with
 `pnpm install --frozen-lockfile`. Main app URLs are web `localhost:3000`, admin
 `localhost:3001`, and partners `localhost:3002`.
 
@@ -107,12 +108,10 @@ pnpm build
 ```
 
 App-specific checks can use `pnpm --filter web ...`, `admin`, or `partners`.
-Web `dev` and `build` run Sanity TypeGen first. Do not run tests or add tests
-unless the user asks; the root AGENTS file explicitly says not to run tests
-otherwise. Root delivery guidance does require lint and typecheck after code
-changes. `format:check` runs Prettier over the repo; `.prettierignore` excludes
-local `.superpowers/` notes so workstation-only workflow files do not fail the
-project check.
+Web `dev` and `build` run Sanity TypeGen first. Follow current task and
+repository instructions for validation. `format:check` runs Prettier over the
+repo; `.prettierignore` excludes local `.superpowers/` planning notes, which
+are not maintained product documentation.
 
 ## Application map
 
@@ -123,11 +122,13 @@ the site header and footer. Route groups distinguish the public site, auth,
 intercepted cart/login modals, and Sanity Studio. The sitemap and robots route
 are at `apps/web/app/sitemap.ts` and `apps/web/app/robots.ts`.
 
-Feature directories include `about`, `auth`, `billboards`, `blog`, `cart`,
-`checkout`, `dashboard`, `home`, `legal`, `marketing`, and `newsletter`. Use
-feature source as the truth for integration status. `apps/web/README.md` has
-older wording that describes the homepage as a starter screen; verify the
-current route implementation before relying on that statement.
+Public and shared web features are organized at the top level. Dashboard-owned
+areas live under `apps/web/features/dashboard` as separate subfeatures for
+overview, bookings, notifications, payments, profile, transactions and
+watchlist. The dashboard App Router route group remains under
+`app/(site)/(dashboard)`; the feature grouping does not change URLs.
+`apps/web/README.md` is the concise app entry point. Use feature source as the
+truth for integration status.
 
 Sanity config, schemas, GROQ queries and generated types live under
 `apps/web/sanity/`. Read the app README's Sanity section before modifying
@@ -300,25 +301,14 @@ Read [design-tokens.md](design-tokens.md) and inspect
 `border-border`, `bg-muted`, `text-primary`, and component variants. Preserve
 focus states and responsive behavior.
 
-## Current state snapshot
+## Repository state and historical notes
 
-Last inspected at commit `ec9e914` on branch `feat/web-cart-seo-metadata`.
-GitHub showed [PR #62](https://github.com/vaadmediatech/vaad-frontend/pull/62)
-as **merged** into `dev`. That PR contains web metadata/icons/robots/sitemap,
-cart stale-date/checkout safeguards, CSS reset cleanup, admin profile-error
-navigation fallback, nested-route command palette matching, campaign-deployment
-links, and formatting cleanup. Re-check GitHub and Git before relying on this.
-
-The working tree had one local modification: `apps/web/.env.example`. Its
-observed diff adds `NEXT_PUBLIC_SITE_URL=http://localhost:3000` and removes
-comments/blank lines. Preserve and inspect this user-owned change; do not
-discard or silently commit it without task authorization. There were no other
-working-tree changes at the time checked.
-
-Recent verification: `pnpm format:check`, `pnpm lint`, and `pnpm typecheck`
-passed. Web and admin production builds passed before the latest formatting-only
-change; partners build had passed earlier in the same work. Do not imply all
-three builds were rerun after the formatting fix.
+Branch, working-tree changes, open pull requests, and validation results change
+frequently, so this guide does not record a supposedly current snapshot. Check
+Git and GitHub when starting work, preserve existing changes, and report only
+commands actually run during the current task. The `.superpowers/sdd/` files
+are local planning and review records; they may describe a past implementation
+state and are excluded from the maintained documentation set.
 
 ## Architecture note after source review
 
