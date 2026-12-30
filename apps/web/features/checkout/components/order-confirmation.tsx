@@ -111,10 +111,7 @@ export function OrderConfirmation({
             <div className="grid gap-3 sm:grid-cols-2">
               {confirmed ? (
                 <>
-                  <Button
-                    variant="outline-primary"
-                    render={<Link href="/#billboards" />}
-                  >
+                  <Button variant="outline-primary" render={<Link href="/" />}>
                     Book another campaign
                   </Button>
                   <Button
@@ -125,10 +122,7 @@ export function OrderConfirmation({
                 </>
               ) : (
                 <>
-                  <Button
-                    variant="outline-primary"
-                    render={<Link href="/#billboards" />}
-                  >
+                  <Button variant="outline-primary" render={<Link href="/" />}>
                     Continue booking
                   </Button>
                   {canPay && (

@@ -77,7 +77,7 @@ function CheckoutFeeForm({
       enabled: settings.enabled,
       feeType: settings.feeType,
       feeValue: settings.feeValue,
-      payer: settings.payer,
+      payer: "customer",
       maximumFee: settings.maximumFee ?? "",
     },
   })
@@ -120,7 +120,7 @@ function CheckoutFeeForm({
         enabled: saved.enabled,
         feeType: saved.feeType,
         feeValue: saved.feeValue,
-        payer: saved.payer,
+        payer: "customer",
         maximumFee: saved.maximumFee ?? "",
       })
     } catch {
@@ -211,6 +211,7 @@ function CheckoutFeeForm({
                 {(id) => (
                   <Select
                     value={payer}
+                    disabled
                     onValueChange={(value) => {
                       const parsed = checkoutFeePayerSchema.safeParse(value)
                       if (parsed.success)
@@ -233,6 +234,7 @@ function CheckoutFeeForm({
                   </Select>
                 )}
               </FormField>
+              {/*
               <FormField
                 label="Maximum fee (Optional)"
                 error={form.formState.errors.maximumFee?.message}
@@ -256,6 +258,7 @@ function CheckoutFeeForm({
                   </InputGroup>
                 )}
               </FormField>
+              */}
             </fieldset>
 
             <section className="mt-7" aria-live="polite">

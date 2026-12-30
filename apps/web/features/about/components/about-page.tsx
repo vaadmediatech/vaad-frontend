@@ -178,11 +178,7 @@ function AboutFeature({
 
 function BillboardLink() {
   return (
-    <Button
-      nativeButton={false}
-      className="mt-5"
-      render={<Link href="/#billboards" />}
-    >
+    <Button nativeButton={false} className="mt-5" render={<Link href="/" />}>
       List your billboard
     </Button>
   )

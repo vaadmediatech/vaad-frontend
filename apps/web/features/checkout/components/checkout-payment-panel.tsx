@@ -182,8 +182,8 @@ function CheckoutRecoveryNotice({
         </Link>
       ))}
       <p>
-        Only saved Pay Later bookings can be checked here. If no matching
-        booking appears, contact support before submitting again.
+        Only saved reserved bookings can be checked here. If no matching booking
+        appears, contact support before submitting again.
       </p>
       <Link className="text-primary underline" href="/dashboard/bookings">
         View saved bookings

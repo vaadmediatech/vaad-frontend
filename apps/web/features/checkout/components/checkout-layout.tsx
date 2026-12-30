@@ -25,7 +25,7 @@ export function CheckoutLayout({
           </BreadcrumbItem>
           <BreadcrumbSeparator>/</BreadcrumbSeparator>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/#billboards" />}>
+            <BreadcrumbLink render={<Link href="/" />}>
               Outdoor Advertising
             </BreadcrumbLink>
           </BreadcrumbItem>
