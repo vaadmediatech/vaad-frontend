@@ -6,52 +6,7 @@ the repository rules or the owning feature's source. Read the linked files and
 confirm the current Git state before acting; implementation and local state can
 change after this snapshot.
 
-## Mandatory source review before implementation
-
-This handover is an index and historical aid, not evidence that the current
-code implements what it describes. Do not answer an onboarding request by
-summarizing this document or repeating its architecture tables. Read the
-referenced source and report conclusions from what the current code actually
-does. For a feature task, complete the relevant review below before designing
-or editing; for a general codebase orientation, review every listed area.
-
-1. **Establish current state.** Read all applicable `AGENTS.md` files, inspect
-   `git status`, branch, recent commits, and requested PR state. Preserve dirty,
-   untracked, and generated files unless the user explicitly assigns them.
-2. **Walk the app.** Enumerate the owning app's routes and feature folders.
-   Read its layout/provider tree, route and loading/error boundaries, `auth.ts`,
-   `proxy.ts`, `env.ts`, API adapters, app README, and relevant `.env.example`
-   variable names. Read nested guidance before touching that area.
-3. **Trace the owning feature end to end.** Start at the route and follow its
-   rendered component through forms and runtime schema, query/mutation hook,
-   query keys, service, endpoint, API client, response typing/validation, and
-   success/error/loading/empty UI. Follow related components and helpers far
-   enough to know which existing behavior the proposed change can reuse.
-4. **Inspect shared code before adding anything.** Read the relevant package
-   README, `package.json` exports, public entry point, and implementation of
-   candidate helpers/components. Search existing imports and usages across
-   consumers. Reuse an existing utility when it fits; do not create a second
-   helper, schema, component, or contract based only on a handover description.
-5. **Verify integrations and boundaries.** Trace requests through caller,
-   transport, endpoint and response handling. Check current backend Swagger at
-   [the API reference](api.md) when endpoint behavior matters. Distinguish
-   confirmed behavior from inferred, mocked, placeholder, or unresolved flows.
-   Inspect client/server boundaries and permissions where the flow crosses
-   them.
-6. **Inspect the UI pattern.** Read the design guide and inspect the supplied
-   design (if any) plus at least one current screen with the same job. Follow
-   its shared primitives, spacing, borders, responsive behavior and actions.
-7. **Use current framework guidance.** For React/Next.js work, apply the
-   required skills in the root rules. Before using a Next API, read the
-   matching guide under the owning app's installed
-   `node_modules/next/dist/docs/`.
-8. **Then state the working model.** Briefly name the exact source files
-   inspected, the established flow and reusable pieces, current user changes,
-   and any contract or behavior uncertainty. Do not call the handover itself a
-   codebase review. If context is still missing, continue inspecting before
-   implementation rather than inventing a parallel pattern.
-
-## Start here (index only)
+## Start here
 
 1. Read the root [AGENTS.md](../AGENTS.md) first. It defines ownership, coding,
    design, state, API, security and delivery rules.
@@ -68,6 +23,13 @@ or editing; for a general codebase orientation, review every listed area.
 5. Check `git status`, current branch, recent commits, and PR state. Preserve
    existing user changes and generated files unless the task explicitly owns
    them.
+
+For React or Next.js changes, follow the root instructions to use the installed
+`vercel-react-best-practices` skill. For component API design, also use
+`vercel-composition-patterns`. The repo runs Next.js 16.4.6, and the checked-in
+agent rules explicitly warn that this version differs from older Next.js
+conventions. Read the relevant guide under the owning app's
+`node_modules/next/dist/docs/` before implementing a Next API.
 
 ## Repository shape
 
@@ -320,12 +282,10 @@ passed. Web and admin production builds passed before the latest formatting-only
 change; partners build had passed earlier in the same work. Do not imply all
 three builds were rerun after the formatting fix.
 
-## Architecture note after source review
+## Suggested deep-onboarding deliverable for the next agent
 
-After completing the mandatory source review above, produce a short
-architecture note when the user asks for codebase context or before a broad
-feature whose ownership or integration is unclear. Answer these questions
-with current file paths and observed evidence:
+Before implementing a new feature, produce a short architecture note for the
+user that answers these questions with current file paths and observed evidence:
 
 1. What are the three apps, their audiences, route policies, provider trees and
    active feature boundaries?

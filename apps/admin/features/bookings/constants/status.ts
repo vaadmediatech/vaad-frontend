@@ -13,7 +13,7 @@ export const bookingStatuses: { value: BookingStatus; label: string }[] = [
 export const bookingStatusDefinitions = {
   PENDING: { label: "Pending", tone: "warning" },
   CHECKING: { label: "Checking", tone: "info" },
-  RESERVED: { label: "Reserved", tone: "purple" },
+  RESERVED: { label: "Reserved", tone: "neutral" },
   CONFIRMED: { label: "Confirmed", tone: "success" },
   CANCELLED: { label: "Cancelled", tone: "danger" },
 } satisfies Record<BookingStatus, StatusDefinition>

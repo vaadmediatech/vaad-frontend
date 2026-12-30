@@ -45,7 +45,7 @@ The admin app also contains routes whose feature implementation may still be in 
 | [types](packages/types), [constants](packages/constants), [assets](packages/assets)      | Shared contracts, runtime constants, and brand assets                    |
 | [eslint-config](packages/eslint-config), [typescript-config](packages/typescript-config) | Shared tooling configuration                                             |
 
-Apps configure their own authentication and API endpoints. Feature-specific requests and React Query hooks live with the owning feature, such as [admin boards](apps/admin/features/boards). See [Architecture](docs/architecture.md) for shared-code conventions and [the backend API reference](docs/api.md) when checking endpoint contracts. Confirm the relevant frontend implementation and backend contract before integrating.
+Apps configure their own authentication and API endpoints. Feature-specific requests and React Query hooks live with the owning feature, such as [admin boards](apps/admin/features/boards). See [Architecture](docs/architecture.md) for shared-code conventions and [API integration notes](docs/api.md) for backend reference material. The latter includes historical contracts and open questions; confirm the relevant implementation and backend contract before integrating.
 
 ## Development checks
 

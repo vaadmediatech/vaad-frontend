@@ -35,17 +35,14 @@ function getNotificationDestination(
 ): { href: Route; label: string } | null {
   const entityType = item.entityType.replace(/[^a-z]/gi, "").toUpperCase()
 
-  if (item.entityId && entityType === "ORDER" && item.action === "PAY") {
+  if (
+    item.entityId &&
+    entityType === "ORDER" &&
+    (item.action === "PAY" || item.action === "VIEW_ORDER")
+  ) {
     return {
       href: `/checkout/orders/${encodeURIComponent(item.entityId)}` as Route,
-      label: "Pay now",
-    }
-  }
-
-  if (item.entityId && entityType === "ORDER" && item.action === "VIEW_ORDER") {
-    return {
-      href: `/dashboard/bookings/${encodeURIComponent(item.entityId)}` as Route,
-      label: "View booking",
+      label: item.action === "PAY" ? "Pay now" : "View order",
     }
   }
 

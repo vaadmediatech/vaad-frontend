@@ -8,22 +8,14 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "bg-card text-card-foreground",
-        warning: "border-warning-100 bg-warning-50 text-warning-900",
-        info: "border-info-100 bg-info-50 text-info-900",
-        accent: "border-purple-100 bg-purple-50 text-purple-700",
-        success: "border-success-100 bg-success-50 text-success-900",
+        warning:
+          "border-warning/30 bg-warning/10 text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground",
         destructive:
-          "border-error-100 bg-error-50 text-error-700 *:[svg]:text-current",
-      },
-      size: {
-        default: "",
-        callout:
-          "gap-1 px-5 py-4 [&_[data-slot=alert-description]]:text-muted-foreground [&_[data-slot=alert-title]]:font-semibold [&_[data-slot=alert-title]]:text-foreground",
+          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
     },
   }
 )
@@ -31,14 +23,13 @@ const alertVariants = cva(
 function Alert({
   className,
   variant,
-  size,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant, size }), className)}
+      className={cn(alertVariants({ variant }), className)}
       {...props}
     />
   )
