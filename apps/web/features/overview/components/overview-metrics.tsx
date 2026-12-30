@@ -27,14 +27,6 @@ export function OverviewMetrics({ userId }: { userId: string }) {
           )}
         </Stat>
       ))}
-      {stats.isError && (
-        <p
-          role="alert"
-          className="text-sm text-destructive sm:col-span-2 xl:col-span-4"
-        >
-          Dashboard statistics could not be loaded.
-        </p>
-      )}
     </section>
   )
 }

@@ -37,7 +37,7 @@ export function OutstandingPayment({ userId }: { userId: string }) {
     <>
       <DashboardSection variant="primary-subtle">
         <DashboardSectionContent>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-2 lg:gap-0">
             <div className="min-w-0">
               <p className="font-semibold">Outstanding Payment</p>
               <p className="mt-1 text-sm text-muted-foreground">
