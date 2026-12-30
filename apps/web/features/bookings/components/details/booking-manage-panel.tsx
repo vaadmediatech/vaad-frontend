@@ -3,11 +3,11 @@
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 import {
-  BarChart3Icon,
+  ChartNoAxesColumnIncreasingIcon,
   ClipboardIcon,
   CreditCardIcon,
-  RefreshCwIcon,
-  VideoIcon,
+  NotebookTextIcon,
+  ScanEyeIcon,
   XIcon,
 } from "lucide-react"
 import type { Route } from "next"
@@ -42,7 +42,7 @@ export function BookingManagePanel({
                   {
                     id: "tracker",
                     label: "Track Campaign",
-                    icon: <VideoIcon />,
+                    icon: <ScanEyeIcon />,
                     onSelect: () =>
                       router.push(
                         `/dashboard/bookings/${booking.bookingId}/tracker` as Route
@@ -55,7 +55,7 @@ export function BookingManagePanel({
                   {
                     id: "report",
                     label: "Campaign Report",
-                    icon: <BarChart3Icon />,
+                    icon: <ChartNoAxesColumnIncreasingIcon />,
                     onSelect: () =>
                       router.push(
                         `/dashboard/bookings/${booking.bookingId}/report` as Route
@@ -68,7 +68,7 @@ export function BookingManagePanel({
                   {
                     id: "renewal",
                     label: "Renew Campaign",
-                    icon: <RefreshCwIcon />,
+                    icon: <NotebookTextIcon />,
                     onSelect: () =>
                       router.push(
                         `/dashboard/bookings/${booking.bookingId}/renewal` as Route
