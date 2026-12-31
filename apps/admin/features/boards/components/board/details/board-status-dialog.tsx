@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { BoardAvailableDatePicker } from "@vaad/board-management/components/board-available-date-picker"
 import { Button } from "@vaad/ui/components/button"
 import {
   Dialog,
@@ -19,8 +20,6 @@ import { z } from "zod"
 
 import { useUpdateBoardStatus } from "@/features/boards/hooks/mutations/use-update-board-status"
 import type { Board, BoardStatus } from "@/features/boards/types"
-
-import { BoardAvailableDatePicker } from "../board-available-date-picker"
 
 const statusOptions = [
   {

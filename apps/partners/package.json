@@ -12,6 +12,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@vaad/location": "workspace:*",
+    "@vaad/board-management": "workspace:*",
+    "@vaad/billboards": "workspace:*",
     "@vaad/ui": "workspace:*",
     "lucide-react": "catalog:",
     "next": "catalog:",

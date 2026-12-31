@@ -38,6 +38,7 @@
     "@vaad/location": "workspace:*",
     "motion": "catalog:",
     "date-fns": "catalog:",
+    "@vaad/board-management": "workspace:*",
     "@vaad/billboards": "workspace:*"
   },
   "devDependencies": {

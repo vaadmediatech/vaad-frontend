@@ -10,7 +10,7 @@ import { Textarea } from "@vaad/ui/components/textarea"
 import { useEffect, useState } from "react"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
-import type { MediaFormValues } from "@/schemas/media"
+import type { MediaFormValues } from "../schemas/media"
 
 export type MediaUploadFieldsProps = {
   onBlockedChange: (blocked: boolean) => void

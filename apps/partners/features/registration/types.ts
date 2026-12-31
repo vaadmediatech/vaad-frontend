@@ -35,6 +35,7 @@ export type PartnerRegistrationContact = {
 }
 
 export type PartnerRegistrationResponse = {
+  partnerCodes?: string[]
   partnerId: string
   verificationStatus: PartnerVerificationStatus
   verificationNote: string | null

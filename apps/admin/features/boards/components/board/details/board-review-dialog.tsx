@@ -1,6 +1,8 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { BoardDetailsAssets } from "@vaad/board-management/components/board-details-assets"
+import { BoardDetailsInformation } from "@vaad/board-management/components/board-details-information"
 import { Button } from "@vaad/ui/components/button"
 import { Checkbox } from "@vaad/ui/components/checkbox"
 import {
@@ -24,9 +26,6 @@ import {
   reviewBoardSchema,
 } from "@/features/boards/schemas/review-board"
 import type { Board } from "@/features/boards/types"
-
-import { BoardDetailsAssets } from "./board-details-assets"
-import { BoardDetailsInformation } from "./board-details-information"
 
 const reviewActions = [
   { value: "APPROVE", label: "Approve & publish" },

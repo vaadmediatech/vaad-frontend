@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { BoardAvailableDatePicker } from "@vaad/board-management/components/board-available-date-picker"
 import { Button } from "@vaad/ui/components/button"
 import {
   Dialog,
@@ -14,8 +15,6 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { startOfTomorrow } from "date-fns"
 import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
-
-import { BoardAvailableDatePicker } from "./board-available-date-picker"
 
 const schema = z.object({
   date: z

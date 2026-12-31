@@ -1,8 +1,8 @@
 import { getBoardAssets as fetchBoardAssets } from "@vaad/billboards"
+import type { toCreateBoardPayload } from "@vaad/board-management/schemas/create-board"
+import type { BoardEditPayload } from "@vaad/board-management/schemas/edit-board"
 import type { PaginatedResponse } from "@vaad/types"
 
-import type { toCreateBoardPayload } from "@/features/boards/schemas/create-board"
-import type { BoardEditPayload } from "@/features/boards/schemas/edit-board"
 import type { ReviewBoardInput } from "@/features/boards/schemas/review-board"
 import type {
   Board,

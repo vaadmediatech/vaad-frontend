@@ -18,127 +18,120 @@ import {
   TabsList,
   TabsTrigger,
 } from "@vaad/ui/components/tabs"
+import type { ReactNode } from "react"
 import { useState } from "react"
-import { FormProvider, useForm, useWatch } from "react-hook-form"
+import { FormProvider, useForm } from "react-hook-form"
 
-import { MediaUploadFields } from "@/components/media-upload-fields"
-import { useEditBoard } from "@/features/boards/hooks/mutations/use-edit-board"
 import {
+  boardDetailsFields,
   createBoardSchema,
   type CreateBoardValues,
-} from "@/features/boards/schemas/create-board"
+} from "../schemas/create-board"
+import type { BoardEditPayload } from "../schemas/edit-board"
 import {
   boardAssetEditSchema,
   boardEditValues,
   boardInformationChanges,
-  boardInformationEditFields,
-} from "@/features/boards/schemas/edit-board"
-import type { Board } from "@/features/boards/types"
-import { locationSearchProvider } from "@/features/location/provider"
-import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
+} from "../schemas/edit-board"
+import type { Board } from "../types"
+import { MediaUploadFields } from "./media-upload-fields"
 
-import { BoardDetailsStep } from "../board-details-step"
-
-export function BoardEditDialog({
-  board,
-  open,
-  onOpenChange,
-}: {
+export type BoardEditDialogProps = {
   board: Board
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+  description?: string
+  children: ReactNode
+  onSave: (changes: BoardEditPayload) => Promise<unknown>
+  resolvePartner?: (id: string) => Promise<string | undefined>
+}
+export function BoardEditDialog({
+  open,
+  onOpenChange,
+  ...props
+}: BoardEditDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {open && (
         <BoardEditForm
-          key={board._id}
-          board={board}
+          key={props.board._id}
+          {...props}
           onClose={() => onOpenChange(false)}
         />
       )}
     </Dialog>
   )
 }
-
 function BoardEditForm({
   board,
   onClose,
-}: {
-  board: Board
+  description,
+  children,
+  onSave,
+  resolvePartner,
+}: Omit<BoardEditDialogProps, "open" | "onOpenChange"> & {
   onClose: () => void
 }) {
   const [baseline] = useState(() => boardEditValues(board))
   const form = useForm<CreateBoardValues>({
     resolver: zodResolver(createBoardSchema),
-    defaultValues: boardEditValues(board),
+    defaultValues: baseline,
   })
   const [tab, setTab] = useState<"information" | "assets">("information")
   const [mediaBlocked, setMediaBlocked] = useState(false)
   const [saving, setSaving] = useState(false)
-  const mutation = useEditBoard(board._id)
-  const fetchPartner = useFetchPartnerDetails()
+
   const { dirtyFields, errors } = form.formState
-  const [photos, description] = useWatch({
-    control: form.control,
-    name: ["photos", "description"],
-  })
-  const hasChanges =
-    tab === "information"
-      ? boardInformationEditFields.some((field) => !!dirtyFields[field])
-      : JSON.stringify(photos) !== JSON.stringify(baseline.photos) ||
-        (description ?? "") !== (baseline.description ?? "")
+  const informationChanged = boardDetailsFields.some(
+    (field) => !!dirtyFields[field]
+  )
+  const assetsChanged = !!dirtyFields.photos || !!dirtyFields.description
+  const hasChanges = informationChanged || assetsChanged
 
   async function save() {
-    if (saving || mutation.isPending) return
-    if (
-      tab === "information" &&
-      !(await form.trigger([...boardInformationEditFields], {
-        shouldFocus: true,
-      }))
-    )
-      return
-    const values = form.getValues()
-    if (tab === "assets") {
-      if (mediaBlocked) return
-      const result = boardAssetEditSchema.safeParse(values)
-      if (!result.success) {
-        for (const issue of result.error.issues) {
-          const field = issue.path[0]
-          if (field === "photos" || field === "description")
-            form.setError(field, { message: issue.message })
-        }
-        return
-      }
-    }
+    if (saving || mediaBlocked || !hasChanges) return
     setSaving(true)
     try {
-      if (tab === "information") {
-        const changes = boardInformationChanges(values, baseline)
-        if (changes.partnerId) {
-          const partner = await fetchPartner(changes.partnerId)
-          if (!partner.partnerId) {
-            form.setError("partnerId", {
-              message: "Select an approved media partner.",
-            })
-            return
+      if (
+        informationChanged &&
+        !(await form.trigger([...boardDetailsFields], { shouldFocus: true }))
+      ) {
+        setTab("information")
+        return
+      }
+      const values = form.getValues()
+      const changes: BoardEditPayload = informationChanged
+        ? boardInformationChanges(values, baseline)
+        : {}
+      if (assetsChanged) {
+        const result = boardAssetEditSchema.safeParse(values)
+        if (!result.success) {
+          setTab("assets")
+          for (const issue of result.error.issues) {
+            const field = issue.path[0]
+            if (field === "photos" || field === "description")
+              form.setError(field, { message: issue.message })
           }
-          changes.partnerId = partner.partnerId
+          return
         }
-        if (Object.keys(changes).length) {
-          await mutation.mutateAsync(changes)
-          onClose()
+        if (dirtyFields.photos) changes.photos = result.data.photos
+        if (dirtyFields.description)
+          changes.description = result.data.description ?? ""
+      }
+      if (changes.partnerId && resolvePartner) {
+        const partner = await resolvePartner(changes.partnerId)
+        if (!partner) {
+          setTab("information")
+          form.setError("partnerId", {
+            message: "Select an approved media partner.",
+          })
+          return
         }
-      } else {
-        const changes: { photos?: string[]; description?: string } = {}
-        if (JSON.stringify(values.photos) !== JSON.stringify(baseline.photos))
-          changes.photos = values.photos
-        if ((values.description ?? "") !== (baseline.description ?? ""))
-          changes.description = values.description ?? ""
-        if (Object.keys(changes).length) {
-          await mutation.mutateAsync(changes)
-          onClose()
-        }
+        changes.partnerId = partner
+      }
+      if (Object.keys(changes).length) {
+        await onSave(changes)
+        onClose()
       }
     } catch {
       // The API client reports request errors. Keep the form open for retry.
@@ -151,8 +144,8 @@ function BoardEditForm({
     <DialogContent variant="form" size="large" className="grid-rows-[auto_1fr]">
       <DialogHeader>
         <DialogTitle>Edit Details</DialogTitle>
-        <DialogDescription className="sr-only">
-          Update board information or assets.
+        <DialogDescription className={description ? undefined : "sr-only"}>
+          {description ?? "Update board information or assets."}
         </DialogDescription>
       </DialogHeader>
       <FormProvider {...form}>
@@ -183,11 +176,7 @@ function BoardEditForm({
                 label="Board information"
                 className="max-h-[70dvh]"
               >
-                <BoardDetailsStep
-                  locationProvider={locationSearchProvider}
-                  currentPartnerId={board.partnerId}
-                  currentAddress={board.locationAddress}
-                />
+                {children}
               </ScrollIndicator>
             </TabsContent>
             <TabsContent value="assets" keepMounted>
@@ -213,7 +202,7 @@ function BoardEditForm({
               type="submit"
               pending={saving}
               loadingText="Saving…"
-              disabled={!hasChanges || (tab === "assets" && mediaBlocked)}
+              disabled={!hasChanges || mediaBlocked}
             >
               Save changes
             </LoadingButton>

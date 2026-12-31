@@ -1,5 +1,7 @@
 "use client"
 
+import { BoardDeleteDialog } from "@vaad/board-management/components/board-delete-dialog"
+import { BoardEditDialog } from "@vaad/board-management/components/board-edit-dialog"
 import { ManageCollapsible } from "@vaad/ui/components/manage-collapsible"
 import {
   PencilIcon,
@@ -10,13 +12,18 @@ import {
 import { useState } from "react"
 
 import type { Board } from "@/features/boards/types"
+import { useFetchPartnerDetails } from "@/features/media-partners/hooks/queries/use-partner-details"
 
-import { BoardDeleteDialog } from "./board-delete-dialog"
-import { BoardEditDialog } from "./board-edit-dialog"
+import { useDeleteBoard } from "../../../hooks/mutations/use-delete-board"
+import { useEditBoard } from "../../../hooks/mutations/use-edit-board"
+import { BoardDetailsStep } from "../board-details-step"
 import { BoardReviewDialog } from "./board-review-dialog"
 import { BoardStatusDialog } from "./board-status-dialog"
 
 export function BoardDetailsManage({ board }: { board: Board }) {
+  const edit = useEditBoard(board._id)
+  const remove = useDeleteBoard(board._id)
+  const fetchPartner = useFetchPartnerDetails()
   const [editOpen, setEditOpen] = useState(false)
   const [statusOpen, setStatusOpen] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
@@ -66,6 +73,7 @@ export function BoardDetailsManage({ board }: { board: Board }) {
         onOpenChange={setStatusOpen}
       />
       <BoardDeleteDialog
+        onDelete={() => remove.mutateAsync()}
         board={board}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
@@ -76,10 +84,16 @@ export function BoardDetailsManage({ board }: { board: Board }) {
         onOpenChange={setReviewOpen}
       />
       <BoardEditDialog
+        onSave={(changes) => edit.mutateAsync(changes)}
+        resolvePartner={async (id) =>
+          (await fetchPartner(id)).partnerId ?? undefined
+        }
         board={board}
         open={editOpen}
         onOpenChange={setEditOpen}
-      />
+      >
+        <BoardDetailsStep board={board} />
+      </BoardEditDialog>
     </aside>
   )
 }

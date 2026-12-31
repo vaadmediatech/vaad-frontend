@@ -22,10 +22,10 @@ function isEmptyBoardDraft(values: CreateBoardValues) {
 }
 
 export function useBoardDraft(
-  userId: string,
+  storageKey: string,
   form: UseFormReturn<CreateBoardValues>
 ) {
-  const [store] = useState(() => createBoardDraftStore(userId))
+  const [store] = useState(() => createBoardDraftStore(storageKey))
   const [ready, setReady] = useState(false)
   const [hasDraft, setHasDraft] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)

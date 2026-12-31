@@ -1,5 +1,7 @@
 "use client"
 
+import { BoardDetailsAssets } from "@vaad/board-management/components/board-details-assets"
+import { BoardDetailsInformation } from "@vaad/board-management/components/board-details-information"
 import {
   Dialog,
   DialogContent,
@@ -11,8 +13,6 @@ import { Loading } from "@vaad/ui/components/loading"
 import { ScrollIndicator } from "@vaad/ui/components/scroll-indicator"
 import { SectionError } from "@vaad/ui/components/section-error"
 
-import { BoardDetailsAssets } from "@/features/boards/components/board/details/board-details-assets"
-import { BoardDetailsInformation } from "@/features/boards/components/board/details/board-details-information"
 import { BoardDetailsLocation } from "@/features/boards/components/board/details/board-details-location"
 import { useBoardDetails } from "@/features/boards/hooks/queries/use-boards"
 
@@ -27,6 +27,7 @@ export function ViewBoardDialog({
 }) {
   const query = useBoardDetails(open ? (id ?? "") : "")
   const board = query.data
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent variant="form" size="large">
