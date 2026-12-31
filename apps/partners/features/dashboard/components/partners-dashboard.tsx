@@ -16,7 +16,10 @@ import {
   DashboardSidebar,
 } from "@vaad/ui/components/dashboard"
 import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
-import { NotificationTray } from "@vaad/ui/components/notification"
+import {
+  NotificationPopover,
+  useNotifications,
+} from "@vaad/ui/components/notification"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
 import { FileCheck2Icon, SettingsIcon } from "lucide-react"
@@ -29,9 +32,9 @@ import {
   partnerNavigation,
   partnerRoutes,
 } from "@/constants/navigation"
-import { RegistrationNotification } from "@/features/registration/components/registration-notification"
 
 import { usePartnerNavigation } from "../hooks/use-partner-navigation"
+import { PartnerNotifications } from "./partner-notifications"
 
 export type PartnersDashboardProps = { children: ReactNode }
 export function PartnersDashboard({ children }: PartnersDashboardProps) {
@@ -61,25 +64,27 @@ export function PartnersDashboard({ children }: PartnersDashboardProps) {
         loginHref="/auth/login"
         renewHref="/auth/renew"
       >
-        <DashboardShell
-          defaultOpen
-          sidebar={
-            <DashboardSidebar
-              homeHref={link(partnerRoutes.dashboard)}
-              footer={
-                <DashboardNavigation
-                  label="Workspace settings"
-                  items={footer}
-                />
-              }
-            >
-              <DashboardNavigation items={main} />
-            </DashboardSidebar>
-          }
-        >
-          <PartnerHeader logout={logout} isPending={isPending} />
-          <DashboardContent>{children}</DashboardContent>
-        </DashboardShell>
+        <PartnerNotifications>
+          <DashboardShell
+            defaultOpen
+            sidebar={
+              <DashboardSidebar
+                homeHref={link(partnerRoutes.dashboard)}
+                footer={
+                  <DashboardNavigation
+                    label="Workspace settings"
+                    items={footer}
+                  />
+                }
+              >
+                <DashboardNavigation items={main} />
+              </DashboardSidebar>
+            }
+          >
+            <PartnerHeader logout={logout} isPending={isPending} />
+            <DashboardContent>{children}</DashboardContent>
+          </DashboardShell>
+        </PartnerNotifications>
       </SessionGate>
     </>
   )
@@ -92,7 +97,8 @@ function PartnerHeader({
   const { data: session } = useSession()
   const router = useRouter()
   const pathname = usePathname()
-  const { registrationHref, preview, link } = usePartnerNavigation()
+  const { items, markRead, markAllRead } = useNotifications()
+  const { registrationHref, link } = usePartnerNavigation()
   return (
     <DashboardHeader
       search={
@@ -104,12 +110,12 @@ function PartnerHeader({
       }
       actions={
         <>
-          <NotificationTray>
-            <RegistrationNotification
-              href={registrationHref}
-              preview={preview}
-            />
-          </NotificationTray>
+          <NotificationPopover
+            items={items}
+            onMarkRead={markRead}
+            onMarkAllRead={markAllRead}
+            viewAllHref={link(partnerRoutes.notifications)}
+          />
           <Separator orientation="vertical" tone="subtle" size="compact" />
           <UserDropdown
             name={session?.user?.name || "Media partner"}

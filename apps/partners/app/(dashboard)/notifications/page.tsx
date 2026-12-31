@@ -1,18 +1,17 @@
 "use client"
 
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
-
-import { usePartnerNavigation } from "@/features/dashboard/hooks/use-partner-navigation"
-import { RegistrationNotification } from "@/features/registration/components/registration-notification"
+import {
+  NotificationPage,
+  useNotifications,
+} from "@vaad/ui/components/notification"
 
 export default function Page() {
-  const { registrationHref, preview } = usePartnerNavigation()
+  const { items, markRead, markAllRead } = useNotifications()
   return (
-    <>
-      <DashboardPageHeader title="Notifications" />
-      <div>
-        <RegistrationNotification href={registrationHref} preview={preview} />
-      </div>
-    </>
+    <NotificationPage
+      items={items}
+      onMarkRead={markRead}
+      onMarkAllRead={markAllRead}
+    />
   )
 }
