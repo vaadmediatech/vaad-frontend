@@ -82,7 +82,6 @@ export function LocationFields({
           render={({ field, fieldState }) => (
             <Field>
               <Input
-                controlSize="lg"
                 {...field}
                 value={field.value}
                 aria-label="Enter city or location"

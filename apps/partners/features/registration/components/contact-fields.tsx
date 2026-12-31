@@ -104,11 +104,7 @@ function ContactGroup({
             name={name}
             render={({ field, fieldState }) =>
               item.name === "phoneNumber" ? (
-                <FormField
-                  controlSize="lg"
-                  label={item.label}
-                  error={fieldState.error?.message}
-                >
+                <FormField label={item.label} error={fieldState.error?.message}>
                   {(id) => (
                     <InputGroup size="lg">
                       <InputGroupAddon title="Nigeria (+234)">
@@ -136,7 +132,6 @@ function ContactGroup({
                 </FormField>
               ) : (
                 <TextField
-                  controlSize="lg"
                   {...field}
                   value={field.value}
                   label={item.label}

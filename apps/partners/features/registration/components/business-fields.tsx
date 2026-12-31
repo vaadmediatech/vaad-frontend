@@ -72,7 +72,6 @@ export function BusinessFields({
           name="businessName"
           render={({ field, fieldState }) => (
             <TextField
-              controlSize="lg"
               {...field}
               value={field.value}
               label="OOH Media Agency Name"
@@ -87,7 +86,6 @@ export function BusinessFields({
           name="address"
           render={({ field, fieldState }) => (
             <TextField
-              controlSize="lg"
               {...field}
               value={field.value}
               label="Business/Office Address"
