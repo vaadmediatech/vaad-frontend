@@ -1,8 +1,24 @@
-export default function Page() {
+import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
+
+import { env } from "@/env"
+import { RegistrationProgressNotice } from "@/features/registration/components/registration-progress-notice"
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string | string[] }>
+}) {
+  const preview = env.NODE_ENV === "development" && (await searchParams).preview
   return (
     <>
-      <h1 className="text-heading-3 font-semibold">VAAD Media Partners</h1>
-      <p>Workspace ready for implementation.</p>
+      <DashboardPageHeader title="Dashboard" />
+      <RegistrationProgressNotice
+        preview={
+          preview === "dashboard" || preview === "submitted"
+            ? preview
+            : undefined
+        }
+      />
     </>
   )
 }

@@ -24,11 +24,13 @@ import { InfoIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useId } from "react"
 
 export function FormField({
+  controlSize,
   label,
   error,
   hint,
   children,
 }: {
+  controlSize?: ComponentProps<typeof Input>["controlSize"]
   label: string
   error?: string
   hint?: string
@@ -36,9 +38,17 @@ export function FormField({
 }) {
   const id = useId()
   return (
-    <Field data-invalid={!!error}>
+    <Field
+      data-invalid={!!error}
+      className={controlSize === "lg" ? "gap-1.5" : undefined}
+    >
       <div className="flex min-h-6 items-center gap-1">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <FieldLabel
+          htmlFor={id}
+          className={controlSize === "lg" ? "text-base font-medium" : undefined}
+        >
+          {label}
+        </FieldLabel>
         {hint && (
           <Tooltip>
             <TooltipTrigger
@@ -122,7 +132,12 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   return (
-    <FormField label={label} error={error} hint={hint}>
+    <FormField
+      controlSize={inputProps.controlSize}
+      label={label}
+      error={error}
+      hint={hint}
+    >
       {(id) => <Input id={id} aria-invalid={!!error} {...inputProps} />}
     </FormField>
   )
