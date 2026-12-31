@@ -1,10 +1,9 @@
 "use client"
 import type { UseFormReturn } from "react-hook-form"
 
-import type { steps } from "../constants/steps"
+import type { RegistrationStep } from "../constants/steps"
 import {
   type RegistrationFormValues,
-  registrationValuesFromResponse,
   toBusinessPatch,
   toContactsPatch,
   toLocationsPatch,
@@ -17,7 +16,7 @@ import { useSubmitRegistration } from "./mutations/use-submit-registration"
 export function useRegistrationSave(
   form: UseFormReturn<RegistrationFormValues>,
   registration: PartnerRegistrationResponse,
-  currentStep: (typeof steps)[number],
+  currentStep: RegistrationStep,
   preview: boolean
 ) {
   const saveBusiness = useSaveBusiness()
@@ -33,30 +32,31 @@ export function useRegistrationSave(
   async function saveCurrentStep() {
     if (preview) return registration
     const values = form.getValues()
-    if (currentStep === "business") {
+    if (currentStep === "business-information") {
       const patch = toBusinessPatch(values, registration)
       if (Object.keys(patch).length) {
-        const saved = await saveBusiness.mutateAsync(patch)
-        const updated = registrationValuesFromResponse(saved)
-        form.setValue("logo", updated.logo)
-        form.setValue("cacCertificate", updated.cacCertificate)
-        form.setValue("vatCertificate", updated.vatCertificate)
-        form.setValue("ssaaLicense", updated.ssaaLicense)
-        return saved
+        return saveBusiness.mutateAsync(patch)
       }
     }
-    if (currentStep === "contacts") {
+    if (currentStep === "contact-information") {
       const patch = toContactsPatch(values, registration)
+      if (
+        registration.contacts.primaryContact &&
+        !values.primaryContact.fullName.trim()
+      ) {
+        form.setError("primaryContact.fullName", {
+          message: "A saved primary contact cannot be removed.",
+        })
+        throw new Error("Enter a primary contact before saving.")
+      }
       if (Object.keys(patch).length) {
-        const saved = await saveContacts.mutateAsync(patch)
-        return saved
+        return saveContacts.mutateAsync(patch)
       }
     }
-    if (currentStep === "locations") {
+    if (currentStep === "business-location") {
       const patch = toLocationsPatch(values, registration)
       if (patch) {
-        const saved = await saveLocations.mutateAsync(patch)
-        return saved
+        return saveLocations.mutateAsync(patch)
       }
     }
     return registration

@@ -18,7 +18,7 @@ export const locationSchema = z.enum([
   "ABA",
   "OTHER",
 ])
-const registrationFileSchema = z.object({
+export const registrationFileSchema = z.object({
   fileUrl: z.string().min(1),
   url: z.string().min(1),
   name: z.string().min(1),
