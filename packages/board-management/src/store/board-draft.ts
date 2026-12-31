@@ -16,7 +16,7 @@ type BoardDraftStore = {
   clear: () => void
 }
 
-export function createBoardDraftStore(userId: string) {
+export function createBoardDraftStore(storageKey: string) {
   return createStore<BoardDraftStore>()(
     persist(
       (set) => ({
@@ -31,7 +31,7 @@ export function createBoardDraftStore(userId: string) {
         clear: () => set({ draft: null }),
       }),
       {
-        name: `admin:board-draft:${userId}`,
+        name: storageKey,
         version: 1,
         storage: createJSONStorage(() => localStorage),
         partialize: (state) => ({ draft: state.draft }),

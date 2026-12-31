@@ -1,7 +1,7 @@
 import { locationValueSchema } from "@vaad/location/schemas"
 import { z } from "zod"
 
-import { mediaSchema } from "@/schemas/media"
+import { mediaSchema } from "../schemas/media"
 
 export const createBoardSchema = z
   .object({
@@ -10,7 +10,7 @@ export const createBoardSchema = z
     availableDate: z.date().optional(),
     mediaType: z.string().min(1, "Select a media type."),
     productType: z.string().min(1, "Select a product."),
-    price: z.number().positive("Enter a price greater than zero."),
+    price: z.number().min(1, "Enter a price of at least 1."),
     discountId: z.string().optional(),
     location: locationValueSchema.nullable(),
     locationAddress: z.string().trim().min(1, "Enter a location."),
@@ -19,9 +19,10 @@ export const createBoardSchema = z
     format: z.string().min(1, "Select a format."),
     city: z.string().min(1, "Select a city."),
     state: z.string().min(1, "Select a state."),
-    width: z.number().positive("Enter a width greater than zero."),
-    height: z.number().positive("Enter a height greater than zero."),
+    width: z.number().min(1, "Enter a width of at least 1."),
+    height: z.number().min(1, "Enter a height of at least 1."),
     ...mediaSchema.shape,
+    photos: mediaSchema.shape.photos.max(5, "Add no more than five assets."),
   })
   .superRefine((values, context) => {
     if (

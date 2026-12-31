@@ -1,9 +1,7 @@
+import type { Board } from "@vaad/board-management/types"
+export type { Board, BoardParams } from "@vaad/board-management/types"
 import type { BoardDiscount } from "@vaad/billboards"
-import type {
-  BoardAvailability,
-  BoardCore,
-  PaginationParams,
-} from "@vaad/types"
+import type { PaginationParams } from "@vaad/types"
 
 export type {
   BoardApprovalStatus,
@@ -21,20 +19,6 @@ export type BoardStats = Record<
   "total" | "available" | "reserved" | "live",
   BoardMetric
 >
-
-export type Board = BoardCore & {
-  format?: string
-  illumination?: string
-  description?: string
-  discountId?: string | null
-  landmark: string
-}
-
-export type BoardParams = PaginationParams & {
-  locationAddress?: string
-  mediaTypes?: string[]
-  availability?: BoardAvailability[]
-}
 
 export type { BoardAssets } from "@vaad/types"
 

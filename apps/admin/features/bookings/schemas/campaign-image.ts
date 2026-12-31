@@ -1,6 +1,5 @@
+import { mediaSchema } from "@vaad/board-management/schemas/media"
 import { z } from "zod"
-
-import { mediaSchema } from "@/schemas/media"
 
 export const campaignImageSchema = mediaSchema.extend({
   photos: mediaSchema.shape.photos

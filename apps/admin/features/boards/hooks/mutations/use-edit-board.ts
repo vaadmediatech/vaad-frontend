@@ -1,10 +1,10 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import type { BoardEditPayload } from "@vaad/board-management/schemas/edit-board"
 import { toast } from "@vaad/ui/components/notify"
 
 import { boardsKeys } from "@/features/boards/constants/queries"
-import type { BoardEditPayload } from "@/features/boards/schemas/edit-board"
 import { editBoard } from "@/features/boards/services/api/board"
 
 export function useEditBoard(id: string) {

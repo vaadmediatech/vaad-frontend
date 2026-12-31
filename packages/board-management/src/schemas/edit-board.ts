@@ -1,13 +1,14 @@
 import { z } from "zod"
 
 import type { Board } from "../types"
-import { type CreateBoardValues, emptyBoardValues } from "./create-board"
+import {
+  createBoardSchema,
+  type CreateBoardValues,
+  emptyBoardValues,
+} from "./create-board"
 
 export const boardAssetEditSchema = z.object({
-  photos: z
-    .array(z.url({ protocol: /^https?$/ }))
-    .min(1, "Add at least one asset.")
-    .max(5, "Add no more than five assets."),
+  photos: createBoardSchema.shape.photos.min(1, "Add at least one asset."),
   description: z.string().max(500, "Use at most 500 characters.").optional(),
 })
 
@@ -40,14 +41,11 @@ export function boardEditValues(board: Board): CreateBoardValues {
   }
 }
 
-export const boardInformationEditFields = [
+const scalarFields = [
   "partnerId",
-  "availability",
-  "availableDate",
   "mediaType",
   "productType",
   "price",
-  "discountId",
   "locationAddress",
   "landmark",
   "illumination",
@@ -61,25 +59,11 @@ export const boardInformationEditFields = [
 export type BoardEditPayload = Partial<
   Pick<
     CreateBoardValues,
-    | "partnerId"
-    | "mediaType"
-    | "productType"
-    | "price"
-    | "locationAddress"
-    | "landmark"
-    | "illumination"
-    | "format"
-    | "city"
-    | "state"
-    | "width"
-    | "height"
-    | "photos"
+    (typeof scalarFields)[number] | "photos" | "availability" | "description"
   >
 > & {
-  availability?: "NOW" | "LATER"
   availableDate?: string
   discountId?: string | null
-  description?: string
 }
 
 export function boardInformationChanges(
@@ -87,23 +71,12 @@ export function boardInformationChanges(
   original: CreateBoardValues
 ): BoardEditPayload {
   const changes: BoardEditPayload = {}
-  for (const key of [
-    "partnerId",
-    "mediaType",
-    "productType",
-    "price",
-    "locationAddress",
-    "landmark",
-    "illumination",
-    "format",
-    "city",
-    "state",
-    "width",
-    "height",
-  ] as const) {
+  for (const key of scalarFields) {
     if (values[key] !== original[key])
       Object.assign(changes, { [key]: values[key] })
   }
+  if (changes.state) changes.city = values.city
+  if (changes.mediaType) changes.productType = values.productType
   if (values.discountId !== original.discountId)
     changes.discountId = values.discountId || null
   if (

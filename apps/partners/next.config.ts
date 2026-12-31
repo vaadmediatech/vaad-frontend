@@ -4,7 +4,13 @@ import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
-  transpilePackages: ["@vaad/ui", "@vaad/providers"],
+  transpilePackages: [
+    "@vaad/board-management",
+    "@vaad/billboards",
+    "@vaad/location",
+    "@vaad/ui",
+    "@vaad/providers",
+  ],
 }
 
 export default nextConfig

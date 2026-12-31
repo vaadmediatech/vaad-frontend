@@ -3,7 +3,12 @@ import "./env"
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@vaad/ui", "@vaad/providers", "@vaad/location"],
+  transpilePackages: [
+    "@vaad/board-management",
+    "@vaad/ui",
+    "@vaad/providers",
+    "@vaad/location",
+  ],
   typedRoutes: true,
 }
 

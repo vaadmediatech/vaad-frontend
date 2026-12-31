@@ -12,7 +12,7 @@ import {
 } from "@vaad/ui/components/description-list"
 import { StatusBadge } from "@vaad/ui/components/status-badge"
 
-import type { Board } from "@/features/boards/types"
+import type { Board } from "../types"
 
 function BoardAvailability({ board }: { board: Board }) {
   const status = board.status?.toLowerCase() ?? ""
@@ -44,9 +44,11 @@ function BoardAvailability({ board }: { board: Board }) {
 
 export function BoardDetailsInformation({
   board,
+  showPartnerId = true,
   title = "Billboard Information",
 }: {
   board: Board
+  showPartnerId?: boolean
   title?: string
 }) {
   const fields = [
@@ -57,7 +59,7 @@ export function BoardDetailsInformation({
     ["Location", board.locationAddress],
     ["Price", `₦${formatNumber(board.price)} / Month`],
     ["Availability", <BoardAvailability key="availability" board={board} />],
-    ["Media Partner ID", board.partnerId],
+    ...(showPartnerId ? [["Media Partner ID", board.partnerId] as const] : []),
   ] as const
 
   return (

@@ -1,0 +1,47 @@
+{
+  "name": "@vaad/board-management",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./schemas/*": "./src/schemas/*.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vaad/api-client": "workspace:*",
+    "@vaad/types": "workspace:*",
+    "@vaad/hooks": "workspace:*",
+    "@vaad/lib": "workspace:*",
+    "@vaad/location": "workspace:*",
+    "@vaad/ui": "workspace:*",
+    "@hookform/resolvers": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-pacer": "catalog:",
+    "date-fns": "catalog:",
+    "lucide-react": "catalog:",
+    "nuqs": "catalog:",
+    "react-hook-form": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@vaad/eslint-config": "workspace:*",
+    "@vaad/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/node": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}

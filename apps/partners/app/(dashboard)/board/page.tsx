@@ -1,5 +1,4 @@
-import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
-
+import { BoardsPage } from "@/features/boards/components/boards-page"
 export default function Page() {
-  return <DashboardPageHeader title="Boards" description="Coming soon" />
+  return <BoardsPage />
 }

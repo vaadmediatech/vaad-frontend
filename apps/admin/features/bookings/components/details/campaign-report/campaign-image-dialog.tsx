@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { MediaUploadFields } from "@vaad/board-management/components/media-upload-fields"
 import { Button } from "@vaad/ui/components/button"
 import {
   Dialog,
@@ -13,7 +14,6 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 import { useState } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 
-import { MediaUploadFields } from "@/components/media-upload-fields"
 import { campaignImageSchema } from "@/features/bookings/schemas/campaign-image"
 import type {
   CampaignImageDraft,

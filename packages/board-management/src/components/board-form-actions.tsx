@@ -5,11 +5,13 @@ import { LoadingButton } from "@vaad/ui/components/loading-button"
 
 export function BoardFormActions({
   step,
+  submissionBlocked,
   pending,
   mediaBlocked,
   onBack,
   onCancel,
 }: {
+  submissionBlocked: boolean
   step: "details" | "media"
   pending: boolean
   mediaBlocked: boolean
@@ -28,7 +30,11 @@ export function BoardFormActions({
         {step === "details" ? "Cancel" : "Back"}
       </Button>
       {step === "details" ? (
-        <Button type="submit" className="w-28 max-w-full" disabled={pending}>
+        <Button
+          type="submit"
+          className="w-28 max-w-full"
+          disabled={pending || submissionBlocked}
+        >
           Next
         </Button>
       ) : (
@@ -37,7 +43,7 @@ export function BoardFormActions({
           className="w-28 max-w-full"
           pending={pending}
           loadingText="Saving…"
-          disabled={mediaBlocked}
+          disabled={mediaBlocked || submissionBlocked}
         >
           Finish
         </LoadingButton>
