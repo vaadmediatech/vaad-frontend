@@ -3,9 +3,9 @@ import { Fragment } from "react"
 
 import { steps } from "../constants/steps"
 const labels = {
-  business: "Business Information",
-  contacts: "Contact Persons Information",
-  locations: "Business Location",
+  "business-information": "Business Information",
+  "contact-information": "Contact Persons Information",
+  "business-location": "Business Location",
 }
 export type RegistrationStepsProps = {
   index: number
