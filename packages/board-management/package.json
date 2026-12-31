@@ -27,8 +27,7 @@
     "lucide-react": "catalog:",
     "nuqs": "catalog:",
     "react-hook-form": "catalog:",
-    "zod": "catalog:",
-    "zustand": "catalog:"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@vaad/eslint-config": "workspace:*",

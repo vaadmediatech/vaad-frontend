@@ -1,5 +1,4 @@
-import { createJSONStorage, persist } from "zustand/middleware"
-import { createStore } from "zustand/vanilla"
+import { createFormDraftStore } from "@vaad/hooks/form-draft"
 
 import {
   type CreateBoardValues,
@@ -10,34 +9,13 @@ type BoardDraft = Omit<CreateBoardValues, "availableDate"> & {
   availableDate?: string
 }
 
-type BoardDraftStore = {
-  draft: BoardDraft | null
-  save: (values: CreateBoardValues) => void
-  clear: () => void
-}
-
 export function createBoardDraftStore(storageKey: string) {
-  return createStore<BoardDraftStore>()(
-    persist(
-      (set) => ({
-        draft: null,
-        save: (values) =>
-          set({
-            draft: {
-              ...values,
-              availableDate: values.availableDate?.toISOString(),
-            },
-          }),
-        clear: () => set({ draft: null }),
-      }),
-      {
-        name: storageKey,
-        version: 1,
-        storage: createJSONStorage(() => localStorage),
-        partialize: (state) => ({ draft: state.draft }),
-        skipHydration: true,
-      }
-    )
+  return createFormDraftStore<CreateBoardValues, BoardDraft>(
+    storageKey,
+    (values) => ({
+      ...values,
+      availableDate: values.availableDate?.toISOString(),
+    })
   )
 }
 
