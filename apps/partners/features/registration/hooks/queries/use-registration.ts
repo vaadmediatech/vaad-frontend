@@ -6,8 +6,9 @@ import { registrationQueryKeys } from "../../constants/queries"
 import { getRegistration } from "../../services/api"
 import { registrationDraftStore } from "../../store/registration-draft"
 
-export function useRegistration() {
+export function useRegistration(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: registrationQueryKeys.current,
     queryFn: async () => {
       const registration = await getRegistration()
