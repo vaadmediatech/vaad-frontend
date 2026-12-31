@@ -87,7 +87,7 @@ function RegistrationSummary({
         : "You’re almost there! Complete your media partner registration to provide your business details and required documents."
   return (
     <>
-      <div className="sticky top-24 z-10 w-full max-w-md self-end lg:-mt-14 lg:-mr-2">
+      <div className="fixed top-24 right-4 z-40 w-[min(28rem,calc(100vw-2rem))]">
         <Notice open variant="compact">
           <NoticeHeader layout="split">
             <NoticeTitle size="compact" className="min-w-0">
@@ -136,7 +136,10 @@ function RegistrationSummary({
         </Notice>
       </div>
       {!submitted && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-primary/5 p-6">
+        <section
+          data-expanded={expanded}
+          className="mt-16 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-primary/5 p-6 data-[expanded=true]:mt-80 sm:data-[expanded=true]:mt-64"
+        >
           <div>
             <h2 className="text-lg font-semibold">Get started</h2>
             <p className="mt-1 text-sm text-muted-foreground">
