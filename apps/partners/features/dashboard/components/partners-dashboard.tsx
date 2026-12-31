@@ -19,20 +19,38 @@ import { DropdownMenuItem } from "@vaad/ui/components/dropdown-menu"
 import { NotificationTray } from "@vaad/ui/components/notification"
 import { Separator } from "@vaad/ui/components/separator"
 import { UserDropdown } from "@vaad/ui/components/user-dropdown"
-import { FileCheck2Icon, LayoutDashboardIcon } from "lucide-react"
+import { FileCheck2Icon, SettingsIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useQueryState } from "nuqs"
 import type { ReactNode } from "react"
 
+import {
+  partnerCommands,
+  partnerNavigation,
+  partnerRoutes,
+} from "@/constants/navigation"
 import { RegistrationNotification } from "@/features/registration/components/registration-notification"
 
-const navigation = [
-  { title: "Dashboard", href: "/", icon: LayoutDashboardIcon, exact: true },
-] as const
+import { usePartnerNavigation } from "../hooks/use-partner-navigation"
 
 export type PartnersDashboardProps = { children: ReactNode }
 export function PartnersDashboard({ children }: PartnersDashboardProps) {
+  const { link } = usePartnerNavigation()
+  const main = partnerNavigation.main.map((item) =>
+    "children" in item
+      ? {
+          ...item,
+          children: item.children.map((child) => ({
+            ...child,
+            href: link(child.href),
+          })),
+        }
+      : { ...item, href: link(item.href) }
+  )
+  const footer = partnerNavigation.footer.map((item) => ({
+    ...item,
+    href: link(item.href),
+  }))
   const { logout, isPending } = useLogout({ loginHref: "/auth/login" })
 
   return (
@@ -46,8 +64,16 @@ export function PartnersDashboard({ children }: PartnersDashboardProps) {
         <DashboardShell
           defaultOpen
           sidebar={
-            <DashboardSidebar homeHref="/">
-              <DashboardNavigation items={navigation} />
+            <DashboardSidebar
+              homeHref={link(partnerRoutes.dashboard)}
+              footer={
+                <DashboardNavigation
+                  label="Workspace settings"
+                  items={footer}
+                />
+              }
+            >
+              <DashboardNavigation items={main} />
             </DashboardSidebar>
           }
         >
@@ -66,44 +92,14 @@ function PartnerHeader({
   const { data: session } = useSession()
   const router = useRouter()
   const pathname = usePathname()
-  const [mode] = useQueryState("preview")
-  const preview =
-    process.env.NODE_ENV === "development" &&
-    (mode === "dashboard" || mode === "registration" || mode === "submitted")
-  const submitted = preview && mode === "submitted"
-  const registrationHref = !preview
-    ? "/account-registration"
-    : submitted
-      ? "/onboarding?preview=submitted"
-      : "/account-registration?preview=dashboard"
-  const commands = [
-    {
-      id: "/",
-      label: "Dashboard",
-      kind: "page",
-      icon: LayoutDashboardIcon,
-      href: !preview
-        ? "/"
-        : submitted
-          ? "/?preview=submitted"
-          : "/?preview=dashboard",
-    },
-    {
-      id: "/account-registration",
-      label: "Account Registration",
-      kind: "page",
-      keywords: ["profile", "settings", "verification"],
-      icon: FileCheck2Icon,
-      href: registrationHref,
-    },
-  ] as const
+  const { registrationHref, preview, link } = usePartnerNavigation()
   return (
     <DashboardHeader
       search={
         <CommandPalette
-          items={commands}
+          items={partnerCommands}
           currentItemId={pathname}
-          onSelect={(item) => router.push(item.href)}
+          onSelect={(item) => router.push(link(item.id))}
         />
       }
       actions={
@@ -111,9 +107,7 @@ function PartnerHeader({
           <NotificationTray>
             <RegistrationNotification
               href={registrationHref}
-              preview={
-                preview ? (submitted ? "submitted" : "dashboard") : undefined
-              }
+              preview={preview}
             />
           </NotificationTray>
           <Separator orientation="vertical" tone="subtle" size="compact" />
@@ -121,6 +115,12 @@ function PartnerHeader({
             name={session?.user?.name || "Media partner"}
             email={session?.user?.email}
           >
+            <DropdownMenuItem
+              render={<Link href={link(partnerRoutes.settings)} />}
+            >
+              <SettingsIcon aria-hidden="true" />
+              Settings
+            </DropdownMenuItem>
             <DropdownMenuItem render={<Link href={registrationHref} />}>
               <FileCheck2Icon aria-hidden="true" />
               Account Registration
