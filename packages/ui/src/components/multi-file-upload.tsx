@@ -7,6 +7,7 @@ import {
   FileIcon,
   FilesIcon,
   RotateCcwIcon,
+  UploadIcon,
   XIcon,
 } from "lucide-react"
 import { lazy, type ReactNode, Suspense, useCallback, useState } from "react"
@@ -48,6 +49,7 @@ export type MultiFileUploadProps = {
   actionStyle?: "text" | "icon"
   uploadDescription?: string
   completedFileLabel?: string
+  variant?: "default" | "compact"
 }
 
 export function MultiFileUpload({
@@ -61,6 +63,7 @@ export function MultiFileUpload({
   actionStyle = "icon",
   uploadDescription,
   completedFileLabel = "Uploaded",
+  variant = "default",
 }: MultiFileUploadProps) {
   const { getRootProps, getInputProps, open, isDragActive, fileRejections } =
     useDropzone({
@@ -69,6 +72,7 @@ export function MultiFileUpload({
       noKeyboard: true,
       onDropAccepted: onFilesAdded,
     })
+  const Icon = variant === "compact" ? UploadIcon : FilesIcon
   const localUrls = useFilePreviewUrls(files)
   const [previewPdfId, setPreviewPdfId] = useState<string | null>(null)
   const images = files.flatMap((file) => {
@@ -89,33 +93,39 @@ export function MultiFileUpload({
     (typeof pdf?.source === "string" ? pdf.source : undefined)
 
   return (
-    <div className="space-y-4">
+    <div className={variant === "compact" ? "space-y-2" : "space-y-4"}>
       <div
         {...getRootProps()}
-        className={`flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 ${isDragActive ? "border-primary bg-muted" : "border-border bg-muted/40"}`}
+        className={`flex ${variant === "compact" ? "min-h-13 flex-row rounded-full px-4 py-2" : "min-h-44 flex-col rounded-2xl p-4"} items-center justify-center gap-2 border-2 border-dashed ${isDragActive ? "border-primary bg-muted" : "border-border bg-muted/40"}`}
       >
         <input {...getInputProps()} />
-        <FilesIcon
-          className="mb-2 size-7 text-muted-foreground"
+        <Icon
+          className={`${variant === "compact" ? "size-5" : "mb-2 size-7"} text-muted-foreground`}
           aria-hidden="true"
         />
-        <div className="text-center text-base font-semibold text-muted-foreground">
+        <div
+          className={`${variant === "compact" ? "text-sm font-medium" : "text-center text-base font-semibold"} text-muted-foreground`}
+        >
           <button
             type="button"
-            className="text-primary hover:underline focus-visible:outline-ring"
+            className="hover:underline focus-visible:outline-ring data-[compact=false]:text-primary"
+            data-compact={variant === "compact"}
             disabled={options?.disabled}
             onClick={open}
           >
-            Click to upload
+            {variant === "compact" ? "Upload document" : "Click to upload"}
           </button>{" "}
-          or drag and drop
+          {variant === "default" && "or drag and drop"}
         </div>
-        {uploadDescription && (
+        {uploadDescription && variant === "default" && (
           <span className="text-xs text-muted-foreground">
             {uploadDescription}
           </span>
         )}
       </div>
+      {uploadDescription && variant === "compact" && (
+        <p className="text-xs text-grey-400">{uploadDescription}</p>
+      )}
       {fileRejections.map(({ file, errors }, index) => (
         <FieldError key={`${file.name}-${index}`}>
           {file.name}: {errors[0]?.message}

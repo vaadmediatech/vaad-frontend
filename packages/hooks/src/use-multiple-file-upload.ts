@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 
-import { type UploadFile, useUploadTransport } from "./upload-provider"
+import {
+  type UploadFile,
+  type UploadFileRequest,
+  useUploadTransport,
+} from "./upload-provider"
 
 export type {
   UploadFile,
@@ -12,13 +16,16 @@ export type {
 
 export type MultipleFileUploadOptions = {
   initialUrls?: string[]
+  upload?: UploadFileRequest
 }
 
 /** Tracks independent uploads using the application's configured transport. */
 export function useMultipleFileUpload({
   initialUrls = [],
+  upload: customUpload,
 }: MultipleFileUploadOptions = {}) {
-  const upload = useUploadTransport()
+  const transport = useUploadTransport()
+  const upload = customUpload ?? transport
   const [files, setFiles] = useState<UploadFile[]>(() =>
     initialUrls.map((url, index) => ({
       id: `initial-${index}`,
