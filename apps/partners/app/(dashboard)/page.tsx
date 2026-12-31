@@ -1,6 +1,8 @@
 import { DashboardPageHeader } from "@vaad/ui/components/dashboard"
 
 import { env } from "@/env"
+import { OverviewLists } from "@/features/overview/components/overview-lists"
+import { OverviewMetrics } from "@/features/overview/components/overview-metrics"
 import { RegistrationProgressNotice } from "@/features/registration/components/registration-progress-notice"
 
 export default async function Page({
@@ -8,17 +10,15 @@ export default async function Page({
 }: {
   searchParams: Promise<{ preview?: string | string[] }>
 }) {
-  const preview = env.NODE_ENV === "development" && (await searchParams).preview
+  const mode = env.NODE_ENV === "development" && (await searchParams).preview
+  const preview =
+    mode === "dashboard" || mode === "submitted" ? mode : undefined
   return (
     <>
       <DashboardPageHeader title="Dashboard" />
-      <RegistrationProgressNotice
-        preview={
-          preview === "dashboard" || preview === "submitted"
-            ? preview
-            : undefined
-        }
-      />
+      <OverviewMetrics preview={preview} />
+      <RegistrationProgressNotice preview={preview} />
+      <OverviewLists />
     </>
   )
 }
