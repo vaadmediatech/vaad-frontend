@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./upload-provider": "./src/upload-provider.tsx",
+    "./form-draft": "./src/form-draft.ts",
     "./use-auto-reset": "./src/use-auto-reset.ts",
     "./use-file-download": "./src/use-file-download.ts",
     "./use-file-preview-urls": "./src/use-file-preview-urls.ts",
@@ -18,7 +19,8 @@
   },
   "dependencies": {
     "@vaad/lib": "workspace:*",
-    "react": "catalog:"
+    "react": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
