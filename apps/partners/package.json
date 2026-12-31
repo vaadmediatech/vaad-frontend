@@ -33,7 +33,8 @@
     "@vaad/constants": "workspace:*",
     "@vaad/types": "workspace:*",
     "@vaad/lib": "workspace:*",
-    "@vaad/auth": "workspace:*"
+    "@vaad/auth": "workspace:*",
+    "@vaad/hooks": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
